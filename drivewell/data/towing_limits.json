@@ -1,0 +1,143 @@
+{
+ "_about": "Legal top speed (km/h) for a car or light truck towing a trailer, where lower than normal limits. 'kmh' applies on motorways (or everywhere if no 'rural'); 'rural' on other roads outside towns. Verified from the linked official sources on 2026-12-11. Romania, France, Switzerland, Czechia, Slovakia, Bulgaria and most Australian states/Canadian provinces were not verifiable and are left out (no special limit assumed). Your own --max-speed always applies.",
+ "limits": {
+  "US-CA": {
+   "kmh": 88.5,
+   "mph": 55,
+   "note": "California Vehicle Code 22406",
+   "source": "https://www.dmv.ca.gov/portal/handbook/california-driver-handbook/safe-driving-cont2/"
+  },
+  "US-WA": {
+   "kmh": 96.6,
+   "mph": 60,
+   "note": "RCW 46.61.410(2): vehicles in combination",
+   "source": "https://app.leg.wa.gov/rcw/default.aspx?cite=46.61.410"
+  },
+  "GB": {
+   "kmh": 96.6,
+   "rural": 80.5,
+   "note": "60 mph motorway/dual carriageway, 50 mph single carriageway",
+   "source": "https://www.gov.uk/speed-limits"
+  },
+  "DE": {
+   "kmh": 80,
+   "rural": 80,
+   "note": "100 on motorways with a Tempo-100 permit (not assumed)",
+   "source": "https://www.gesetze-im-internet.de/stvo_2013/__18.html"
+  },
+  "NL": {
+   "kmh": 90,
+   "rural": 80,
+   "note": "80 if the trailer is over 3,500 kg",
+   "source": "https://www.rijksoverheid.nl/vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg"
+  },
+  "ES": {
+   "kmh": 90,
+   "rural": 80,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/spain/index_en.htm"
+  },
+  "IT": {
+   "kmh": 80,
+   "rural": 70,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/italy/index_en.htm"
+  },
+  "AT": {
+   "kmh": 100,
+   "rural": 80,
+   "note": "for trailers up to 750 kg; heavier combinations over 3.5 t: 80 motorway / 70 rural",
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/austria/index_en.htm"
+  },
+  "PL": {
+   "kmh": 80,
+   "rural": 70,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/poland/index_en.htm"
+  },
+  "SE": {
+   "kmh": 80,
+   "rural": 70,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/sweden/index_en.htm"
+  },
+  "NO": {
+   "kmh": 80,
+   "rural": 80,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/norway/index_en.htm"
+  },
+  "DK": {
+   "kmh": 80,
+   "rural": 80,
+   "note": "100 on motorways for approved combinations (not assumed)",
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/denmark/index_en.htm"
+  },
+  "IE": {
+   "kmh": 80,
+   "rural": 80,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/ireland/index_en.htm"
+  },
+  "FI": {
+   "kmh": 80,
+   "rural": 80,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/finland/index_en.htm"
+  },
+  "HU": {
+   "kmh": 80,
+   "rural": 70,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/hungary/index_en.htm"
+  },
+  "HR": {
+   "kmh": 90,
+   "rural": 80,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/croatia/index_en.htm"
+  },
+  "SI": {
+   "kmh": 100,
+   "rural": 90,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/slovenia/index_en.htm"
+  },
+  "LU": {
+   "kmh": 90,
+   "rural": 75,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/luxembourg/index_en.htm"
+  },
+  "PT": {
+   "kmh": 100,
+   "rural": 70,
+   "note": "source lists 80 and 100 for motorway/expressway without saying which; check locally",
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/portugal/index_en.htm"
+  },
+  "GR": {
+   "kmh": 90,
+   "rural": 80,
+   "note": "light trailers (O1): 100 motorway",
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/greece/index_en.htm"
+  },
+  "LT": {
+   "kmh": 90,
+   "rural": 90,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/lithuania/index_en.htm"
+  },
+  "LV": {
+   "kmh": 80,
+   "rural": 80,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/latvia/index_en.htm"
+  },
+  "EE": {
+   "kmh": 90,
+   "rural": 90,
+   "source": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/estonia/index_en.htm"
+  },
+  "AU-WA": {
+   "kmh": 100,
+   "note": "any vehicle towing",
+   "source": "https://www.wa.gov.au/organisation/road-safety-commission/towing"
+  },
+  "NZ": {
+   "kmh": 90,
+   "source": "https://nzta.govt.nz/towing/"
+  },
+  "JP": {
+   "kmh": 80,
+   "note": "expressways; Road Traffic Act Enforcement Order art. 27",
+   "source": "https://laws.e-gov.go.jp/law/335CO0000000270"
+  }
+ }
+}

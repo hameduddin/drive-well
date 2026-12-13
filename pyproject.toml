@@ -1,0 +1,14 @@
+[project]
+name = "drivewell"
+version = "0.2.0"
+description = "Estimate the fuel cost of a road trip from your car and your stops."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+drivewell = "drivewell.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

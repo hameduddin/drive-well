@@ -1,0 +1,106 @@
+Drive Well
+Copyright 2026 Drive Well contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Third-party libraries, online services, and public datasets used or referenced
+by Drive Well retain their own licences and terms of use, summarized below.
+Full links and methodology citations appear in docs/REFERENCES.md.
+
+--------------------------------------------------------------------------------
+Third-Party Software and Libraries
+--------------------------------------------------------------------------------
+
+- Leaflet (https://leafletjs.com/)
+  BSD 2-Clause License. Used for interactive map display in the web interface.
+
+--------------------------------------------------------------------------------
+Maps, Routing, Geocoding, Elevation, and Weather Services
+--------------------------------------------------------------------------------
+
+- OpenStreetMap contributors (https://www.openstreetmap.org/copyright)
+  Map data, addresses, routing graphs, and station locations are licensed under
+  the Open Database License (ODbL). Map tiles served from tile.openstreetmap.org
+  are subject to the OpenStreetMap Foundation tile usage policy.
+
+- OpenRouteService / HeiGIT (https://openrouteservice.org/)
+  Optional public routing, elevation, and Pelias geocoding/autocomplete API
+  used when DRIVEWELL_ORS_KEY is configured. Powered by OpenRouteService and
+  OpenStreetMap data.
+
+- Nominatim, Photon (Komoot), Valhalla (FOSSGIS), OSRM, and Overpass API
+  Used in local zero-key mode for geocoding, address suggestions, routing,
+  elevation, and fuel/charging station lookups (via NextGIS or private.coffee).
+  Subject to each service's published usage policy (local personal use only).
+
+- Open-Meteo (https://open-meteo.com/)
+  Weather forecast and ERA5 historical climate data (Copernicus Climate Change
+  Service / ECMWF) licensed under CC BY 4.0. Open-Meteo's free API tier is for
+  non-commercial use only.
+
+- Frankfurter (https://frankfurter.dev/)
+  Exchange-rate API providing European Central Bank reference rates and central
+  bank averages for currency conversion.
+
+--------------------------------------------------------------------------------
+Public Vehicle, Energy, Fuel Price, Emissions, and Road Trip Data Sources
+--------------------------------------------------------------------------------
+
+- US Environmental Protection Agency (EPA) and US Department of Energy (DOE)
+  FuelEconomy.gov vehicle ratings (1978-2027), EPA test car physical data,
+  EPA eGRID2023 electricity emissions tables, and 40 CFR 600 methods.
+
+- US Energy Information Administration (EIA)
+  API v2 weekly retail gasoline/diesel prices and residential electricity prices.
+
+- US Federal Highway Administration (FHWA)
+  Highway Statistics (truck fuel economy) and America's Byways designations.
+
+- Natural Resources Canada (NRCan) and Statistics Canada
+  Fuel consumption ratings (Open Government Licence - Canada) and Table
+  18-10-0001-01 monthly retail fuel prices.
+
+- European Commission, European Environment Agency (EEA), and Eurostat
+  Weekly Oil Bulletin (EU road fuel prices), EEA CO2 monitoring of new cars
+  (CC BY 4.0), EMEP/EEA COPERT emission inventory guidebook, and Eurostat
+  nrg_pc_204 household electricity prices.
+
+- UK Department for Energy Security and Net Zero (DESNZ), UK Vehicle
+  Certification Agency (VCA), and Ofgem
+  UK greenhouse gas conversion factors, weekly road fuel prices, VCA car fuel
+  data (CC BY), and Great Britain household electricity price cap unit rates.
+
+- Open EV Data and OpenChargingCloud
+  EV battery capacities, WLTP ranges, and fast-charging curves
+  (CDLA-Permissive-2.0 and MIT).
+
+- Ember and Our World in Data
+  Life-cycle electricity carbon intensity and food-system greenhouse-gas
+  intensity datasets (CC BY 4.0).
+
+- Government of Western Australia (FuelWatch)
+  Live daily retail fuel prices in Western Australia.
+
+- Australian Institute of Petroleum (AIP) - Licensing Notice
+  Static built-in fuel prices for Australian states and territories outside
+  Western Australia in drivewell/data/default_prices.json are derived from AIP
+  weekly reports, which carry no reuse licence. Those static figures are for
+  local personal use only and are automatically omitted when DRIVEWELL_PUBLIC=1
+  is set (Western Australia continues to use live FuelWatch data).
+
+- Road Trip and Cycling Catalog Sources
+  Compiled from official scenic byway registries, park agencies, tourism
+  boards, cycling federations, and open references including FHWA America's
+  Byways, National Park Service, Parks Canada, Destination BC (Super, Natural
+  BC), Norwegian Public Roads Administration (Norwegian Scenic Routes),
+  UNESCO World Heritage Centre, Wikipedia, and Wikivoyage.
+
+- Peer-Reviewed Automotive and Cycling Research
+  Energy, speed, congestion, cold-start, towing, grade, rolling resistance,
+  aerodynamics, cycling physiology, fueling, hydration, and active-travel
+  models are based on peer-reviewed studies and technical reports cited in
+  docs/REFERENCES.md (including ORNL, Barth & Boriboonsomsin, NREL, VTI, JRC,
+  AAA, ICCT, USDA FoodData Central, European Cyclists' Federation, Brand et al.,
+  Martin et al., Heil, Crouch et al., ACSM, Coyle et al., Hawley & Noakes,
+  Karvonen et al., Swain & Leutholtz, Weir, Peronnet & Massicotte, Brooks &
+  Mercier, Romijn et al., Allen & Coggan, Sawka et al., Jeukendrup, Baker,
+  Bassett et al., and Kelly et al.).

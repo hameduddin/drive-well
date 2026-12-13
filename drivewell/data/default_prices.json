@@ -1,0 +1,283 @@
+{
+ "_about": "Dated prices for places without a feed Drive Well can read. Compiled 2026-12-11 from the sources named by 'reference' (see drivewell/references.py). Per litre or kWh, local currency, taxes included. null = known gap: ask the user.",
+ "fuel": {
+  "NZ": {
+   "prices": {
+    "NZ-91": 3.1,
+    "NZ-95": 3.25,
+    "NZ-diesel": 2.88
+   },
+   "currency": "NZD",
+   "as_of": "2026-11-27",
+   "source": "MBIE weekly national average, as charted by ANZ, built-in copy",
+   "reference": "nz-weekly-fuel"
+  },
+  "AU-NSW": {
+   "prices": {
+    "AU-ulp91": 1.971,
+    "AU-pulp95": 2.121,
+    "AU-pulp98": 2.221,
+    "AU-diesel": 2.505
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, NSW and ACT, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU-ACT": {
+   "prices": {
+    "AU-ulp91": 2.092,
+    "AU-pulp95": 2.242,
+    "AU-pulp98": 2.342,
+    "AU-diesel": 2.646
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, Canberra, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU-VIC": {
+   "prices": {
+    "AU-ulp91": 1.902,
+    "AU-pulp95": 2.052,
+    "AU-pulp98": 2.152,
+    "AU-diesel": 2.463
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, VIC, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU-QLD": {
+   "prices": {
+    "AU-ulp91": 1.97,
+    "AU-pulp95": 2.12,
+    "AU-pulp98": 2.22,
+    "AU-diesel": 2.518
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, QLD, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU-SA": {
+   "prices": {
+    "AU-ulp91": 1.899,
+    "AU-pulp95": 2.049,
+    "AU-pulp98": 2.149,
+    "AU-diesel": 2.541
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, SA, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU-NT": {
+   "prices": {
+    "AU-ulp91": 2.322,
+    "AU-pulp95": 2.472,
+    "AU-pulp98": 2.572,
+    "AU-diesel": 2.751
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, NT, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU-TAS": {
+   "prices": {
+    "AU-ulp91": 1.97,
+    "AU-pulp95": 2.12,
+    "AU-pulp98": 2.22,
+    "AU-diesel": 2.446
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, TAS, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  },
+  "AU": {
+   "prices": {
+    "AU-ulp91": 1.944,
+    "AU-pulp95": 2.094,
+    "AU-pulp98": 2.194,
+    "AU-diesel": 2.494
+   },
+   "currency": "AUD",
+   "as_of": "2026-12-06",
+   "source": "Australian Institute of Petroleum weekly average, national, built-in copy (95 and 98: 91 plus the price gap in Western Australia)",
+   "reference": "aip-weekly"
+  }
+ },
+ "electricity": {
+  "GB": [
+   {
+    "from": "2026-10-01",
+    "to": "2026-12-31",
+    "amount": 0.2632,
+    "currency": "GBP",
+    "as_of": "2026-10",
+    "source": "Ofgem price cap, average unit rate (public chargers cost more)",
+    "reference": "ofgem-cap"
+   },
+   {
+    "from": "2027-01-01",
+    "to": "2027-03-31",
+    "amount": 0.3269,
+    "currency": "GBP",
+    "as_of": "2027-01",
+    "source": "Ofgem price cap, average unit rate (public chargers cost more)",
+    "reference": "ofgem-cap"
+   }
+  ],
+  "CA-QC": {
+   "amount": 0.0953,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-AB": {
+   "amount": 0.2358,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-PE": {
+   "amount": 0.2264,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-NS": {
+   "amount": 0.215,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-NB": {
+   "amount": 0.2084,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-ON": {
+   "amount": 0.172,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-SK": {
+   "amount": 0.2058,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-NL": {
+   "amount": 0.1792,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-BC": {
+   "amount": 0.1343,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-MB": {
+   "amount": 0.1207,
+   "currency": "CAD",
+   "as_of": "2025-04",
+   "source": "Hydro-Québec comparison of household bills, with taxes and fixed charges",
+   "reference": "hydro-quebec-2025"
+  },
+  "CA-YT": null,
+  "CA-NT": null,
+  "CA-NU": null,
+  "AU-NSW": {
+   "amount": 0.328,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-VIC": {
+   "amount": 0.2626,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-QLD": {
+   "amount": 0.2942,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-SA": {
+   "amount": 0.4048,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-ACT": {
+   "amount": 0.3263,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-TAS": {
+   "amount": 0.2745,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-WA": {
+   "amount": 0.3326,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "AU-NT": {
+   "amount": 0.3168,
+   "currency": "AUD",
+   "as_of": "2026-12",
+   "source": "Finder average household usage rate (daily charge not included)",
+   "reference": "finder-au-2026"
+  },
+  "NZ": {
+   "amount": 0.393,
+   "currency": "NZD",
+   "as_of": "2026-02",
+   "source": "MBIE survey average as reported by Calculate.co.nz, with GST and daily charges",
+   "reference": "nz-household-power"
+  }
+ },
+ "road_charges": {
+  "NZ": {
+   "per_1000_km": {
+    "electricity": 76,
+    "diesel": 76,
+    "plug-in hybrid": 38
+   },
+   "currency": "NZD",
+   "name": "road user charges",
+   "as_of": "2026-08",
+   "reference": "nz-ruc"
+  }
+ }
+}
