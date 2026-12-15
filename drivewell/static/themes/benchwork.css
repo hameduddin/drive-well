@@ -1,0 +1,947 @@
+/*
+ * Benchwork visual theme adapter for Drive Well (benchwork.ca).
+ *
+ * Layered stylesheet intended to load AFTER Drive Well's base <style> block.
+ * Supports three color modes:
+ *   1. Default light (:root)
+ *   2. System dark (@media (prefers-color-scheme: dark) when not data-theme="light")
+ *   3. Explicit toggle override (:root[data-theme="light"] and :root[data-theme="dark"])
+ *
+ * Typography note:
+ *   Do NOT use a render-blocking @import here so offline usage never stalls.
+ *   When the benchwork theme is active, inject non-blocking font links in <head>:
+ *     <link rel="preconnect" href="https://fonts.googleapis.com">
+ *     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ *     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+ *   (The display=swap query parameter handles font-display: swap.)
+ *
+ * Header hook classes styled here:
+ *   - .parent-link  (subtle monospace back-link, e.g. "<- benchwork.ca")
+ *   - .theme-toggle (compact editorial light/dark toggle button; optional
+ *                    .theme-icon-sun and .theme-icon-moon children auto-swap)
+ */
+
+/* ==========================================================================
+   1. Theme tokens: Light (default and explicit [data-theme="light"])
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Benchwork core palette (light) */
+  --bg: #faf9f6;
+  --bg-subtle: #f2f0ea;
+  --surface: #ffffff;
+  --text: #1c2426;
+  --text-muted: #526063;
+  --border: #e2dfd7;
+  --accent: #0f6b6e;
+  --accent-hover: #0b5154;
+  --accent-soft: #e6f2f2;
+
+  /* Benchwork editorial semantic tones */
+  --tone-bench: #0f6b6e;
+  --tone-photo: #b46528;
+  --tone-essay: #3f5878;
+  --tone-note: #4f6f58;
+  --tone-link: #8f4a3d;
+
+  /* Drive Well token mapping */
+  --card: var(--surface);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --line: var(--border);
+  --accent2: var(--accent-hover);
+  --soft: var(--bg-subtle);
+
+  /* Ink on solid accent surfaces (6.27:1 on #0f6b6e, 9.05:1 on #0b5154) */
+  --accent-ink: #ffffff;
+  --pin-ring: #ffffff;
+
+  /* Semantic status tokens (all >= 6.0:1 WCAG AA on --bg and --card) */
+  --bad: #a62b20;
+  --bad-bg: #fbeae8;
+  --bad-border: #e5b8b3;
+  --warn: #8a5210;
+  --warn-bg: #faf1df;
+  --warn-border: #e2c58a;
+  --ok: #2d6443;
+  --ok-bg: #eaf4ed;
+  --ok-border: #b5d6be;
+
+  /* Data and chart series tokens (distinct from teal --accent) */
+  --more: #a63829;
+  --less: #345478;
+  --wind: #3f5878;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 4px rgba(28, 36, 38, 0.06);
+  --shadow-md: 0 8px 24px rgba(28, 36, 38, 0.14);
+
+  /* Condition pills */
+  --cond-on-bg: var(--accent-soft);
+  --cond-on-border: color-mix(in srgb, var(--accent) 36%, var(--line));
+  --cond-on-ink: var(--accent-hover);
+  --cond-on-dot: #2d6443;
+
+  /* Cycling card (warm paper + Benchwork sage note) */
+  --bike-bg: linear-gradient(135deg, #edf5ef 0%, #faf6eb 100%);
+  --bike-border: #c5dccb;
+  --bike-accent: #2d6443;
+  --bike-badge-bg: #e4f2e8;
+  --bike-badge-ink: #235336;
+  --bike-badge-border: #b1d4bb;
+  --bike-cell-bg: rgba(255, 255, 255, 0.84);
+  --bike-cell-border: #d4e3d8;
+
+  /* Road Trips rating and EV/bike badges (all >= 7.2:1) */
+  --rating-bg: #f7ecd4;
+  --rating-ink: #704208;
+  --rating-border: #dfbe78;
+  --ev-high-bg: #eaf4ed;
+  --ev-high-ink: #235336;
+  --ev-high-border: #b5d6be;
+  --ev-med-bg: #f7ecd4;
+  --ev-med-ink: #704208;
+  --ev-med-border: #dfbe78;
+  --ev-sparse-bg: #fbeae8;
+  --ev-sparse-ink: #8f241b;
+  --ev-sparse-border: #e5b8b3;
+
+  /* Road Trips region accents (all >= 5.7:1 with #ffffff pin ink) */
+  --reg-na: #2b5b84;
+  --reg-eu: #4a4f8a;
+  --reg-me: #9b541d;
+  --reg-as: #2d6443;
+  --reg-oc: #0f6b6e;
+  --reg-sa: #9c3e2b;
+  --reg-af: #8a5a10;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   2. Theme tokens: Dark (system preference unless forced light)
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Benchwork core palette (dark) */
+    --bg: #13181a;
+    --bg-subtle: #1a2124;
+    --surface: #1d2528;
+    --text: #e8ecec;
+    --text-muted: #9aa9ad;
+    --border: #2a3539;
+    --accent: #4ecdc4;
+    --accent-hover: #73dad3;
+    --accent-soft: #163335;
+
+    /* Benchwork editorial semantic tones (dark) */
+    --tone-bench: #4ecdc4;
+    --tone-photo: #e09f5a;
+    --tone-essay: #8ba8cc;
+    --tone-note: #84b392;
+    --tone-link: #d48878;
+
+    /* Drive Well token mapping */
+    --card: var(--surface);
+    --ink: var(--text);
+    --muted: var(--text-muted);
+    --line: var(--border);
+    --accent2: var(--accent-hover);
+    --soft: var(--bg-subtle);
+
+    /* Dark ink on bright luminous #4ecdc4 teal (9.25:1) and #73dad3 (10.82:1) */
+    --accent-ink: #13181a;
+    --pin-ring: #13181a;
+
+    /* Semantic status tokens (all >= 6.1:1 on --bg and --card) */
+    --bad: #f08578;
+    --bad-bg: #321c1a;
+    --bad-border: #633430;
+    --warn: #e5b064;
+    --warn-bg: #2e2415;
+    --warn-border: #614b27;
+    --ok: #84b392;
+    --ok-bg: #182b20;
+    --ok-border: #2d513b;
+
+    /* Data and chart series tokens */
+    --more: #e58978;
+    --less: #8ba8cc;
+    --wind: #8ba8cc;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+
+    /* Condition pills */
+    --cond-on-bg: var(--accent-soft);
+    --cond-on-border: color-mix(in srgb, var(--accent) 44%, var(--line));
+    --cond-on-ink: var(--accent-hover);
+    --cond-on-dot: #84b392;
+
+    /* Cycling card */
+    --bike-bg: linear-gradient(135deg, #162620 0%, #242118 100%);
+    --bike-border: #2c4c3c;
+    --bike-accent: #84b392;
+    --bike-badge-bg: #182b20;
+    --bike-badge-ink: #9ac9a8;
+    --bike-badge-border: #2d513b;
+    --bike-cell-bg: rgba(19, 24, 26, 0.62);
+    --bike-cell-border: #2b4137;
+
+    /* Road Trips rating and EV/bike badges (all >= 7.9:1) */
+    --rating-bg: #2e2415;
+    --rating-ink: #ecc07d;
+    --rating-border: #614b27;
+    --ev-high-bg: #182b20;
+    --ev-high-ink: #9ac9a8;
+    --ev-high-border: #2d513b;
+    --ev-med-bg: #2e2415;
+    --ev-med-ink: #ecc07d;
+    --ev-med-border: #614b27;
+    --ev-sparse-bg: #321c1a;
+    --ev-sparse-ink: #f5a298;
+    --ev-sparse-border: #633430;
+
+    /* Road Trips region accents (all >= 6.4:1 with #13181a pin ink) */
+    --reg-na: #8ba8cc;
+    --reg-eu: #a5a8e0;
+    --reg-me: #e09f5a;
+    --reg-as: #84b392;
+    --reg-oc: #4ecdc4;
+    --reg-sa: #d48878;
+    --reg-af: #e5b864;
+  }
+}
+
+/* ==========================================================================
+   3. Theme tokens: Explicit Dark override ([data-theme="dark"])
+   ========================================================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Benchwork core palette (dark) */
+  --bg: #13181a;
+  --bg-subtle: #1a2124;
+  --surface: #1d2528;
+  --text: #e8ecec;
+  --text-muted: #9aa9ad;
+  --border: #2a3539;
+  --accent: #4ecdc4;
+  --accent-hover: #73dad3;
+  --accent-soft: #163335;
+
+  /* Benchwork editorial semantic tones (dark) */
+  --tone-bench: #4ecdc4;
+  --tone-photo: #e09f5a;
+  --tone-essay: #8ba8cc;
+  --tone-note: #84b392;
+  --tone-link: #d48878;
+
+  /* Drive Well token mapping */
+  --card: var(--surface);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --line: var(--border);
+  --accent2: var(--accent-hover);
+  --soft: var(--bg-subtle);
+
+  /* Dark ink on bright luminous #4ecdc4 teal (9.25:1) and #73dad3 (10.82:1) */
+  --accent-ink: #13181a;
+  --pin-ring: #13181a;
+
+  /* Semantic status tokens (all >= 6.1:1 on --bg and --card) */
+  --bad: #f08578;
+  --bad-bg: #321c1a;
+  --bad-border: #633430;
+  --warn: #e5b064;
+  --warn-bg: #2e2415;
+  --warn-border: #614b27;
+  --ok: #84b392;
+  --ok-bg: #182b20;
+  --ok-border: #2d513b;
+
+  /* Data and chart series tokens */
+  --more: #e58978;
+  --less: #8ba8cc;
+  --wind: #8ba8cc;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+
+  /* Condition pills */
+  --cond-on-bg: var(--accent-soft);
+  --cond-on-border: color-mix(in srgb, var(--accent) 44%, var(--line));
+  --cond-on-ink: var(--accent-hover);
+  --cond-on-dot: #84b392;
+
+  /* Cycling card */
+  --bike-bg: linear-gradient(135deg, #162620 0%, #242118 100%);
+  --bike-border: #2c4c3c;
+  --bike-accent: #84b392;
+  --bike-badge-bg: #182b20;
+  --bike-badge-ink: #9ac9a8;
+  --bike-badge-border: #2d513b;
+  --bike-cell-bg: rgba(19, 24, 26, 0.62);
+  --bike-cell-border: #2b4137;
+
+  /* Road Trips rating and EV/bike badges (all >= 7.9:1) */
+  --rating-bg: #2e2415;
+  --rating-ink: #ecc07d;
+  --rating-border: #614b27;
+  --ev-high-bg: #182b20;
+  --ev-high-ink: #9ac9a8;
+  --ev-high-border: #2d513b;
+  --ev-med-bg: #2e2415;
+  --ev-med-ink: #ecc07d;
+  --ev-med-border: #614b27;
+  --ev-sparse-bg: #321c1a;
+  --ev-sparse-ink: #f5a298;
+  --ev-sparse-border: #633430;
+
+  /* Road Trips region accents (all >= 6.4:1 with #13181a pin ink) */
+  --reg-na: #8ba8cc;
+  --reg-eu: #a5a8e0;
+  --reg-me: #e09f5a;
+  --reg-as: #84b392;
+  --reg-oc: #4ecdc4;
+  --reg-sa: #d48878;
+  --reg-af: #e5b864;
+}
+
+/* ==========================================================================
+   4. Base typography and selection
+   ========================================================================== */
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--ink);
+}
+
+code,
+pre,
+kbd,
+.font-mono,
+#clock {
+  font-family: var(--font-mono);
+}
+
+select,
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="url"],
+input[type="datetime-local"],
+input[type="date"],
+input[type="time"],
+button,
+.menu > summary,
+.num,
+.pin,
+.rt-pin,
+.info-btn,
+body.dropfile::after {
+  font-family: var(--font-sans);
+}
+
+/* Avoid synthetic faux-bold 700 when IBM Plex Sans loads 400/500/600 */
+.brand,
+.rt-hero h2,
+.rt-rating,
+.rt-detail-title h3,
+b,
+strong {
+  font-weight: 600;
+}
+
+/* Editorial link treatment matching benchwork.ca */
+ol.refs a,
+.hint a,
+.info-refs a,
+.rt-sources a,
+.inline-nav,
+#offline a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+ol.refs a:hover,
+.hint a:hover,
+.info-refs a:hover,
+.rt-sources a:hover,
+.inline-nav:hover,
+#offline a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+/* ==========================================================================
+   5. Header, navigation, .parent-link, and .theme-toggle
+      Zero box-model changes to header height or .nav-btn across tabs.
+   ========================================================================== */
+
+header {
+  background: var(--card);
+  border-bottom-color: var(--line);
+  /* Benchwork signature 2px top accent bar with 0.000px height delta */
+  box-shadow: inset 0 2px 0 0 var(--accent);
+}
+
+html[data-embed="1"] header {
+  box-shadow: none;
+  padding: 6px 14px;
+}
+
+.brand {
+  color: var(--ink);
+  transition: color 150ms ease;
+}
+
+.brand:hover {
+  color: var(--accent);
+}
+
+.main-nav {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+}
+
+.nav-btn {
+  color: var(--muted);
+}
+
+.nav-btn:not(.on):hover {
+  color: var(--ink);
+}
+
+/* Subtle back-link to benchwork.ca (aligned cleanly to --ctrl-h, zero shift) */
+.parent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  padding: 0 6px 0 2px;
+  margin: 0;
+  border-radius: var(--ctrl-r);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 150ms ease;
+}
+
+.parent-link:hover {
+  color: var(--accent);
+}
+
+.parent-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Compact editorial light/dark toggle button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctrl-h);
+  min-width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--ctrl-r);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-subtle);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--ink);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: block;
+}
+
+/* Automatic sun/moon icon swap across all three theme modes */
+.theme-toggle .theme-icon-sun {
+  display: none;
+}
+
+.theme-toggle .theme-icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .theme-icon-sun {
+    display: block;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root[data-theme="dark"] .theme-toggle .theme-icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-toggle .theme-icon-moon {
+  display: none;
+}
+
+/* Compact editorial full-screen toggle button (aligned to --ctrl-h) */
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--ctrl-r);
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.fs-btn:hover {
+  background: var(--bg-subtle);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent);
+}
+
+.fs-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.fs-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent-hover);
+}
+
+.fs-btn[aria-pressed="true"]:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.fs-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: block;
+}
+
+/* ==========================================================================
+   6. Solid accent surfaces (WCAG AA ink in both light and dark modes)
+   ========================================================================== */
+
+button.primary,
+.nav-btn.on,
+.stop button.on,
+.chip.on,
+.num,
+.pin,
+.list div.on,
+.list div:hover,
+.lab-tab.on,
+.lab-units button.on,
+.lab-zone.on,
+.lab-chart-pill.on,
+.rt-region-btn.on,
+.rt-mode-btn.on,
+.rt-chip.on,
+.rt-pin {
+  color: var(--accent-ink);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+}
+
+.list div.on small,
+.list div:hover small {
+  color: var(--accent-ink);
+  opacity: 0.9;
+}
+
+.pin {
+  background: var(--accent);
+  border-color: var(--pin-ring);
+}
+
+.rt-pin {
+  background: var(--rt-reg, var(--accent));
+  border-color: var(--pin-ring);
+}
+
+/* ==========================================================================
+   7. Controls, cards, recessed surfaces, menus, popovers, and feedback states
+   ========================================================================== */
+
+.card {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.plan-bar {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.menu > div,
+.list,
+#infoPop {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow-md);
+}
+
+select,
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="url"],
+input[type="datetime-local"],
+input[type="date"],
+input[type="time"] {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+select:hover:not(:disabled),
+input[type="text"]:hover:not(:disabled),
+input[type="search"]:hover:not(:disabled),
+input[type="number"]:hover:not(:disabled),
+input[type="url"]:hover:not(:disabled),
+input[type="datetime-local"]:hover:not(:disabled),
+input[type="date"]:hover:not(:disabled),
+input[type="time"]:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+.cm-tab, .cm-day, .cm-split {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+}
+.cm-day.on {
+  background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, var(--card)));
+}
+.cm-err {
+  background: var(--bad-bg, color-mix(in srgb, var(--warn) 8%, var(--card)));
+}
+
+.head-actions > button:not(.theme-toggle):not(.fs-btn):hover:not(:disabled),
+.head-actions > .menu > summary:hover,
+.stops-actions > button:not(.link):hover:not(:disabled),
+.price-btns > button:hover:not(:disabled),
+.row > button:not(.on):hover:not(:disabled),
+.menu > div button:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+button.link:hover:not(:disabled) {
+  color: var(--accent-hover);
+}
+
+.cond-pill {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.cond-pill.on {
+  background: var(--cond-on-bg);
+  border-color: var(--cond-on-border);
+  color: var(--cond-on-ink);
+}
+
+.cond-pill.on .cond-dot {
+  background: var(--cond-on-dot);
+}
+
+.demo-chip,
+.route-state-chip:not(.on),
+.share-link,
+.share-btn,
+.lab-preset:not(.on),
+.lab-zone:not(.on),
+.lab-chart-pill:not(.on),
+.rt-region-btn:not(.on),
+.rt-mode-btn:not(.on),
+.rt-chip:not(.on),
+.rt-count-badge,
+.rt-badge,
+.rt-theme-chip {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+}
+
+.rt-count-badge {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.demo-banner,
+.info-tip,
+.lab-takeaway {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+
+.info-tip,
+.lab-takeaway {
+  border-left-color: var(--accent);
+}
+
+.route-state-chip.on {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent);
+}
+
+tr.chosen td {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+#result.old {
+  border-color: var(--warn-border);
+  background: color-mix(in srgb, var(--warn-bg) 42%, var(--card));
+}
+
+#offline {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+
+/* Leaflet map popup buttons remain on Leaflet's light popup canvas */
+.pick button {
+  color: #1c2426;
+  background: #ffffff;
+  border-color: #d6d2c8;
+}
+
+.pick button:hover {
+  border-color: #0f6b6e;
+  color: #0f6b6e;
+}
+
+/* ==========================================================================
+   8. Cycling card
+   ========================================================================== */
+
+.bike-card {
+  background: var(--bike-bg);
+  border-color: var(--bike-border);
+  border-left-color: var(--bike-accent);
+}
+
+.bike-badge {
+  background: var(--bike-badge-bg);
+  color: var(--bike-badge-ink);
+  border-color: var(--bike-badge-border);
+}
+
+.bike-snack,
+.bike-meta-pill {
+  background: var(--bike-cell-bg);
+  border-color: var(--bike-cell-border);
+}
+
+/* ==========================================================================
+   9. Road Trips catalog and detail pane
+   ========================================================================== */
+
+[data-region="north-america"] { --rt-reg: var(--reg-na); }
+[data-region="europe"] { --rt-reg: var(--reg-eu); }
+[data-region="middle-east"] { --rt-reg: var(--reg-me); }
+[data-region="asia"] { --rt-reg: var(--reg-as); }
+[data-region="oceania"] { --rt-reg: var(--reg-oc); }
+[data-region="south-america"] { --rt-reg: var(--reg-sa); }
+[data-region="africa"] { --rt-reg: var(--reg-af); }
+
+.rt-hero {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.rt-item {
+  background: var(--card);
+  border-color: var(--line);
+  border-left-color: var(--rt-reg, var(--accent));
+}
+
+.rt-item:hover {
+  border-color: color-mix(in srgb, var(--rt-reg, var(--accent)) 55%, var(--line));
+  background: color-mix(in srgb, var(--rt-reg, var(--accent)) 5%, var(--card));
+}
+
+.rt-item.selected {
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  border-left-color: var(--rt-reg, var(--accent));
+  box-shadow: var(--shadow-sm);
+}
+
+.rt-rating {
+  background: var(--rating-bg);
+  color: var(--rating-ink);
+  border-color: var(--rating-border);
+}
+
+.rt-ev-high,
+.rt-bike {
+  background: var(--ev-high-bg);
+  color: var(--ev-high-ink);
+  border-color: var(--ev-high-border);
+}
+
+.rt-ev-medium {
+  background: var(--ev-med-bg);
+  color: var(--ev-med-ink);
+  border-color: var(--ev-med-border);
+}
+
+.rt-ev-sparse {
+  background: var(--ev-sparse-bg);
+  color: var(--ev-sparse-ink);
+  border-color: var(--ev-sparse-border);
+}
+
+.rt-kpi,
+.rt-route,
+.rt-map {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+}
+
+.rt-season-box {
+  background: color-mix(in srgb, var(--rt-reg, var(--accent)) 7%, var(--bg-subtle));
+  border-left-color: color-mix(in srgb, var(--rt-reg, var(--accent)) 65%, var(--line));
+}
+
+/* ==========================================================================
+   10. Explore lab
+   ========================================================================== */
+
+.lab-kpi,
+.lab-svg-wrap,
+.lab-info-card {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+}
+
+.lab-mg-list li {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.lab-preset.on {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   11. Responsive, reduced motion, and print
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .parent-link {
+    font-size: 11px;
+    padding: 0 4px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand,
+  .parent-link,
+  .theme-toggle,
+  .fs-btn,
+  ol.refs a,
+  .hint a,
+  .info-refs a,
+  .rt-sources a,
+  .inline-nav,
+  #offline a {
+    transition: none;
+  }
+}
+
+@media print {
+  .parent-link,
+  .theme-toggle,
+  .fs-btn {
+    display: none !important;
+  }
+}

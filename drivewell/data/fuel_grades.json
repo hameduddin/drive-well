@@ -1,0 +1,1488 @@
+{
+ "_about": "Retail road-fuel grades by country (ISO 3166-1 alpha-2). ron/aki are legal minimums or the posted grade number (lower bound where a range is sold). Compiled 2026-12-11; see 'sources' per country and drivewell/references.py. 'unverified' marks entries with only secondary support.",
+ "countries": {
+  "US": [
+   {
+    "id": "US-regular",
+    "name": "Regular",
+    "kind": "gasoline",
+    "aki": 87,
+    "ron": 91,
+    "ethanol": "E10",
+    "standard": "ASTM D4814"
+   },
+   {
+    "id": "US-midgrade",
+    "name": "Midgrade",
+    "kind": "gasoline",
+    "aki": 89,
+    "ron": 93,
+    "ethanol": "E10",
+    "note": "RON is an estimate (AKI + ~4)"
+   },
+   {
+    "id": "US-premium",
+    "name": "Premium",
+    "kind": "gasoline",
+    "aki": 91,
+    "ron": 95,
+    "ethanol": "E10",
+    "note": "sold as 91-93 AKI"
+   },
+   {
+    "id": "US-e15",
+    "name": "Unleaded 88 (E15)",
+    "kind": "gasoline",
+    "aki": 88,
+    "ethanol": "E15",
+    "note": "approved for model year 2001+ cars"
+   },
+   {
+    "id": "US-e85",
+    "name": "E85 / Flex Fuel",
+    "kind": "e85",
+    "ethanol": "E51-E83"
+   },
+   {
+    "id": "US-diesel",
+    "name": "Diesel (#2 ULSD)",
+    "kind": "diesel",
+    "biodiesel": "up to B5",
+    "standard": "ASTM D975"
+   },
+   {
+    "id": "US-lpg",
+    "name": "Propane autogas",
+    "kind": "lpg",
+    "note": "mostly fleet stations"
+   }
+  ],
+  "CA": [
+   {
+    "id": "CA-regular",
+    "name": "Regular",
+    "kind": "gasoline",
+    "aki": 87,
+    "ethanol": "E10",
+    "standard": "CAN/CGSB-3.5"
+   },
+   {
+    "id": "CA-midgrade",
+    "name": "Mid-grade",
+    "kind": "gasoline",
+    "aki": 89,
+    "ethanol": "E10"
+   },
+   {
+    "id": "CA-premium",
+    "name": "Premium",
+    "kind": "gasoline",
+    "aki": 91,
+    "ethanol": "E0-E10",
+    "note": "sold as 91-94 AKI"
+   },
+   {
+    "id": "CA-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "up to B5",
+    "standard": "CAN/CGSB-3.517"
+   },
+   {
+    "id": "CA-lpg",
+    "name": "Propane autogas",
+    "kind": "lpg",
+    "note": "limited"
+   }
+  ],
+  "MX": [
+   {
+    "id": "MX-magna",
+    "name": "Magna (regular)",
+    "kind": "gasoline",
+    "aki": 87,
+    "ethanol": "E0-E5.8",
+    "standard": "NOM-016-CRE-2016"
+   },
+   {
+    "id": "MX-premium",
+    "name": "Premium",
+    "kind": "gasoline",
+    "aki": 91,
+    "ron": 94,
+    "ethanol": "E0-E5.8"
+   },
+   {
+    "id": "MX-diesel",
+    "name": "Diésel",
+    "kind": "diesel",
+    "biodiesel": "B0",
+    "standard": "NOM-016-CRE-2016"
+   },
+   {
+    "id": "MX-lpg",
+    "name": "Gas LP carburación",
+    "kind": "lpg"
+   }
+  ],
+  "BR": [
+   {
+    "id": "BR-comum",
+    "name": "Gasolina comum",
+    "kind": "gasoline",
+    "ron": 94,
+    "ethanol": "E30",
+    "standard": "ANP Res. 807/2020 (as amended)",
+    "note": "octane floor unverified against the official gazette"
+   },
+   {
+    "id": "BR-aditivada",
+    "name": "Gasolina aditivada",
+    "kind": "gasoline",
+    "ron": 94,
+    "ethanol": "E30",
+    "note": "comum plus detergents"
+   },
+   {
+    "id": "BR-premium",
+    "name": "Gasolina premium",
+    "kind": "gasoline",
+    "ron": 97,
+    "ethanol": "E30"
+   },
+   {
+    "id": "BR-etanol",
+    "name": "Etanol hidratado",
+    "kind": "e85",
+    "ethanol": "E100 (hydrous)",
+    "standard": "ANP Res. 907/2022"
+   },
+   {
+    "id": "BR-diesel",
+    "name": "Diesel S10",
+    "kind": "diesel",
+    "biodiesel": "B15",
+    "standard": "ANP"
+   }
+  ],
+  "GB": [
+   {
+    "id": "GB-e10",
+    "name": "Unleaded (E10)",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10",
+    "standard": "BS EN 228"
+   },
+   {
+    "id": "GB-super",
+    "name": "Super unleaded",
+    "kind": "gasoline",
+    "ron": 97,
+    "ethanol": "E5",
+    "note": "sold as 97-99 RON"
+   },
+   {
+    "id": "GB-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "BS EN 590"
+   },
+   {
+    "id": "GB-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "DE": [
+   {
+    "id": "DE-e10",
+    "name": "Super E10",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10",
+    "standard": "DIN EN 228"
+   },
+   {
+    "id": "DE-e5",
+    "name": "Super (E5)",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5",
+    "standard": "DIN EN 228"
+   },
+   {
+    "id": "DE-plus",
+    "name": "Super Plus",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5"
+   },
+   {
+    "id": "DE-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "DE-b10",
+    "name": "Diesel B10",
+    "kind": "diesel",
+    "biodiesel": "B10",
+    "standard": "EN 16734"
+   },
+   {
+    "id": "DE-xtl",
+    "name": "HVO100 (XTL)",
+    "kind": "diesel",
+    "biodiesel": "paraffinic",
+    "standard": "EN 15940"
+   },
+   {
+    "id": "DE-lpg",
+    "name": "Autogas",
+    "kind": "lpg"
+   }
+  ],
+  "FR": [
+   {
+    "id": "FR-e10",
+    "name": "SP95-E10",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10",
+    "standard": "EN 228"
+   },
+   {
+    "id": "FR-sp95",
+    "name": "SP95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5"
+   },
+   {
+    "id": "FR-sp98",
+    "name": "SP98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5"
+   },
+   {
+    "id": "FR-e85",
+    "name": "Superéthanol E85",
+    "kind": "e85",
+    "ethanol": "E65-E85"
+   },
+   {
+    "id": "FR-gazole",
+    "name": "Gazole",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "FR-b10",
+    "name": "Gazole B10",
+    "kind": "diesel",
+    "biodiesel": "B10",
+    "standard": "EN 16734"
+   },
+   {
+    "id": "FR-lpg",
+    "name": "GPLc",
+    "kind": "lpg"
+   }
+  ],
+  "IT": [
+   {
+    "id": "IT-benzina",
+    "name": "Benzina senza piombo",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5",
+    "standard": "EN 228"
+   },
+   {
+    "id": "IT-premium",
+    "name": "Benzina 98-100",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5"
+   },
+   {
+    "id": "IT-gasolio",
+    "name": "Gasolio",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "IT-lpg",
+    "name": "GPL",
+    "kind": "lpg"
+   }
+  ],
+  "ES": [
+   {
+    "id": "ES-95",
+    "name": "Gasolina 95 (E5)",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5",
+    "standard": "EN 228"
+   },
+   {
+    "id": "ES-98",
+    "name": "Gasolina 98 (E5)",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5"
+   },
+   {
+    "id": "ES-gasoleo",
+    "name": "Gasóleo A",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "ES-lpg",
+    "name": "GLP autogas",
+    "kind": "lpg"
+   }
+  ],
+  "NL": [
+   {
+    "id": "NL-euro95",
+    "name": "Euro95 (E10)",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10",
+    "standard": "EN 228"
+   },
+   {
+    "id": "NL-98",
+    "name": "SuperPlus 98 (E5)",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5"
+   },
+   {
+    "id": "NL-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "NL-lpg",
+    "name": "LPG",
+    "kind": "lpg"
+   }
+  ],
+  "JP": [
+   {
+    "id": "JP-regular",
+    "name": "Regular (レギュラー)",
+    "kind": "gasoline",
+    "ron": 89,
+    "ethanol": "E0-E3",
+    "standard": "JIS K 2202 No.2"
+   },
+   {
+    "id": "JP-highoctane",
+    "name": "High-octane (ハイオク)",
+    "kind": "gasoline",
+    "ron": 96,
+    "ethanol": "E0-E3",
+    "standard": "JIS K 2202 No.1",
+    "note": "usually 98-100 RON at the pump"
+   },
+   {
+    "id": "JP-diesel",
+    "name": "Keiyu (軽油)",
+    "kind": "diesel",
+    "biodiesel": "up to B5",
+    "standard": "JIS K 2204"
+   },
+   {
+    "id": "JP-lpg",
+    "name": "LPG",
+    "kind": "lpg",
+    "note": "mostly taxi stations"
+   }
+  ],
+  "KR": [
+   {
+    "id": "KR-regular",
+    "name": "Regular (보통휘발유)",
+    "kind": "gasoline",
+    "ron": 91,
+    "ethanol": "E0"
+   },
+   {
+    "id": "KR-premium",
+    "name": "Premium (고급휘발유)",
+    "kind": "gasoline",
+    "ron": 94,
+    "ethanol": "E0"
+   },
+   {
+    "id": "KR-diesel",
+    "name": "Diesel (경유)",
+    "kind": "diesel",
+    "biodiesel": "B4"
+   },
+   {
+    "id": "KR-lpg",
+    "name": "LPG",
+    "kind": "lpg"
+   }
+  ],
+  "CN": [
+   {
+    "id": "CN-92",
+    "name": "92号",
+    "kind": "gasoline",
+    "ron": 92,
+    "ethanol": "E0 or E10 (by province)",
+    "standard": "GB 17930-2016"
+   },
+   {
+    "id": "CN-95",
+    "name": "95号",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E0 or E10"
+   },
+   {
+    "id": "CN-98",
+    "name": "98号",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E0 or E10"
+   },
+   {
+    "id": "CN-diesel",
+    "name": "0号柴油",
+    "kind": "diesel",
+    "biodiesel": "B0 (B5 in some cities)",
+    "standard": "GB 19147-2016"
+   }
+  ],
+  "IN": [
+   {
+    "id": "IN-petrol",
+    "name": "Petrol (E20)",
+    "kind": "gasoline",
+    "ron": 91,
+    "ethanol": "E20",
+    "standard": "IS 2796 / IS 17021",
+    "note": "minimum may now be 95 RON for E20; unverified"
+   },
+   {
+    "id": "IN-xp95",
+    "name": "XP95 / Power95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E20"
+   },
+   {
+    "id": "IN-xp100",
+    "name": "XP100 / Power100",
+    "kind": "gasoline",
+    "ron": 100,
+    "ethanol": "E0"
+   },
+   {
+    "id": "IN-diesel",
+    "name": "Diesel (BS-VI)",
+    "kind": "diesel",
+    "biodiesel": "B0 typical",
+    "standard": "IS 1460"
+   },
+   {
+    "id": "IN-lpg",
+    "name": "Auto LPG",
+    "kind": "lpg",
+    "note": "limited; CNG is common"
+   }
+  ],
+  "ID": [
+   {
+    "id": "ID-pertalite",
+    "name": "Pertalite",
+    "kind": "gasoline",
+    "ron": 90,
+    "ethanol": "E0",
+    "note": "subsidised"
+   },
+   {
+    "id": "ID-pertamax",
+    "name": "Pertamax",
+    "kind": "gasoline",
+    "ron": 92,
+    "ethanol": "E0"
+   },
+   {
+    "id": "ID-green95",
+    "name": "Pertamax Green 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5"
+   },
+   {
+    "id": "ID-turbo",
+    "name": "Pertamax Turbo",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E0"
+   },
+   {
+    "id": "ID-biosolar",
+    "name": "Biosolar",
+    "kind": "diesel",
+    "biodiesel": "B50",
+    "note": "cetane 48"
+   },
+   {
+    "id": "ID-dex",
+    "name": "Dexlite / Pertamina Dex",
+    "kind": "diesel",
+    "note": "cetane 51/53; biodiesel share unverified"
+   }
+  ],
+  "VN": [
+   {
+    "id": "VN-e5-92",
+    "name": "E5 RON92",
+    "kind": "gasoline",
+    "ron": 92,
+    "ethanol": "E5",
+    "standard": "QCVN 01:2022/BKHCN"
+   },
+   {
+    "id": "VN-e10-95",
+    "name": "E10 RON95-III",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10"
+   },
+   {
+    "id": "VN-e10-95v",
+    "name": "E10 RON95-V",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10"
+   },
+   {
+    "id": "VN-diesel",
+    "name": "DO 0.05S / 0.001S",
+    "kind": "diesel",
+    "biodiesel": "B0"
+   }
+  ],
+  "MY": [
+   {
+    "id": "MY-95",
+    "name": "RON95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E0",
+    "note": "subsidised and unsubsidised prices exist"
+   },
+   {
+    "id": "MY-97",
+    "name": "RON97",
+    "kind": "gasoline",
+    "ron": 97,
+    "ethanol": "E0"
+   },
+   {
+    "id": "MY-100",
+    "name": "Blaze 100",
+    "kind": "gasoline",
+    "ron": 100,
+    "ethanol": "E0"
+   },
+   {
+    "id": "MY-diesel",
+    "name": "Diesel Euro 5",
+    "kind": "diesel",
+    "biodiesel": "B10-B20 (by region)",
+    "note": "blend level unverified"
+   }
+  ],
+  "TH": [
+   {
+    "id": "TH-g91",
+    "name": "Gasohol 91",
+    "kind": "gasoline",
+    "ron": 91,
+    "ethanol": "E10"
+   },
+   {
+    "id": "TH-g95",
+    "name": "Gasohol 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10"
+   },
+   {
+    "id": "TH-e20",
+    "name": "Gasohol E20",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E20"
+   },
+   {
+    "id": "TH-e85",
+    "name": "Gasohol E85",
+    "kind": "e85",
+    "ethanol": "E85"
+   },
+   {
+    "id": "TH-ulg95",
+    "name": "Benzine 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E0"
+   },
+   {
+    "id": "TH-diesel",
+    "name": "Diesel B7",
+    "kind": "diesel",
+    "biodiesel": "B7"
+   },
+   {
+    "id": "TH-b20",
+    "name": "Diesel B20",
+    "kind": "diesel",
+    "biodiesel": "B20"
+   },
+   {
+    "id": "TH-lpg",
+    "name": "LPG",
+    "kind": "lpg"
+   }
+  ],
+  "PH": [
+   {
+    "id": "PH-91",
+    "name": "Unleaded 91",
+    "kind": "gasoline",
+    "ron": 91,
+    "ethanol": "E10",
+    "standard": "PNS/DOE QS 008"
+   },
+   {
+    "id": "PH-95",
+    "name": "Premium 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E10"
+   },
+   {
+    "id": "PH-97",
+    "name": "Super premium 97",
+    "kind": "gasoline",
+    "ron": 97,
+    "ethanol": "E10"
+   },
+   {
+    "id": "PH-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B3",
+    "standard": "PNS/DOE QS 004"
+   },
+   {
+    "id": "PH-lpg",
+    "name": "Autogas",
+    "kind": "lpg"
+   }
+  ],
+  "AU": [
+   {
+    "id": "AU-ulp91",
+    "name": "ULP 91",
+    "kind": "gasoline",
+    "ron": 91,
+    "ethanol": "E0",
+    "standard": "Fuel Quality Standards (Petrol) Determination 2024"
+   },
+   {
+    "id": "AU-e10",
+    "name": "E10",
+    "kind": "gasoline",
+    "ron": 94,
+    "ethanol": "E10"
+   },
+   {
+    "id": "AU-pulp95",
+    "name": "PULP 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E0"
+   },
+   {
+    "id": "AU-pulp98",
+    "name": "PULP 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E0"
+   },
+   {
+    "id": "AU-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "up to B5",
+    "standard": "FQS (Automotive Diesel) Determination 2019"
+   },
+   {
+    "id": "AU-lpg",
+    "name": "Autogas",
+    "kind": "lpg"
+   }
+  ],
+  "NZ": [
+   {
+    "id": "NZ-91",
+    "name": "Regular 91",
+    "kind": "gasoline",
+    "ron": 91,
+    "ethanol": "E0 (max E10)",
+    "standard": "Engine Fuel Specifications Regulations 2011"
+   },
+   {
+    "id": "NZ-95",
+    "name": "Premium 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E0"
+   },
+   {
+    "id": "NZ-98",
+    "name": "98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E0 or E10"
+   },
+   {
+    "id": "NZ-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "up to B5"
+   }
+  ],
+  "ZA": [
+   {
+    "id": "ZA-93",
+    "name": "ULP 93",
+    "kind": "gasoline",
+    "ron": 93,
+    "ethanol": "E0",
+    "standard": "SANS 1598",
+    "note": "mainly inland"
+   },
+   {
+    "id": "ZA-95",
+    "name": "ULP 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E0"
+   },
+   {
+    "id": "ZA-diesel",
+    "name": "Diesel 50ppm",
+    "kind": "diesel",
+    "biodiesel": "up to B5",
+    "standard": "SANS 342"
+   }
+  ],
+  "AT": [
+   {
+    "id": "AT-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "AT-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "AT-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "AT-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "BE": [
+   {
+    "id": "BE-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "BE-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "BE-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "BE-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "BG": [
+   {
+    "id": "BG-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "BG-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "BG-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "BG-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "HR": [
+   {
+    "id": "HR-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "HR-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "HR-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "HR-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "CY": [
+   {
+    "id": "CY-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "CY-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "CY-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "CY-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "CZ": [
+   {
+    "id": "CZ-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "CZ-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "CZ-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "CZ-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "DK": [
+   {
+    "id": "DK-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "DK-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "DK-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "DK-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "EE": [
+   {
+    "id": "EE-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "EE-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "EE-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "EE-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "FI": [
+   {
+    "id": "FI-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "FI-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "FI-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "FI-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "GR": [
+   {
+    "id": "GR-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "GR-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "GR-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "GR-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "HU": [
+   {
+    "id": "HU-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "HU-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "HU-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "HU-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "IE": [
+   {
+    "id": "IE-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "IE-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "IE-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "IE-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "LV": [
+   {
+    "id": "LV-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "LV-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "LV-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "LV-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "LT": [
+   {
+    "id": "LT-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "LT-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "LT-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "LT-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "LU": [
+   {
+    "id": "LU-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "LU-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "LU-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "LU-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "MT": [
+   {
+    "id": "MT-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "MT-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "MT-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "MT-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "PL": [
+   {
+    "id": "PL-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "PL-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "PL-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "PL-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "PT": [
+   {
+    "id": "PT-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "PT-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "PT-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "PT-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "RO": [
+   {
+    "id": "RO-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "RO-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "RO-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "RO-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "SK": [
+   {
+    "id": "SK-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "SK-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "SK-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "SK-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "SI": [
+   {
+    "id": "SI-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "SI-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "SI-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "SI-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ],
+  "SE": [
+   {
+    "id": "SE-95",
+    "name": "Unleaded 95",
+    "kind": "gasoline",
+    "ron": 95,
+    "ethanol": "E5/E10",
+    "standard": "EN 228",
+    "note": "EU baseline; local names vary"
+   },
+   {
+    "id": "SE-98",
+    "name": "Unleaded 98",
+    "kind": "gasoline",
+    "ron": 98,
+    "ethanol": "E5",
+    "note": "not sold everywhere"
+   },
+   {
+    "id": "SE-diesel",
+    "name": "Diesel",
+    "kind": "diesel",
+    "biodiesel": "B7",
+    "standard": "EN 590"
+   },
+   {
+    "id": "SE-lpg",
+    "name": "LPG autogas",
+    "kind": "lpg"
+   }
+  ]
+ }
+}

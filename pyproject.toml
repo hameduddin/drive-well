@@ -1,0 +1,15 @@
+[project]
+name = "drivewell"
+version = "0.2.0"
+description = "Estimate road trip and cycling energy, cost, refueling/charging stops, and CO2e worldwide."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+drivewell = "drivewell.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

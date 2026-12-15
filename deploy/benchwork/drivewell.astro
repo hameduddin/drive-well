@@ -1,0 +1,251 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const STANDALONE_URL = "https://drivewell.benchwork.ca";
+// Adjust if the GitHub repository slug differs.
+const REPO_URL = "https://github.com/hameduddin/drive-well";
+---
+
+<BaseLayout
+  title="Benchwork Drive Well: road trip & cycling cost estimator"
+  description="Estimate fuel, electricity, charging, tolls, emissions, and cycling nutrition and physiology for any road trip or ride worldwide."
+  wide
+>
+  <header class="pb-4">
+    <h1 class="font-mono text-xs font-medium text-[var(--accent)]">benchwork drive well</h1>
+    <p class="mt-2 max-w-3xl font-mono text-xs leading-[1.7] text-[var(--text)]">
+      Estimate fuel, electricity, charging stops, tolls, CO2 emissions, and cycling nutrition and physiology for any road trip or ride worldwide. Pick a vehicle or bicycle, add stops, and see how speed, weather, elevation, and local prices affect the trip.
+    </p>
+    <p class="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
+      <a href={STANDALONE_URL} class="link-accent" target="_blank" rel="noopener noreferrer">Open standalone&nbsp;&nearr;</a>
+      <span class="mx-2 text-[var(--border)]" aria-hidden="true">/</span>
+      <a href={REPO_URL} class="link-accent" target="_blank" rel="noopener noreferrer">View on GitHub&nbsp;&nearr;</a>
+    </p>
+  </header>
+
+  <div id="dw-shell" class="dw-shell" data-fullscreen="false">
+    <div id="dw-local-banner" class="dw-local-banner font-mono text-xs" role="status" hidden>
+      Waiting for local Drive Well server at <span id="dw-local-url">http://127.0.0.1:8000</span>. Run: <code>python3 -m drivewell serve</code>
+    </div>
+    <iframe
+      id="dw-frame"
+      class="dw-frame"
+      title="Drive Well trip cost estimator"
+      allow="fullscreen"
+      loading="eager"
+    ></iframe>
+  </div>
+</BaseLayout>
+
+<style>
+  .dw-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: clamp(660px, calc(100dvh - 220px), 1120px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .dw-shell.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    background: var(--bg);
+  }
+
+  .dw-local-banner {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .dw-local-banner[hidden] {
+    display: none;
+  }
+
+  .dw-local-banner code {
+    color: var(--text);
+  }
+
+  .dw-frame {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--bg);
+  }
+
+  :global(html.dw-fullscreen main) {
+    z-index: 9999;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const DEFAULT_BASE_URL = "https://drivewell.benchwork.ca";
+    const LOCAL_BASE_URL = "http://127.0.0.1:8000";
+    const shell = document.getElementById("dw-shell");
+    const frame = document.getElementById("dw-frame");
+    const localBanner = document.getElementById("dw-local-banner");
+    const localUrl = document.getElementById("dw-local-url");
+    if (!shell || !frame) return;
+
+    const host = window.location.hostname;
+    const isLocalHost = host === "localhost" || host === "127.0.0.1";
+
+    function resolveBaseUrl() {
+      if (!isLocalHost) return DEFAULT_BASE_URL;
+
+      const raw = new URLSearchParams(window.location.search).get("src");
+      if (!raw) return LOCAL_BASE_URL;
+
+      try {
+        const parsed = new URL(raw);
+        const isAllowedLocal =
+          parsed.protocol === "http:" &&
+          (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
+        const isAllowedProd = parsed.origin === DEFAULT_BASE_URL;
+        if ((isAllowedLocal || isAllowedProd) && !parsed.username && !parsed.password) {
+          return parsed.origin;
+        }
+      } catch {
+        // Ignore invalid override URLs and fall back to the local dev server.
+      }
+      return LOCAL_BASE_URL;
+    }
+
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    const baseUrl = resolveBaseUrl();
+    const expectedOrigin = new URL(baseUrl).origin;
+    const initialTheme = currentTheme();
+    let lastTheme = initialTheme;
+    let isFullscreen = false;
+    let savedOverflow = "";
+    let isReady = false;
+    let bannerTimer = null;
+
+    function hideLocalBanner() {
+      isReady = true;
+      if (bannerTimer !== null) {
+        window.clearTimeout(bannerTimer);
+        bannerTimer = null;
+      }
+      if (localBanner) {
+        localBanner.hidden = true;
+      }
+    }
+
+    if (isLocalHost && localBanner) {
+      if (localUrl) {
+        localUrl.textContent = baseUrl;
+      }
+      bannerTimer = window.setTimeout(() => {
+        bannerTimer = null;
+        if (!isReady) {
+          localBanner.hidden = false;
+        }
+      }, 2500);
+
+      frame.addEventListener("load", () => {
+        if (isReady || typeof fetch !== "function") return;
+        fetch(baseUrl + "/healthz", { mode: "no-cors", cache: "no-store" })
+          .then(() => {
+            hideLocalBanner();
+          })
+          .catch(() => {
+            // Keep waiting; the local server is not reachable yet.
+          });
+      });
+    }
+
+    function postToFrame(message) {
+      if (!frame.contentWindow) return;
+      frame.contentWindow.postMessage(message, expectedOrigin);
+    }
+
+    function setFullscreen(next) {
+      const active = Boolean(next);
+      if (active !== isFullscreen) {
+        if (active) {
+          savedOverflow = document.documentElement.style.overflow;
+          document.documentElement.style.overflow = "hidden";
+          document.documentElement.classList.add("dw-fullscreen");
+          shell.classList.add("is-fullscreen");
+        } else {
+          shell.classList.remove("is-fullscreen");
+          document.documentElement.classList.remove("dw-fullscreen");
+          document.documentElement.style.overflow = savedOverflow;
+        }
+        isFullscreen = active;
+        shell.setAttribute("data-fullscreen", active ? "true" : "false");
+      }
+      postToFrame({ type: "drivewell:fullscreen", active: isFullscreen });
+    }
+
+    frame.src = baseUrl + "/?theme=benchwork&embed=1&color=" + initialTheme;
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== expectedOrigin) return;
+      if (frame.contentWindow && event.source !== frame.contentWindow) return;
+      const data = event.data;
+      if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+
+      if (data.type === "drivewell:fullscreen-toggle") {
+        setFullscreen(!isFullscreen);
+      } else if (data.type === "drivewell:fullscreen-set" && typeof data.active === "boolean") {
+        setFullscreen(data.active);
+      } else if (data.type === "drivewell:ready") {
+        hideLocalBanner();
+        const theme = currentTheme();
+        lastTheme = theme;
+        postToFrame({ type: "drivewell:theme", theme });
+        postToFrame({ type: "drivewell:fullscreen", active: isFullscreen });
+      }
+    });
+
+    const themeObserver = new MutationObserver(() => {
+      const theme = currentTheme();
+      if (theme === lastTheme) return;
+      lastTheme = theme;
+      postToFrame({ type: "drivewell:theme", theme });
+    });
+
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isFullscreen) {
+        setFullscreen(false);
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (bannerTimer !== null) {
+        window.clearTimeout(bannerTimer);
+        bannerTimer = null;
+      }
+      if (isFullscreen) {
+        document.documentElement.classList.remove("dw-fullscreen");
+        document.documentElement.style.overflow = savedOverflow;
+      }
+    });
+  })();
+</script>

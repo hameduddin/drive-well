@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+.env
+.DS_Store
+node_modules/
+.cf/
+.cloudflare/
+.ruff_cache/
