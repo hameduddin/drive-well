@@ -47,7 +47,11 @@ _SYMBOLS = {"NZD": "NZ$", "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥", "I
 _LENGTH = {"km": 1.0, "kilometre": 1.0, "kilometres": 1.0, "kilometer": 1.0, "kilometers": 1.0,
            "mi": KM_PER_MI, "mile": KM_PER_MI, "miles": KM_PER_MI}
 _SPEED = {"kmh": 1.0, "km/h": 1.0, "kph": 1.0, "mph": KM_PER_MI}
-_WEIGHT = {"kg": 1.0, "kgs": 1.0, "lb": 0.45359237, "lbs": 0.45359237, "t": 1000.0, "tonne": 1000.0, "tonnes": 1000.0}
+_WEIGHT = {"kg": 1.0, "kgs": 1.0, "lb": 0.45359237, "lbs": 0.45359237,
+           "st": 6.35029318, "stone": 6.35029318, "stones": 6.35029318,
+           "t": 1000.0, "tonne": 1000.0, "tonnes": 1000.0}
+KG_PER_LB = 0.45359237
+KG_PER_ST = 6.35029318
 _SIZE = {"m": 1.0, "ft": 0.3048, "feet": 0.3048}
 KINDS = {"distance": (_LENGTH, "km"), "speed": (_SPEED, "km/h"), "weight": (_WEIGHT, "kg"), "size": (_SIZE, "m")}
 
@@ -68,7 +72,7 @@ def parse_temperature(text: str, units: str | None = None) -> float:
     return celsius
 
 
-EXAMPLES = {"distance": "mi or km", "speed": "mph or kmh", "weight": "lb or kg", "size": "ft or m"}
+EXAMPLES = {"distance": "mi or km", "speed": "mph or kmh", "weight": "kg, lb or st", "size": "ft or m"}
 
 
 def uncomma(text: str) -> str:
@@ -77,8 +81,8 @@ def uncomma(text: str) -> str:
     return re.sub(r"(?<=\d),(?=\d{1,2}(\D|$))", ".", text)
 
 
-def parse_quantity(text: str | float, kind: str, units: str | None = None) -> float:
-    """'412mi' -> km, '65mph' -> km/h, '3500lb' -> kg, '13.5ft' -> m. A bare number uses the display
+def parse_quantity(text: str | float, kind: str, units: str | None = None, *, allow_zero: bool = False) -> float:
+    """'412mi' -> km, '65mph' -> km/h, '3500lb' or '12st' -> kg, '13.5ft' -> m. A bare number uses the display
     units (us: mi, mph, lb, ft; metric: km, km/h, kg, m) and needs them to be known."""
     table, base = KINDS[kind]
     s = uncomma(str(text).strip().lower().replace(" ", ""))
@@ -92,9 +96,21 @@ def parse_quantity(text: str | float, kind: str, units: str | None = None) -> fl
         unit = {"distance": ("mi", "km"), "speed": ("mph", "kmh"), "weight": ("lb", "kg"), "size": ("ft", "m")}[kind][units == "metric"]
     if unit not in table:
         raise ValueError(f"'{text}': unknown unit '{unit}' (use {', '.join(table)})")
-    if not value:
+    if not value and not allow_zero:
         raise ValueError(f"the {kind} must be more than 0")
     return value * table[unit]
+
+
+def format_mass(kg: float, unit: str = "kg") -> str:
+    """Format a mass in kg as kg, lb, or st (stone)."""
+    u = (unit or "kg").strip().lower()
+    if u in ("lb", "lbs"):
+        val = kg / KG_PER_LB
+        return f"{val:,.0f} lb" if abs(val) >= 10 else f"{val:.1f} lb"
+    if u in ("st", "stone", "stones"):
+        val = kg / KG_PER_ST
+        return f"{val:.1f} st"
+    return f"{kg:,.0f} kg" if abs(kg) >= 10 else f"{kg:.1f} kg"
 
 
 def currency_for(country_code: str | None) -> str | None:

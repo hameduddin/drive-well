@@ -10,7 +10,8 @@ from datetime import date
 from typing import Any
 
 from . import economy as economies
-from . import charging, config, emissions, explore, factors, fuels, fx, geo, http, prices, progress, references, refuel, resistance, routing, stations, temperature, towing, weather, world_prices
+from . import load as vload
+from . import charging, commute, config, emissions, explore, factors, fuels, fx, geo, http, prices, progress, references, refuel, resistance, routing, stations, temperature, towing, weather, world_prices
 from .geo import GeoError
 from .model import Conditions, Economy, Run, by_the_hour, run as run_model, run_plug_in
 from .prices import FuelPrice, OwnPrice
@@ -85,6 +86,10 @@ class TripRequest:
     tolls: float | None = None                        # for the whole trip
     grid_co2: dict[str, float] = field(default_factory=dict)     # g CO2e per kWh by "CC-REGION", "CC" or "" (everywhere)
     explain: bool = False                             # work out what makes the cost and CO2 high or low (a few extra look-ups)
+    load: vload.VehicleLoad = field(default_factory=lambda: vload.DEFAULT_LOAD)
+    weight_explicit: bool = False                     # True when user passed --vehicle-weight
+    return_depart: str | None = None                  # optional HH:MM return time for round trips
+    commute: commute.CommuteSpec | None = None        # optional commuting cost schedule
     notes: list[str] = field(default_factory=list)
     references: set = field(default_factory=set)
 
@@ -208,19 +213,35 @@ def plan_trip(req: TripRequest, *, places: list[geo.Place] | None = None, route:
     """`places` and `route`: when they're already known (the route between the places, and back for a round trip).
     `kept`: a dict to share between estimates of the same route, so places, roads and hills are looked up once."""
     charging_stops: Pauses = ()
+    fuel_profile: tuple[float, ...] | None = None
     kept = {} if kept is None else kept      # what doesn't change from one pass to the next
     kept.setdefault("places", places)
     kept.setdefault("route", route)
-    for _ in range(4):      # charging takes time, which changes the weather and traffic after it, which can change the charging
-        result, found, basis = _plan(req, kept, charging_stops)
-        same = len(found) == len(charging_stops) and all(abs(a[0] - b[0]) < 2 and abs(a[1] - b[1]) < 0.05 for a, b in zip(found, charging_stops))
-        if same or not req.conditions.depart:
+    result: dict[str, Any] = {}
+    basis: factors.Basis | None = None
+    for _ in range(4):      # charging pauses and fuel burn-down converge in 1-2 passes
+        result, found, basis = _plan(req, kept, charging_stops, fuel_profile)
+        next_fuel = kept.pop("_next_fuel", None)
+        same_charge = (not req.conditions.depart) or (
+            len(found) == len(charging_stops) and all(abs(a[0] - b[0]) < 2 and abs(a[1] - b[1]) < 0.05 for a, b in zip(found, charging_stops))
+        )
+        same_fuel = (next_fuel is None) or (
+            fuel_profile is not None and len(next_fuel) == len(fuel_profile)
+            and all(abs(a - b) < 0.5 for a, b in zip(next_fuel, fuel_profile))
+        )
+        if same_charge and same_fuel:
             break
         charging_stops = found
+        fuel_profile = next_fuel
     result["factors"] = None
     if req.explain:
         refs = {r["id"] for r in result["references"]}
         result["factors"] = factors.explain(basis, refs)
+        result["references"] = references.cite(refs)
+    result["commute"] = None
+    if req.commute is not None and basis is not None:
+        refs = {r["id"] for r in result["references"]}
+        result["commute"] = commute.estimate_commute(basis, req.commute, refs)
         result["references"] = references.cite(refs)
     try:
         if basis is not None:
@@ -237,6 +258,7 @@ def plan_trip(req: TripRequest, *, places: list[geo.Place] | None = None, route:
                 "vehicle": result["vehicle"],
                 "electric": result["energy"]["unit"] == "kWh",
                 "plug_in": bool(result.get("plug_in")),
+                "round_trip": bool(req.round_trip),
                 "depart": req.conditions.depart.isoformat(" ", "minutes") if req.conditions.depart else None,
             }
             result["trip_id"] = explore.store_basis(basis, summary)
@@ -245,7 +267,8 @@ def plan_trip(req: TripRequest, *, places: list[geo.Place] | None = None, route:
     return result
 
 
-def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tuple[dict[str, Any], Pauses, factors.Basis]:
+def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses,
+          fuel_profile: tuple[float, ...] | None = None) -> tuple[dict[str, Any], Pauses, factors.Basis]:
     econ = req.economy
     if econ is None:
         raise ValueError("give a vehicle or its fuel economy")
@@ -274,9 +297,10 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
         refs |= {"ors-api", "osm"} if config.ors_key() else {"nominatim", "osm"}
         path = places + [places[0]] if req.round_trip else places
         want_geometry = req.geometry or bool(req.fills) or req.suggest_stops or req.list_stations or req.weather or req.hills
+        moto_mode = ("motor_scooter" if not econ.motorway_ok else "motorcycle") if econ.two_wheeler else None
         route = kept["route"] = kept["route"] or routing.route(
             path, truck=req.truck, with_geometry=want_geometry, ferries=req.ferries,
-            bicycle=bicycle, router=req.router,
+            bicycle=bicycle, router=req.router, motorcycle=moto_mode, top_speed_kmh=econ.top_speed_kmh,
         )
         refs.add("ors-api" if route.router == "ors" else route.router)
         notes += route.notes
@@ -317,14 +341,59 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
     disp = Display(units == "us", econ.kind == "electric", bicycle=bicycle)
 
     # --- fuel model
-    cond = replace(cond, starts_km=_cold_starts(req, segments, bool(route)), exact_starts=req.cold_starts is not None)
+    stays = _stays(req, segments) if route else ()
+    # Optional explicit return departure time on a round trip (adds turnaround pause when no stop-time was entered at turnaround)
+    explicit_turn_gap: float | None = None
+    if req.round_trip and req.return_depart and cond.depart and route and len(places) >= 2:
+        turn_idx = len(places) - 1
+        starts_map = _leg_starts(segments)
+        if turn_idx in starts_map and turn_idx not in req.stop_hours:
+            out_s = sum(t for _, t in route.legs[:turn_idx]) * k
+            out_stops_h = sum(h for i, h in req.stop_hours.items() if 0 < i < turn_idx)
+            gap_h = commute._turnaround_gap_hours(f"{cond.depart:%H:%M}", req.return_depart, out_s / 3600.0 + out_stops_h)
+            explicit_turn_gap = gap_h
+            if gap_h > 0:
+                stays = tuple(sorted((*stays, (starts_map[turn_idx], gap_h))))
+    starts_km = _cold_starts(req, segments, bool(route))
+    if req.round_trip and req.return_depart and req.cold_starts is None and route and len(places) >= 2:
+        turn_idx = len(places) - 1
+        starts_map = _leg_starts(segments)
+        turn_km = starts_map.get(turn_idx)
+        turn_gap = explicit_turn_gap if explicit_turn_gap is not None else next(
+            (h for km_p, h in stays if turn_km is not None and abs(km_p - turn_km) < 1e-6), None
+        )
+        if turn_km is not None and turn_gap is not None and turn_gap < COOL_H:
+            starts_km = tuple(s for s in starts_km if abs(s - turn_km) >= 1e-6)
+    cond = replace(cond, starts_km=starts_km, exact_starts=req.cold_starts is not None)
     crossings = _crossings(segments)
     waits = tuple((km, req.ferry_wait_h) for km, _ in crossings) if req.ferry_wait_h else ()
-    stays = _stays(req, segments) if route else ()
     cond = replace(cond, pauses=tuple(sorted((*stays, *waits, *charging_stops))))
+
+    # Fuel weight (always included for liquid-fuel & PHEV tanks) + passenger/cargo/flat load
+    liquid_tank = 0.0 if (disp.electric or bicycle) else (req.tank or economies.default_tank(econ))
+    stock_tank = 0.0 if (disp.electric or bicycle) else economies.default_tank(econ)
+    liquid_start = (
+        0.0 if (disp.electric or bicycle) else
+        min(liquid_tank, (req.start_fuel or Amount(share=1.0, to_level=True, text="full")).resolve(liquid_tank))
+    )
+    fuel_ref_kg = 0.0 if (disp.electric or bicycle) else vload.fuel_reference_kg(stock_tank, need.kind)
+    init_fuel_kg = 0.0 if (disp.electric or bicycle) else vload.fuel_mass_kg(liquid_start, need.kind)
+    if fuel_ref_kg > 0.0:
+        refs.add("afdc-fuel-properties")
+    if not req.load.is_default:
+        refs.add("jrc-in-use")
+    cond = replace(
+        cond,
+        load=req.load,
+        fuel_ref_kg=fuel_ref_kg,
+        fuel_mean_kg=init_fuel_kg if fuel_ref_kg > 0.0 else None,
+        fuel_kg_by_leg=fuel_profile if (fuel_profile is not None and fuel_ref_kg > 0.0) else None,
+        weight_explicit=req.weight_explicit,
+    )
     if route and not bicycle:      # the model's speeds set the fuel; the router's times set the clock, leg by leg
         plain = run_model(segments, econ, Conditions(traffic="none", temp_model=False)).hours_by_leg()
-        cond = replace(cond, pace=tuple(t * k / 3600 / plain[i] if plain.get(i) and t else 1.0 for i, (_, t) in enumerate(route.legs)))
+        floor = 1.0 if econ.top_speed_kmh else 0.0
+        cond = replace(cond, pace=tuple(max(floor, t * k / 3600 / plain[i]) if plain.get(i) and t else 1.0 for i, (_, t) in enumerate(route.legs)))
     asked = cond.temp_c is not None or (req.weather and not req.weather_default) or req.cold_starts is not None
     if not cond.temp_model or econ.heavy:
         if asked:
@@ -332,7 +401,12 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
                          "the temperature and short-trip adjustment is off, so the temperature and cold starts you gave aren't used")
         cond = replace(cond, temp_model=False, temp_c=None)
     elif req.weather and (places or not req.weather_default):
-        cond = replace(cond, weather=_weather(req, cond, places, route, segments, notes, bicycle=bicycle))
+        w_key = ("weather", cond.depart, len(charging_stops), tuple((round(k, 1), round(h, 2)) for k, h in charging_stops))
+        if w_key not in kept:
+            w_notes: list[str] = []
+            kept[w_key] = (_weather(req, cond, places, route, segments, w_notes, bicycle=bicycle), w_notes)
+        cond = replace(cond, weather=kept[w_key][0])
+        notes += kept[w_key][1]
     if route and route.geometry and (req.hills or cond.weather):
         if "path" not in kept:
             path_refs: set = set()
@@ -344,7 +418,7 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
             refs.add("bicycle-performance")
         notes += kept["path"][2]
         cond = replace(cond, path=kept["path"][0])
-    if cond.depart or cond.weather or cond.path:
+    if cond.depart or cond.weather or cond.path or (route and fuel_ref_kg > 0.0):
         segments = by_the_hour(segments)
     plug = econ.plug
 
@@ -374,6 +448,8 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
     if main.warmup_fuel:
         refs |= {"emep-cold-start", "epa-5-cycle"}
     free = drive("none")
+    if econ.top_speed_kmh and route:
+        base_s = max(base_s, free.hours * 3600)
     want_range = cond.speed_model and cond.traffic is None and cond.depart is None and not bicycle
     heavy = drive("heavy") if want_range else main
     if cond.speed_model and not bicycle:
@@ -485,7 +561,8 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
         })
 
     regions = _merge_regions(regions, priced)
-    co2 = _emissions(groups, priced, need, main.km, disp, refs, notes, req, len(crossings))
+    rated_kwh = (req.tank or economies.default_tank(econ)) if disp.electric else None
+    co2 = _emissions(groups, priced, need, main, econ, cond, disp, refs, notes, req, len(crossings), battery_kwh=rated_kwh)
     tolled = False if bicycle else bool(route and any(route.tolls))
     extras = _extras(req, len(crossings), tolled, disp, sum(km for _, km in crossings), notes)
 
@@ -542,9 +619,18 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
         if found is None:
             found = []
             if route and route.geometry and req.find_stations and not disp.bicycle:
-                progress.step("Looking for " + ("chargers" if disp.electric else "stations") + " along the route")
-                try:
-                    for st in stations.along_route(route.geometry, electric=disp.electric):
+                st_key = ("stations", disp.electric)
+                if st_key not in kept:
+                    progress.step("Looking for " + ("chargers" if disp.electric else "stations") + " along the route")
+                    try:
+                        kept[st_key] = (stations.along_route(route.geometry, electric=disp.electric), None)
+                    except http.FetchError as e:
+                        kept[st_key] = ([], str(e))
+                raw_stations, st_err = kept[st_key]
+                if st_err:
+                    notes.append(Note(f"couldn't look up fuel stations ({st_err}); suggesting stops by distance instead", retry=True))
+                else:
+                    for st in raw_stations:
                         if st.sells(need):
                             km = st.km * geom_scale
                             unit_price, info = price_at(km)
@@ -554,8 +640,6 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
                     refs.update({"overpass", "osm"})
                     if not found:
                         notes.append("no fuel stations found along the route in OpenStreetMap")
-                except http.FetchError as e:
-                    notes.append(Note(f"couldn't look up fuel stations ({e}); suggesting stops by distance instead", retry=True))
         return found
 
     compromises: set[str] = set()
@@ -663,7 +747,8 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
                     where_s = f"{fc} " if fc else ""
                     notes.append(Note(f"the {where_s}public charging price is from {p.as_of} ({p.source}): check it, or enter one with --charge-price", "charge_price_for", place=fc))
             on_plug = sum(row["minutes"] for row in fills)
-            charge_info = {"minutes": on_plug, "stop_minutes": round(charging.STOP_MINUTES * len(fills)), "car_kw": round(car_kw),
+            charge_info = {"minutes": on_plug, "stop_minutes": round(charging.STOP_MINUTES * len(fills)),
+                           "car_kw": round(car_kw, 1) if car_kw < 10 else round(car_kw),
                            "car_kw_source": "yours" if req.charge_kw else "car" if econ.dc_kw else "typical",
                            "total_s": round(duration + sum(h for _, h in (*charging_h, *stays, *waits)) * 3600),
                            "price_sources": sorted({p.source + (f", {p.as_of}" if p.as_of else "") for _, p in public.values() if p}),
@@ -725,6 +810,34 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
         refs |= {"jeukendrup-2014", "sawka-2007", "baker-2017"}
     bike_info = _bike_summary(main, tank, fills, plan, disp, unit_display, groups, cond, co2, econ) if bicycle else None
     hours_by_leg = main.hours_by_leg()
+    # Compute actual per-leg fuel weight from the simulated tank plan (used for load reporting & 2nd-pass convergence)
+    next_fuel_profile: tuple[float, ...] | None = None
+    fuel_start_kg = fuel_mean_kg = fuel_end_kg = 0.0
+    if fuel_ref_kg > 0.0 and main.legs:
+        per_leg_kg, fuel_start_kg, fuel_mean_kg, fuel_end_kg = vload.leg_fuel_profile(
+            main.legs, liquid_start, liquid_tank, [(f.km, f.bought) for f in plan.fills], need.kind,
+        )
+        max_leg_diff = max((abs(kg - init_fuel_kg) for kg in per_leg_kg), default=0.0)
+        if (max_leg_diff > 0.5 or fuel_profile is not None) and len(per_leg_kg) == len(segments):
+            next_fuel_profile = tuple(per_leg_kg)
+    payload_kg = req.load.non_fuel_kg if not bicycle else req.load.delta_payload_kg(bicycle=True)
+    delta_total_kg = req.load.delta_payload_kg(bicycle=bicycle) + (fuel_mean_kg - fuel_ref_kg if fuel_ref_kg > 0.0 else 0.0)
+    load_info = {
+        "mode": req.load.mode,
+        "passengers": req.load.passengers if (req.load.mode == "people" and not bicycle) else None,
+        "passenger_weight_kg": round(req.load.passenger_kg, 1) if (req.load.mode == "people" and not bicycle) else None,
+        "cargo_kg": round(req.load.cargo_kg, 1) if req.load.mode == "people" else None,
+        "payload_kg": round(payload_kg, 1),
+        "fuel_start_kg": round(fuel_start_kg, 1),
+        "fuel_mean_kg": round(fuel_mean_kg, 1),
+        "fuel_end_kg": round(fuel_end_kg, 1),
+        "total_load_kg": round(payload_kg + fuel_mean_kg, 1),
+        "delta_kg": round(delta_total_kg, 1),
+        "vehicle_weight_kg": round(econ.weight_kg, 1),
+        "vehicle_weight_explicit": req.weight_explicit,
+    }
+    kept["_next_fuel"] = next_fuel_profile
+
     return {
         "units": units, "router": route.router if route else None,
         "distance": disp.dist(main.km), "distance_unit": disp.dist_unit,
@@ -738,6 +851,7 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
         "ferries": {"allowed": req.ferries, "crossings": len(crossings), "distance": disp.dist(sum(km for _, km in crossings))},
         "tolls": tolled,
         "vehicle": req.vehicle_label, "vehicle_class": econ.vehicle_class, "vehicle_kind": econ.kind,
+        "load": load_info,
         "fuel": {"needs": need.describe(), "kind": need.kind, "explained": fuels.need_text(need)},
         "consumption": consumption,
         "energy": {"amount": disp.vol(main.fuel), "unit": disp.vol_unit},
@@ -752,6 +866,7 @@ def _plan(req: TripRequest, kept: dict[str, Any], charging_stops: Pauses) -> tup
             "warmup_fuel": round(disp.vol(main.warmup_fuel), 2),
             "warmup_share": round(main.warmup_fuel / main.fuel, 3) if main.fuel else 0.0,
             "trailer": {"type": cond.trailer.kind, "weight_kg": cond.trailer.weight_kg} if cond.trailer else None,
+            "return_depart": req.return_depart,
         },
         "emissions": co2,
         "weather": _weather_rows(main, cond.weather, disp) if cond.weather else [],
@@ -914,7 +1029,7 @@ def _bike_summary(run: Run, tank: float, fills: list[dict], plan: refuel.TankPla
     vam_m_per_h: int | None = None
     if cond and cond.path and cond.path.climb_m > 100.0:
         p = cond.path
-        mass_kg = (econ.weight_kg if econ else 85.0) + (cond.trailer.weight_kg if cond.trailer else 0.0)
+        mass_kg = max(25.0, (econ.weight_kg if econ else 85.0) + cond.delta_mass_kg(0, bicycle=True) + (cond.trailer.weight_kg if cond.trailer else 0.0))
         base_kmh = min(21.0, cond.max_speed_kmh) if cond.max_speed_kmh else 21.0
         climb_h = 0.0
         for g, a_km, b_km, pres in zip(p.grade, p.km, p.km[1:], p.pressure):
@@ -1122,8 +1237,22 @@ def _merge_regions(rows: list[dict], priced: dict) -> list[dict]:
     return out
 
 
-def _emissions(groups: dict, priced: dict, need, km: float, disp: Display, refs: set, notes: list[str], req: TripRequest, crossings: int) -> dict:
-    """CO2 from the exhaust, and CO2e including producing the fuel or electricity."""
+def _emissions(
+    groups: dict,
+    priced: dict,
+    need,
+    run: Run,
+    econ: Economy,
+    cond: Conditions,
+    disp: Display,
+    refs: set,
+    notes: list[str],
+    req: TripRequest,
+    crossings: int,
+    *,
+    battery_kwh: float | None = None,
+) -> dict:
+    """CO2 from the exhaust, well-to-wheel CO2e, per-passenger CO2e, air pollutants, non-exhaust PM, and lifecycle."""
     exhaust = total = 0.0
     grids = []
     for (country, region), g in groups.items():
@@ -1131,15 +1260,24 @@ def _emissions(groups: dict, priced: dict, need, km: float, disp: Display, refs:
         if kwh:      # a plug-in hybrid's charge is counted where it is used; close enough on one charge
             grid = emissions.grid(country, region, req.grid_co2)
             total += kwh * grid.g_per_kwh / 1000
-            by_region = country == "US" or (bool(region) and f"{country}-{region}" in req.grid_co2)
+            by_region = (
+                country == "US"
+                or (country == "CA" and grid.ref == "eccc-nir-ca-grid")
+                or (bool(region) and f"{country}-{region}" in req.grid_co2)
+            )
             row = {"where": ("-".join(x for x in (country, region) if x) if by_region else country) or "trip",
                    "g_per_kwh": round(grid.g_per_kwh), "what": grid.what}
-            if row not in grids:      # outside the US the figure is the country's, so one line is enough
+            if row not in grids:      # outside US/CA provinces the figure is the country's, so one line is enough
                 grids.append(row)
             if grid.what != "your figure":
-                refs.add("grid-co2")
-                if country == "US":
-                    refs.add("egrid-2023")
+                if grid.ref == "eccc-nir-ca-grid":
+                    refs.add("eccc-nir-ca-grid")
+                else:
+                    refs.add("grid-co2")
+                    if grid.ref:
+                        refs.add(grid.ref)
+                    elif country == "US":
+                        refs.add("egrid-2023")
             if not grid.known:
                 note = Note(f"no electricity emissions data for {country or 'this place'}: the world average is used (--grid-co2 to enter yours)", "grid_co2", place=country)
                 if note not in notes:
@@ -1155,10 +1293,61 @@ def _emissions(groups: dict, priced: dict, need, km: float, disp: Display, refs:
                 refs.add("desnz-2026")
     ferry = crossings * (req.ferry_co2_kg or 0.0)
     total += ferry
-    distance = (km / KM_PER_MI if disp.us else km) or 1.0
-    return {"ferry": disp.mass(ferry) if ferry else None, "exhaust_kg": round(exhaust, 2), "total_kg": round(total, 2), "exhaust": disp.mass(exhaust), "total": disp.mass(total),
-            "exhaust_per_distance": round(exhaust * 1000 / distance), "total_per_distance": round(total * 1000 / distance),
-            "per": f"g/{disp.dist_unit}", "grids": grids}
+    distance = (run.km / KM_PER_MI if disp.us else run.km) or 1.0
+
+    # Per-passenger CO2e
+    occupants = req.load.passengers if (req.load.mode == "people" and not disp.bicycle and req.load.passengers >= 1) else 1
+    per_pax_kg = total / occupants
+
+    # Non-exhaust PM2.5 / PM10 (tyre, brake, and road-surface wear)
+    non_exhaust = emissions.non_exhaust_pm(run, econ, cond, cond.trailer)
+    if run.km > 0:
+        refs.add("emep-non-exhaust")
+
+    # Tailpipe air pollutants (NOx, exhaust PM2.5, CO, NMVOC)
+    eff_fuel_kind = need.kind
+    if eff_fuel_kind == "diesel" and any(
+        p and p.grade and p.grade.biodiesel == "paraffinic" for p in priced.values()
+    ):
+        eff_fuel_kind = "hvo"
+    vehicle_year = getattr(req.vehicle, "year", None) if req.vehicle else None
+    pollutants = emissions.tailpipe_pollutants(
+        run, econ, cond, fuel_kind=eff_fuel_kind, vehicle_year=vehicle_year,
+    )
+    if econ.kind == "fuel" and any(l.fuel > 0 and not l.segment.ferry for l in run.legs):
+        refs.add("emep-exhaust")
+    pollutants["total_pm25_g"] = round(non_exhaust["pm25_g"] + pollutants["pm25_g"], 3)
+
+    # Amortized vehicle & traction-battery manufacturing CO2e + cradle-to-grave lifecycle total
+    mfg = emissions.manufacturing_co2(econ, run.km, battery_kwh=battery_kwh)
+    mfg["amount"] = disp.mass(mfg["kg"])
+    if disp.bicycle:
+        refs.add("ecf-cycling-co2")
+    else:
+        refs.add("icct-lca-2021")
+    lifecycle_kg = total + mfg["kg"]
+
+    return {
+        "ferry": disp.mass(ferry) if ferry else None,
+        "exhaust_kg": round(exhaust, 2),
+        "total_kg": round(total, 2),
+        "exhaust": disp.mass(exhaust),
+        "total": disp.mass(total),
+        "exhaust_per_distance": round(exhaust * 1000 / distance),
+        "total_per_distance": round(total * 1000 / distance),
+        "per": f"g/{disp.dist_unit}",
+        "grids": grids,
+        "passengers": occupants,
+        "per_passenger_kg": round(per_pax_kg, 2),
+        "per_passenger": disp.mass(per_pax_kg),
+        "per_passenger_per_distance": round(per_pax_kg * 1000 / distance),
+        "non_exhaust": non_exhaust,
+        "pollutants": pollutants,
+        "manufacturing": mfg,
+        "lifecycle_kg": round(lifecycle_kg, 2),
+        "lifecycle": disp.mass(lifecycle_kg),
+        "lifecycle_per_distance": round(lifecycle_kg * 1000 / distance),
+    }
 
 
 def _weather(req: TripRequest, cond: Conditions, places, route, segments: list[Segment], notes: list[str], bicycle: bool = False):
@@ -1185,7 +1374,7 @@ def _weather(req: TripRequest, cond: Conditions, places, route, segments: list[S
     elif found.kind == "typical":
         notes.append(f"too far ahead for an hourly forecast: temperatures are the {found.years[0]}-{found.years[1]} average "
                      "for the same dates and hours, so the real weather can differ a lot")
-    if req.round_trip and route and cond.depart and not req.stop_hours.get(len(places) - 1):
+    if req.round_trip and route and cond.depart and not req.stop_hours.get(len(places) - 1) and not req.return_depart:
         notes.append("the weather for the way back assumes you turn around right after arriving")
     if not found.covers(hours):
         notes.append("the forecast ends before the trip might; its last temperature is used after that")

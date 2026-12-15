@@ -105,7 +105,11 @@ CAR_DESCRIPTIONS = {
     "charge_kw": "vehicle's peak DC fast-charging power in kW",
     "charge_price": "public fast-charger or plug-in hybrid charging price per kWh, e.g. 0.59 or '0.59 EUR'",
     "start_charge": "plug-in hybrid: battery charge at the start, e.g. '100%' or 0",
-    "vehicle_weight": "vehicle weight with a unit, e.g. '1600kg' or '3500lb' (or bare number in units)",
+    "vehicle_weight": "vehicle weight with a unit, e.g. '1600kg', '3500lb', or '250st' (or bare number in units)",
+    "passengers": "total people in the vehicle including the driver (default: 1)",
+    "passenger_weight": "average weight per person, e.g. '75kg', '165lb', or '12st' (default: 75kg)",
+    "cargo": "luggage or cargo weight, e.g. '40kg', '90lb', or '6st' (default: 0)",
+    "payload": "flat total load in addition to vehicle curb weight and fuel, e.g. '250kg' (replaces passengers and cargo)",
 }
 
 
@@ -113,6 +117,8 @@ def _car_prop(k: str) -> dict[str, Any]:
     desc = CAR_DESCRIPTIONS[k]
     if k in FLEXIBLE:
         return {"type": ["string", "number"], "description": desc}
+    if k in api.WHOLE:
+        return {"type": "integer", "description": desc}
     if k in api.NUMBERS:
         return {"type": "number", "description": desc}
     if k == "fuel":

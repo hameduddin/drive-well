@@ -994,7 +994,22 @@ def to_summary(result: dict, markdown: bool = True) -> str:
             em_str += f" ({em['total_per_distance']} {em['per']})"
         if em.get("exhaust") and em.get("exhaust_kg") and em.get("exhaust_kg") != em.get("total_kg"):
             em_str += f"; {em['exhaust']} tailpipe CO₂"
+        if (em.get("passengers") or 1) > 1 and em.get("per_passenger"):
+            em_str += f"; {em['per_passenger']}/person ({em['passengers']} people)"
+        if em.get("lifecycle"):
+            em_str += f"; {em['lifecycle']} cradle-to-grave"
         lines.append(item("Emissions", em_str))
+        pol, ne = em.get("pollutants") or {}, em.get("non_exhaust") or {}
+        if pol or ne:
+            aq = []
+            if pol.get("nox_g") or pol.get("co_g") or pol.get("voc_g"):
+                aq.append(f"tailpipe {pol['nox_g']:g} g NOx, {pol['co_g']:g} g CO, {pol['voc_g']:g} g VOC")
+            elif pol:
+                aq.append("0 g tailpipe")
+            if ne.get("pm10_g"):
+                aq.append(f"non-exhaust {ne['pm25_g']:g} g PM2.5, {ne['pm10_g']:g} g PM10")
+            if aq:
+                lines.append(item("Air quality", " · ".join(aq)))
 
     fills = result.get("fills") or []
     if fills:

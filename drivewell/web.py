@@ -45,6 +45,7 @@ RATE_LIMITS: dict[str, tuple[str, int]] = {
     "/api/compare": ("plan", 12),
     "/api/optimize": ("plan", 12),
     "/api/import": ("plan", 12),
+    "/api/commute": ("commute", 30),
     "/api/suggest": ("geo", 30),
     "/api/place": ("geo", 30),
     "/api/search": ("geo", 30),
@@ -313,6 +314,8 @@ class Handler(BaseHTTPRequestHandler):
             "/api/cars": lambda: vehicles.search(q["q"][:80], 20),
             "/api/suggest": lambda: [_place(p) for p in geo.suggest(q["q"][:200], _near(q.get("near")))],
             "/api/presets": lambda: [{"id": p.id, "label": p.label, "mpg": p.mpg, "fuel": p.fuel, "kind": p.kind,
+                                      "tank_l": p.tank_l, "two_wheeler": p.two_wheeler, "motorway_ok": p.motorway_ok,
+                                      **({"kwh_per_100km": p.kwh_per_100km, "charge_kw": p.charge_kw} if p.kind == "electric" else {}),
                                       **({"kcal_per_km": p.kcal_per_km, "cruise_kmh": p.cruise_kmh} if p.kind == "bicycle" else {})}
                                      for p in presets.PRESETS.values()],
             "/api/money": api.money,
@@ -349,7 +352,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._check_request():
             return
         path = urlsplit(self.path).path
-        if path not in ("/api/estimate", "/api/optimize", "/api/compare", "/api/import", "/api/export", "/api/explore"):
+        if path not in ("/api/estimate", "/api/optimize", "/api/compare", "/api/import", "/api/export", "/api/explore", "/api/commute"):
             return self._json(404, {"error": "not found"})
         if not self._check_rate_limit(path):
             return
@@ -394,6 +397,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._answer(lambda: self._export(body))
         if path == "/api/explore":
             return self._answer(lambda: self._explore(body))
+        if path == "/api/commute":
+            return self._answer(lambda: api.commute_cost(body))
         run = api.compare if path == "/api/compare" else api.estimate
         work = lambda *a: api.for_page(run(*a))
         if "application/x-ndjson" in (self.headers.get("Accept") or ""):      # the page: it shows the progress
@@ -563,7 +568,8 @@ def _theme_head_snippet(theme: str, *, embed: bool = False, color: str = "") -> 
         script_bits.append(f'document.documentElement.setAttribute("data-theme", "{color}");')
     elif theme:
         script_bits.append(
-            'try{var t=localStorage.getItem("drivewell-theme");'
+            'try{var m=document.cookie&&document.cookie.match(/(?:^|;\\s*)bw-theme=(dark|light)(?:;|$)/);'
+            'var t=(m&&m[1])||localStorage.getItem("drivewell-theme");'
             'if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);'
             "}catch(e){}"
         )

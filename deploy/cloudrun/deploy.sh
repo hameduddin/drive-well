@@ -19,6 +19,10 @@ set -euo pipefail
 #   SERVICE_NAME    Cloud Run service name (default: drivewell)
 #   REGION          Cloud Run region (default: us-west1, always-free tier)
 #   PUBLIC_HOST     Public custom domain fronted by Cloudflare (default: drivewell.benchwork.ca)
+#   THEME           Theme stylesheet name under drivewell/static/themes/ (default: benchwork; set "" for default styling)
+#   PARENT_URL      Optional host-site back-link URL (default: https://benchwork.ca; set "" to omit)
+#   PARENT_NAME     Optional host-site back-link label (default: benchwork.ca; set "" to omit)
+#   FRAME_ANCESTORS Optional CSP frame-ancestors policy (default: benchwork.ca + localhost; set "" to omit)
 #   AR_REPO         Artifact Registry Docker repository (default: cloud-run-source-deploy)
 #   USE_CLOUD_BUILD Set to 1 to force Cloud Build (`--source`) instead of local `docker buildx`
 #   GCP_PROJECT_ID  Target GCP project ID (default: active gcloud project)
@@ -40,6 +44,10 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 SERVICE_NAME="${SERVICE_NAME:-drivewell}"
 REGION="${REGION:-us-west1}"
 PUBLIC_HOST="${PUBLIC_HOST:-drivewell.benchwork.ca}"
+THEME="${THEME-benchwork}"
+PARENT_URL="${PARENT_URL-https://benchwork.ca}"
+PARENT_NAME="${PARENT_NAME-benchwork.ca}"
+FRAME_ANCESTORS="${FRAME_ANCESTORS-'self' https://benchwork.ca https://www.benchwork.ca http://localhost:* http://127.0.0.1:*}"
 AR_REPO="${AR_REPO:-cloud-run-source-deploy}"
 USE_CLOUD_BUILD="${USE_CLOUD_BUILD:-0}"
 
@@ -59,10 +67,8 @@ if [[ ! -f "${REPO_ROOT}/Dockerfile" ]]; then
   exit 1
 fi
 
-FRAME_ANCESTORS="'self' https://benchwork.ca https://www.benchwork.ca http://localhost:* http://127.0.0.1:*"
-
 # Use '@' as the gcloud env-var delimiter so spaces and commas in values are preserved verbatim.
-NON_SECRET_ENV_VARS="^@^DRIVEWELL_PUBLIC=1@DRIVEWELL_HOST=0.0.0.0@DRIVEWELL_THEME=benchwork@DRIVEWELL_PARENT_URL=https://benchwork.ca@DRIVEWELL_PARENT_NAME=benchwork.ca@DRIVEWELL_FRAME_ANCESTORS=${FRAME_ANCESTORS}"
+NON_SECRET_ENV_VARS="^@^DRIVEWELL_PUBLIC=1@DRIVEWELL_HOST=0.0.0.0@DRIVEWELL_THEME=${THEME}@DRIVEWELL_PARENT_URL=${PARENT_URL}@DRIVEWELL_PARENT_NAME=${PARENT_NAME}@DRIVEWELL_FRAME_ANCESTORS=${FRAME_ANCESTORS}"
 
 echo "Ensuring Artifact Registry repository '${AR_REPO}' exists (${PROJECT_ID}, region ${REGION})..."
 gcloud artifacts repositories describe "${AR_REPO}" \

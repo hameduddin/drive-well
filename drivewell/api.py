@@ -10,17 +10,18 @@ import re
 import threading
 from typing import Any, Callable
 
-from . import config, emissions, files, fuels, fx, http, integrations, optimize, presets, prices, progress, roadtrips, trip, vehicles, world_prices
+from . import commute as mod_commute, config, emissions, explore, files, fuels, fx, http, integrations, optimize, presets, prices, progress, references, roadtrips, trip, vehicles, world_prices
 from .trouble import Note, about, describe, fault, plain
 from .units import KM_PER_MI, currency_for
 
-NUMBERS = ("mpg", "mpg_imp", "l100km", "kwh100km", "adjust", "charge_kw", "min_charger_kw", "tolls", "ferry_fare", "ferry_co2")
-WHOLE = ("axles", "cold_starts", "year")
-SWITCHES = ("round_trip", "no_suggest", "no_stations", "no_ferries", "season_date")
+NUMBERS = ("mpg", "mpg_imp", "l100km", "kwh100km", "adjust", "charge_kw", "min_charger_kw", "tolls", "ferry_fare", "ferry_co2", "summer_price_adjust")
+WHOLE = ("axles", "cold_starts", "year", "passengers", "commute_weekends", "commute_weeks")
+SWITCHES = ("round_trip", "no_suggest", "no_stations", "no_ferries", "season_date", "commute_one_way")
 LISTS = ("stops", "fill", "price_for", "charge_price_for", "grade", "stop_time", "grid_co2")
 CLOSED = ("func", "command", "json", "optimize_stops", "config", "save_config", "stops_file", "eia_key", "from_url", "links", "export")      # not for requests
 EXPORT_FORMATS = ("gpx", "kml", "ics", "summary")
-FIRST_ONLY = ("tank", "battery_health", "charge_kw", "start_charge", "vehicle_weight", "truck_height", "truck_length", "truck_weight", "axles")
+FIRST_ONLY = ("tank", "battery_health", "charge_kw", "start_charge", "vehicle_weight",
+              "truck_height", "truck_length", "truck_weight", "axles")
 optimizing = threading.RLock()      # one at a time, as each asks the shared map servers up to optimize.MAX_REQUESTS times
 
 
@@ -160,7 +161,96 @@ class Busy(ValueError):
 
 # ---- for the web page
 
-PAGE = 2      # raise it when the page needs a newer server; index.html has the same number
+PAGE = 3      # raise it when the page needs a newer server; index.html has the same number
+
+
+def commute_cost(body: dict) -> dict:
+    """Compute a commuting cost schedule against an already-planned `trip_id` (zero extra routing calls)."""
+    if not isinstance(body, dict):
+        raise ValueError("the request must be a JSON object")
+    trip_id = body.get("trip_id")
+    if not isinstance(trip_id, str) or not trip_id.strip():
+        raise fault(ValueError("estimate a trip first before calculating commuting cost"), field="commute")
+    hit = explore.get_basis(trip_id.strip())
+    if not hit:
+        raise fault(ValueError("that trip estimate has expired; run Estimate again"), field="commute")
+    basis, _summary = hit
+
+    raw_mode = str(body.get("mode") or "").strip().lower()
+    raw_sched = body.get("commute")
+    trips_val = body.get("trips")
+    if raw_sched and not raw_mode:
+        raw_mode, trips_val = mod_commute.parse_schedule(str(raw_sched))
+    if not raw_mode:
+        raw_mode = "dates" if body.get("dates") else "weekly"
+    if raw_mode not in mod_commute.MODES:
+        raise fault(ValueError(f"commute mode must be one of {', '.join(mod_commute.MODES)}"), field="commute")
+
+    def _opt_int(val, field: str) -> int | None:
+        if val is None or val == "":
+            return None
+        if isinstance(val, bool):
+            raise fault(ValueError(f"'{field}' must be a whole number"), field=field)
+        try:
+            f = float(val)
+            if not math.isfinite(f) or not f.is_integer():
+                raise ValueError
+            return int(f)
+        except (TypeError, ValueError):
+            raise fault(ValueError(f"'{field}' must be a whole number"), field=field) from None
+
+    def _opt_float(val, field: str, default: float = 0.0) -> float:
+        if val is None or val == "":
+            return default
+        if isinstance(val, bool):
+            raise fault(ValueError(f"'{field}' must be a number"), field=field)
+        try:
+            f = float(val)
+            if not math.isfinite(f):
+                raise ValueError
+            return f
+        except (TypeError, ValueError):
+            raise fault(ValueError(f"'{field}' must be a number"), field=field) from None
+
+    trips_int = _opt_int(trips_val, "commute") if raw_mode != "dates" else None
+    if raw_mode != "dates" and trips_int is None:
+        trips_int = {"weekly": 5, "monthly": 20, "annual": 240}[raw_mode]
+    weekends_int = _opt_int(body.get("weekends"), "commute_weekends")
+    weeks_raw = _opt_int(body.get("weeks_per_year"), "commute_weeks")
+    weeks_int = mod_commute.DEFAULT_WEEKS_PER_YEAR if weeks_raw is None else weeks_raw
+    depart_time = str(body.get("depart_time") or "").strip() or (
+        f"{basis.req.conditions.depart:%H:%M}" if basis.req.conditions.depart else mod_commute.DEFAULT_DEPART_TIME
+    )
+    ret_raw = str(body.get("return_time") or "").strip()
+    return_time = ret_raw or basis.req.return_depart or None
+    rt_raw = body.get("round_trip")
+    round_trip = True if rt_raw is None else (rt_raw if isinstance(rt_raw, bool) else str(rt_raw).strip().lower() in ("true", "yes", "on", "1"))
+    seas_raw = body.get("seasonal")
+    seasonal = True if seas_raw is None else (seas_raw if isinstance(seas_raw, bool) else str(seas_raw).strip().lower() in ("true", "yes", "on", "1"))
+    month_raw = str(body.get("month") or "").strip() or None
+    summer_adj = _opt_float(body.get("summer_price_adjust"), "summer_price_adjust", 0.0)
+    dates_expr = str(body.get("dates") or "").strip()
+    exclude_expr = str(body.get("exclude") or "").strip()
+    parsed_dates = mod_commute.parse_dates(dates_expr, exclude_expr) if raw_mode == "dates" else ()
+
+    spec = mod_commute.CommuteSpec(
+        mode=raw_mode,
+        trips=trips_int,
+        weekends=weekends_int,
+        depart_time=depart_time,
+        return_time=return_time,
+        round_trip=round_trip,
+        seasonal=seasonal,
+        weeks_per_year=weeks_int,
+        month=month_raw,
+        dates=parsed_dates,
+        dates_expr=dates_expr,
+        exclude_expr=exclude_expr,
+        summer_price_adjust=summer_adj,
+    )
+    refs: set[str] = set()
+    res = mod_commute.estimate_commute(basis, spec, refs)
+    return {"commute": res, "references": references.cite(refs)}
 
 
 def for_page(result: dict) -> dict:
@@ -195,9 +285,21 @@ def compare(body: dict, say: Callable[[str], None] = _quiet, eia_key: str | None
     requests, notes, first, pump = [], [], None, None
     for i, car in enumerate(cars):
         own = {k: v for k, v in body.items() if i == 0 or k not in FIRST_ONLY}
+        car_b = files.car_body(car)
+        # If comparing a bicycle alongside motor vehicles, strip trip-level passenger args from the bicycle entry
+        car_pid = str(car_b.get("preset") or "").strip().lower()
+        car_txt = str(car_b.get("car") or "").strip()
+        is_bike_c = car_pid == "bicycle" or (car_txt and presets.match_bicycle(car_txt))
+        if is_bike_c:
+            own = {k: v for k, v in own.items() if k not in ("passengers", "passenger_weight")}
+        # If the car sets flat payload (or people load) explicitly, don't let the trip-level opposite mode collide
+        if car_b.get("payload") is not None:
+            own = {k: v for k, v in own.items() if k not in ("passengers", "passenger_weight", "cargo")}
+        elif any(car_b.get(k) is not None for k in ("passengers", "passenger_weight", "cargo")):
+            own = {k: v for k, v in own.items() if k != "payload"}
         try:
             with about(car=i):
-                req = request(own | files.car_body(car))
+                req = request(own | car_b)
         except vehicles.VehicleLookupError as e:
             raise fault(type(e)(f"{car.get('name') or car.get('car') or f'car {i + 1}'}: {e}", e.choices), **e.about) from None
         if eia_key:
@@ -244,7 +346,11 @@ def compare(body: dict, say: Callable[[str], None] = _quiet, eia_key: str | None
         for i in sorted(range(len(cars)), key=lambda i: (i > 0, requests[i].find_stations)):
             name = _name(cars[i], requests[i])
             progress.step(f"Estimating {name}")
-            kept = shared.setdefault(repr(requests[i].truck), {"places": places})
+            e_i = requests[i].economy
+            r_prof = ("bicycle" if e_i and e_i.kind == "bicycle"
+                      else ("motor_scooter" if not e_i.motorway_ok else "motorcycle") if e_i and e_i.two_wheeler
+                      else "auto")
+            kept = shared.setdefault((repr(requests[i].truck), r_prof, e_i.top_speed_kmh if e_i else None), {"places": places})
             try:
                 results[i] = trip.plan_trip(requests[i], kept=kept)
             except trip.NeedsPrice as e:
@@ -297,6 +403,7 @@ def _side_by_side(cars: list, requests: list, results: list, problems: list, not
                 used_prices.append({"where": "", "amount": plug["price"], "currency": r["cost"]["currency"], "unit": "kWh",
                                     "source": plug["source"], "as_of": None, "grade": None})
             row |= {"cost": r["total_cost"], "energy_cost": r["cost"]["estimate"], "low": r["cost"]["low"], "high": r["cost"]["high"],
+                    "distance": r["distance"], "distance_unit": r["distance_unit"],
                     "cost_per_distance": round(r["total_cost"] / r["distance"], 3) if r["distance"] else None,
                     "energy": r["energy"], "battery_kwh": plug["kwh"] if plug and plug["kwh"] else None, "fuel": r["fuel"]["needs"],
                     "vehicle_kind": r.get("vehicle_kind", req.economy.kind), "bike": r.get("bike"),
@@ -304,6 +411,7 @@ def _side_by_side(cars: list, requests: list, results: list, problems: list, not
                     "co2_kg": r["emissions"]["total_kg"], "co2": r["emissions"]["total"], "exhaust_kg": r["emissions"]["exhaust_kg"], "exhaust": r["emissions"]["exhaust"],
                     "driving_s": r["time"]["driving_s"], "total_s": r["time"]["total_s"], "stops": len(r["fills"]), "charging": bool(r["charging"]),
                     "prices": used_prices,
+                    **({"commute": r["commute"]} if r.get("commute") else {}),
                     "notes": [n for n in r["notes"] if n not in common]}
         rows.append(row)
     done = [i for i, r in enumerate(results) if r]
@@ -422,6 +530,8 @@ def read_file(text: str | None, name: str = "", *, bytes_b64: str | None = None)
                     car["kind"] = "EV" if v.is_ev else "PHEV" if v.kind == "Plug-in Hybrid" else "fuel"
                 elif req_v.economy and req_v.economy.kind == "bicycle":
                     car["kind"] = "bicycle"
+                elif req_v.economy and req_v.economy.kind == "electric":
+                    car["kind"] = "EV"
             except (LookupError, ValueError, http.FetchError) as e:
                 out["notes"].append(f"{car.get('name') or car.get('car') or car['id']}: {describe(e)['error']}")
         elif car.get("preset"):

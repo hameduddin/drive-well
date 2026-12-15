@@ -21,7 +21,7 @@ from datetime import datetime
 from functools import cached_property, lru_cache
 from typing import Any, Callable
 
-from . import emissions, http, prices, progress, vehicles, weather, world_prices
+from . import emissions, http, load as vload, prices, progress, vehicles, weather, world_prices
 from .model import Conditions, Economy, Run, by_the_hour, run as run_model
 from .units import KM_PER_MI, money, mpg_to_l100km
 
@@ -78,7 +78,7 @@ def explain(b: Basis, refs: set) -> dict:
     """{"rows": [...], "small": [...], "cost": id, "co2": id}: rows with the largest effect first."""
     progress.step("Working out what matters most")
     rows, small = [], []
-    for make in (_car, _temperature, _warmup, _traffic, _speed, _hills, _weather, _towing, _price, _charging, _grid, _own):
+    for make in (_car, _temperature, _warmup, _traffic, _speed, _hills, _weather, _load, _towing, _price, _charging, _grid, _own):
         for row in make(b, refs) or []:
             if max(abs(row["cost_share"]), abs(row["co2_share"])) >= SHOW:
                 rows.append({"usual": None, "rarity": None, "detail": None, **row, "cost_share": round(row["cost_share"], 3), "co2_share": round(row["co2_share"], 3),
@@ -146,7 +146,7 @@ def typical_cars(european: bool, electric: bool) -> tuple[list[float], int, int]
 
 
 def _car(b: Basis, refs: set) -> list[dict]:
-    if b.econ.heavy or b.econ.kind == "bicycle":
+    if b.econ.heavy or b.econ.kind == "bicycle" or b.econ.two_wheeler:
         return []
     electric, european = b.econ.kind == "electric", b.start_country in EUROPE
     cars, first, last = typical_cars(european, electric)
@@ -300,6 +300,32 @@ def _speed(b: Basis, refs: set) -> list[dict]:
     effect = _against(b, b.drive(cond=replace(b.cond, max_speed_kmh=min(cap, b.cond.max_speed_kmh or cap))))
     return [{"id": "speed", "name": "Motorway speed", "value": f"{fast / b.main.km:.0%} of the way above {b.disp.speed(cap):g} {unit}", "usual": f"at most {b.disp.speed(cap):g} {unit}",
              "detail": f"keeping to that would save {effect['cost_share'] / (1 + effect['cost_share']):.0%}" if effect["cost_share"] > 0 else None, **effect}]
+
+
+def _load(b: Basis, refs: set) -> list[dict]:
+    ld = b.cond.load
+    if not ld or ld.is_default:
+        return []
+    bicycle = b.econ.kind == "bicycle"
+    delta = ld.delta_payload_kg(bicycle=bicycle)
+    if abs(delta) < 1e-6:
+        return []
+    refs.add("jrc-in-use")
+    if ld.mode == "flat":
+        val = f"{b.disp.mass(ld.non_fuel_kg)} flat load"
+        usual = "no extra gear" if bicycle else f"solo driver ({b.disp.mass(vload.DEFAULT_PASSENGER_KG)})"
+        name = "Cargo & gear" if bicycle else "Vehicle load"
+    else:
+        parts = []
+        if not bicycle:
+            parts.append(f"{ld.passengers} {'person' if ld.passengers == 1 else 'people'} ({b.disp.mass(ld.passengers * ld.passenger_kg)})")
+        if ld.cargo_kg > 0:
+            parts.append(f"{b.disp.mass(ld.cargo_kg)} cargo")
+        val = " + ".join(parts) if parts else b.disp.mass(ld.non_fuel_kg)
+        usual = "no cargo" if bicycle else f"1 person ({b.disp.mass(vload.DEFAULT_PASSENGER_KG)}), no cargo"
+        name = "Cargo" if bicycle else "Passengers & cargo"
+    return [{"id": "load", "name": name, "value": val, "usual": usual,
+             **_against(b, b.drive(cond=replace(b.cond, load=vload.DEFAULT_LOAD)))}]
 
 
 def _towing(b: Basis, refs: set) -> list[dict]:

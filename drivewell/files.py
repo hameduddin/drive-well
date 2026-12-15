@@ -41,7 +41,8 @@ BOM = chr(0xFEFF)        # some programs start text files with this invisible ch
 FIGURES = ("mpg", "mpg_imp", "l100km", "kwh100km")
 CAR_REPLACE = ("car", "vehicle_id", "preset", "make")
 CAR_FIELDS = ("car", "id", "option", "name", "preset", *FIGURES, "adjust", "fuel", "price", "tank",
-              "battery_health", "charge_kw", "charge_price", "start_charge", "vehicle_weight")
+              "battery_health", "charge_kw", "charge_price", "start_charge", "vehicle_weight",
+              "passengers", "passenger_weight", "cargo", "payload")
 SECRET = ("eia_key",)
 NOT_SETTINGS = ("json", "command", "func", "config", "save_config", "stops_file", "optimize_stops", "stations", "cars")
 TEXT = (*FORMATS, "csv", "txt", "gpx", "kml", "kmz")

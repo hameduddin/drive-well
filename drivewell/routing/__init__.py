@@ -28,6 +28,8 @@ def route(
     ferries: bool = True,
     bicycle: bool = False,
     router: str | None = None,
+    motorcycle: str | None = None,
+    top_speed_kmh: float | None = None,
 ) -> Route:
     if router:
         order = [router]
@@ -49,9 +51,15 @@ def route(
             errors.append("osrm: no truck routing")  # still better than nothing: fall through with a note
         try:
             if mod is ors:
-                r = mod.route(places, truck=truck, with_geometry=with_geometry, ferries=ferries, bicycle=bicycle)
+                r = mod.route(places, truck=truck, with_geometry=with_geometry, ferries=ferries,
+                              bicycle=bicycle, motorcycle=motorcycle)
+            elif mod is valhalla:
+                r = mod.route(places, truck=truck, with_geometry=with_geometry, ferries=ferries,
+                              motorcycle=motorcycle, top_speed_kmh=top_speed_kmh)
             else:
                 r = mod.route(places, truck=truck, with_geometry=with_geometry, ferries=ferries)
+                if motorcycle == "motor_scooter":
+                    r.notes.append("OSRM fallback doesn't avoid motorways for low-speed scooters; verify motorway access")
         except (http.FetchError, GeoError) as e:
             errors.append(f"{key}: {e}")
             no_road = no_road or isinstance(e, GeoError) or bool(NO_ROAD.search(str(e)))

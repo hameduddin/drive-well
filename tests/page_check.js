@@ -51,10 +51,15 @@ const document = { getElementById: id => { const made = walk(ids.result).find(n 
 document.head = Object.assign(new Node('head'), { _static: true });
 document.documentElement = Object.assign(new Node('html'), { _static: true });
 const bodies = [], asked = [];
-const CARS = { '/api/money': { version: 2, public: false, provider: 'osm', turnstile_sitekey: '', theme: '', parent_url: '', parent_name: '', currencies: ['CAD', 'EUR', 'USD'], countries: [{ code: 'CA', currency: 'CAD', unit: 'L', regions: ['BC', 'ON'] }, { code: 'DE', currency: 'EUR', unit: 'L', regions: [] }, { code: 'JP', currency: 'JPY', unit: 'L', regions: [] }, { code: 'US', currency: 'USD', unit: 'gal', regions: ['CA', 'CO', 'MA', 'UT'] }], region_names: { US: { CA: 'California', CO: 'Colorado', MA: 'Massachusetts', UT: 'Utah' }, CA: { BC: 'British Columbia', ON: 'Ontario' } } }, '/api/countries': ['DE', 'US'], '/api/map': { tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '' }, '/api/years': ['2026', '2020'], '/api/makes': ['BMW', 'Honda'], '/api/models': ['330i', 'Civic 4Dr'], '/api/options': [{ text: 'Auto', value: '100' }, { text: 'Manual', value: '101' }],
-  '/api/presets': [{ id: 'camper-van', label: 'Camper van', mpg: 16, kind: 'fuel' }, { id: 'bicycle', label: 'Bicycle (human-powered, carb-fueled)', kind: 'bicycle', kcal_per_km: 22, cruise_kmh: 21 }],
+const CARS = { '/api/money': { version: 3, public: false, provider: 'osm', turnstile_sitekey: '', theme: '', parent_url: '', parent_name: '', currencies: ['CAD', 'EUR', 'USD'], countries: [{ code: 'CA', currency: 'CAD', unit: 'L', regions: ['BC', 'ON'] }, { code: 'DE', currency: 'EUR', unit: 'L', regions: [] }, { code: 'JP', currency: 'JPY', unit: 'L', regions: [] }, { code: 'US', currency: 'USD', unit: 'gal', regions: ['CA', 'CO', 'MA', 'UT'] }], region_names: { US: { CA: 'California', CO: 'Colorado', MA: 'Massachusetts', UT: 'Utah' }, CA: { BC: 'British Columbia', ON: 'Ontario' } } }, '/api/countries': ['DE', 'US'], '/api/map': { tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '' }, '/api/years': ['2026', '2020'], '/api/makes': ['BMW', 'Honda'], '/api/models': ['330i', 'Civic 4Dr'], '/api/options': [{ text: 'Auto', value: '100' }, { text: 'Manual', value: '101' }],
+  '/api/presets': [{ id: 'camper-van', label: 'Camper van', mpg: 16, kind: 'fuel', tank_l: 95, two_wheeler: false, motorway_ok: true },
+    { id: 'scooter-50', label: 'Moped / 50 cc scooter (no motorways)', mpg: 102, kind: 'fuel', tank_l: 5, two_wheeler: true, motorway_ok: false },
+    { id: 'motorcycle-commuter', label: 'Motorcycle, commuter / middleweight (300-500 cc)', mpg: 62, kind: 'fuel', tank_l: 14, two_wheeler: true, motorway_ok: true },
+    { id: 'e-scooter', label: 'Electric scooter / moped (urban, no motorways)', mpg: 0, kind: 'electric', fuel: 'electricity', kwh_per_100km: 5, tank_l: 3.5, two_wheeler: true, motorway_ok: false, charge_kw: 1.5 },
+    { id: 'e-motorcycle', label: 'Electric motorcycle (highway-capable)', mpg: 0, kind: 'electric', fuel: 'electricity', kwh_per_100km: 9, tank_l: 14, two_wheeler: true, motorway_ok: true, charge_kw: 6.6 },
+    { id: 'bicycle', label: 'Bicycle (human-powered, carb-fueled)', kind: 'bicycle', kcal_per_km: 22, cruise_kmh: 21 }],
   '/api/cars': [{ year: '2020', make: 'Honda', model: 'Civic 4Dr', first: '2016', last: '2026', year_given: true }, { year: '2026', make: 'BMW', model: '330i', first: '2001', last: '2026', year_given: false }] };
-const run = new Function('document', 'window', 'fetch', 'Option', 'Node', 'localStorage', 'navigator', script + '; return { estimate, render, renderCompare, drawMap, showTemp, stops, prefs, cars, compareCars, readFile, saveTrip, saveResult, askPrice, powerOf, stateFrom, fieldOf, report, setPlace, showCar, showMode, setCar, usualUnit, useOrder, orderResult, apply, loadDemo, loadRoadTrip, openInfo, closeInfo, positionInfoPop, setView, importMapUrl, safeUrl, renderLabOutput, renderRoadTripDetail, fetchRoadTrips, applyPublicConfig, syncThemeToggle, syncFullscreenButton, allowedParentOrigin, targetParentOrigin, setFullscreenUi, ensureTurnstileToken, get fullscreenActive(){ return fullscreenActive; }, resetExplain: () => { explainTopics = {}; }, setExplain: t => { explainTopics = t; }, get activeView(){ return activeView; }, get compared(){ return compared; }, get last(){ return last; }, set last(v){ last = v; }, get planned(){ return planned; }, get ownPrices(){ return ownPrices; }, priceOptions, get extra(){ return extra; }, get stale(){ return stale; }, get keepPlan(){ return keepPlan; }, set keepPlan(v){ keepPlan = v; }, get edits(){ return edits; }, get infoOpen(){ return infoOpen; }, get activeDemo(){ return activeDemo; }, get turnstileToken(){ return turnstileToken; }, get turnstileErrorCode(){ return turnstileErrorCode; }, get turnstileWidgetId(){ return turnstileWidgetId; } };');
+const run = new Function('document', 'window', 'fetch', 'Option', 'Node', 'localStorage', 'navigator', script + '; return { estimate, render, renderCompare, drawMap, showTemp, showLoad, loadOptions, commuteState, cmWeekendBounds, stops, prefs, cars, compareCars, readFile, saveTrip, saveResult, askPrice, powerOf, stateFrom, fieldOf, report, setPlace, showCar, showMode, setCar, usualUnit, useOrder, orderResult, apply, loadDemo, loadRoadTrip, openInfo, closeInfo, positionInfoPop, setView, importMapUrl, safeUrl, renderLabOutput, renderRoadTripDetail, fetchRoadTrips, applyPublicConfig, syncThemeToggle, syncFullscreenButton, allowedParentOrigin, targetParentOrigin, setFullscreenUi, ensureTurnstileToken, get fullscreenActive(){ return fullscreenActive; }, resetExplain: () => { explainTopics = {}; }, setExplain: t => { explainTopics = t; }, get activeView(){ return activeView; }, get compared(){ return compared; }, get last(){ return last; }, set last(v){ last = v; }, get planned(){ return planned; }, get ownPrices(){ return ownPrices; }, priceOptions, get extra(){ return extra; }, get stale(){ return stale; }, get keepPlan(){ return keepPlan; }, set keepPlan(v){ keepPlan = v; }, get edits(){ return edits; }, get infoOpen(){ return infoOpen; }, get activeDemo(){ return activeDemo; }, get turnstileToken(){ return turnstileToken; }, get turnstileErrorCode(){ return turnstileErrorCode; }, get turnstileWidgetId(){ return turnstileWidgetId; } };');
 // A stand-in for Leaflet that remembers what was put on the map.
 const L = {}, onMap = { pins: [], lines: [], popup: null, click: null }, onRtMap = { pins: [], lines: [], fit: null };
 let credits = '', tileUrl = '', groups = 0, rtGroups = 0;
@@ -355,6 +360,39 @@ const fetch = async (path, o) => { if (offline) throw new TypeError('Failed to f
     return { ok: true, status: 200, json: async () => ({ ...meta, trip, result }) };
   }
   if (name === '/api/explain') { if (explainHold) { const waitFor = explainHold; explainHold = null; await waitFor; } return { ok: true, status: 200, json: async () => FAKE_EXPLAIN }; }
+  if (name === '/api/commute') {
+    const req = JSON.parse(o.body);
+    bodies.push({ _endpoint: '/api/commute', ...req });
+    const mode = req.mode || 'weekly', trips = req.trips || 5, wk = req.weeks_per_year || 52;
+    const we = req.weekends || 0, wd = mode === 'dates' ? 3 : Math.max(0, trips - we);
+    const ann = mode === 'weekly' ? trips * wk : mode === 'monthly' ? trips * 12 : trips;
+    return { ok: true, status: 200, json: async () => ({
+      commute: {
+        mode, headline: mode, round_trip: req.round_trip !== false, trips: mode === 'dates' ? 3 : trips,
+        weekdays: wd, weekends: we, weeks_per_year: wk, depart_time: req.depart_time || '08:00',
+        return_time: req.round_trip !== false ? (req.return_time || '17:00') : null,
+        seasonal: req.seasonal !== false, seasonal_active: req.seasonal !== false,
+        weather_basis: req.seasonal !== false ? '12-month seasonal weather (2021-2025 ERA5 average)' : 'seasonal weather off',
+        summer_price_adjust: req.summer_price_adjust || 0, currency: 'USD', distance_unit: 'km', energy_unit: 'L',
+        per_trip: { cost: 4.5, energy_cost: 4.5, extras_cost: 0, road_charges_cost: 0, distance: 40, energy: 3.0, kwh: 0, driving_s: 2700, co2_kg: 8.8, weekday_cost: 4.6, weekend_cost: we ? 4.2 : null },
+        periods: mode === 'dates'
+          ? { dates: { trips: 3, start: '2026-12-16', end: '2026-12-20', distance: 120, energy: 9, kwh: 0, driving_s: 8100, energy_cost: 13.5, extras_cost: 0, road_charges_cost: 0, cost: 13.5, co2_kg: 26.4, fillups: 0.2 } }
+          : {
+              weekly: { trips: mode === 'weekly' ? trips : ann / wk, distance: 200, energy: 15, kwh: 0, driving_s: 13500, energy_cost: 22.5, extras_cost: 0, road_charges_cost: 0, cost: 22.5, co2_kg: 44, fillups: 0.3 },
+              monthly: { trips: ann / 12, distance: 866, energy: 65, kwh: 0, driving_s: 58500, energy_cost: 97.5, extras_cost: 0, road_charges_cost: 0, cost: 97.5, co2_kg: 190, fillups: 1.5 },
+              annual: { trips: ann, distance: ann * 40, energy: ann * 3, kwh: 0, driving_s: ann * 2700, energy_cost: ann * 4.5, extras_cost: 0, road_charges_cost: 0, cost: ann * 4.5, co2_kg: ann * 8.8, fillups: ann * 0.07 },
+            },
+        monthly: [
+          { month: 1, year: 2026, label: 'Jan', trips: 20, cost: 105, energy_cost: 105, energy: 70, co2_kg: 205, avg_temp_c: -2, summer_adjusted: false },
+          { month: 7, year: 2026, label: 'Jul', trips: 20, cost: 92, energy_cost: 92, energy: 61, co2_kg: 180, avg_temp_c: 24, summer_adjusted: Boolean(req.summer_price_adjust) },
+        ],
+        seasonal_spread: { highest: { label: 'Jan', cost: 105, avg_temp_c: -2 }, lowest: { label: 'Jul', cost: 92, avg_temp_c: 24 }, diff: 13 },
+        cadence: 'about 1 fill-up every 14.5 commute round trips',
+        notes: req.summer_price_adjust ? [`+${req.summer_price_adjust}% summer price adjustment applied to May-Sep months`] : [],
+      },
+      references: [],
+    }) };
+  }
   if (name === '/api/roadtrips') {
     if (rtHold) { const waitFor = rtHold; rtHold = null; await waitFor; }
     if (o && o.signal && o.signal.aborted) throw new Error('aborted');
@@ -878,7 +916,7 @@ const fetch = async (path, o) => { if (offline) throw new TypeError('Failed to f
     // standalone single-car estimate clears stale compared
     await p.estimate(); await settle(); must(p.compared === null, 'standalone estimate clears stale compared');
     button(ids.notice, 'Undo').onclick(); await settle(); must(p.cars.length === 1 && texts() === 'B,A,C', 'opening the trip can be undone: ' + texts());
-    // ---- Wave 2 Web UI regression checks: Metric Defaults, Copy, Granular Prices, Demos, (?) Popovers, Maps/Nav, Explore (7 tabs + SVG audit), 2-Panel Road Trips (6 themes, Driving/Cycling, special_links) ----
+    // ---- Web UI regression checks: Metric Defaults, Copy, Granular Prices, Demos, (?) Popovers, Maps/Nav, Explore (7 tabs + SVG audit), 2-Panel Road Trips (6 themes, Driving/Cycling, special_links) ----
     // 0. Metric defaults on fresh load, zero em dashes, Estimate & Cancel inside #form, plain honest copy audit
     must(!html.includes('\u2014'), 'index.html contains zero em dashes (U+2014)');
     must(html.includes('value="metric" selected') && html.includes('value="l100km" selected'), 'HTML selects default #units to metric and #consUnit/#realUnit to l100km');
@@ -1889,6 +1927,45 @@ const fetch = async (path, o) => { if (offline) throw new TypeError('Failed to f
     must(homeSel && useBtn, 'gradesSection assigns stable ids #own-home and #grade-US-US-91');
     ids.ferries.checked = !ids.ferries.checked; await p.estimate();
     must(!p.prefs.own.tolls && ids.status.textContent.includes('route changed'), 'toggling ferries clears old route plan');
+    // Vehicle load controls: kg -> lb -> st conversion, flat load mode, and commute results panel
+    ids.load_mode.value = 'people'; ids.load_unit.value = 'kg'; p.showLoad();
+    ids.passengers.value = '3'; ids.passenger_weight.value = '75'; ids.cargo.value = '40';
+    let lo = p.loadOptions();
+    must(lo.passengers === '3' && lo.passenger_weight === '75kg' && lo.cargo === '40kg' && !lo.payload, 'people loadOptions sends kg units');
+    ids.load_unit.value = 'st'; ids.load_unit.fire('change');
+    lo = p.loadOptions();
+    must(lo.passenger_weight.endsWith('st') && lo.cargo.endsWith('st'), 'switching load_unit to st converts and sends stone');
+    ids.load_mode.value = 'flat'; ids.load_mode.fire('change'); ids.payload.value = '35';
+    lo = p.loadOptions();
+    must(lo.payload === '35st' && !lo.passengers && !lo.cargo, 'flat load mode sends only payload');
+    // Commute results panel: auto-weekends when trips=7, seasonal + summer toggle, POST /api/commute
+    const [minWe7, maxWe7] = p.cmWeekendBounds('weekly', 7);
+    must(minWe7 === 2 && maxWe7 === 2, '7 trips/week requires 2 weekend trips');
+    const cmRes = JSON.parse(fs.readFileSync(answers[0]));
+    cmRes.trip_id = 'test-trip-123';
+    p.render(cmRes);
+    const cmGo = walk(ids.result).find(n => n.id === 'cm-go');
+    must(Boolean(cmGo), 'commute panel renders in results when trip_id is present');
+    await cmGo.onclick(); await wait();
+    const cmCall = bodies.at(-1);
+    must(cmCall && cmCall._endpoint === '/api/commute' && cmCall.trip_id === 'test-trip-123' && cmCall.seasonal === true && cmCall.summer_price_adjust === 0, 'commute panel calls /api/commute with defaults');
+    must(ids.result.text().includes('Monthly breakdown') && ids.result.text().includes('fill-up'), 'commute panel renders monthly breakdown and cadence');
+    // Audit UI regressions: stateFrom load import, prevLoadUnit sync, commute focus preservation & fieldOf mapping
+    const sfFlat = p.stateFrom({ payload: '250lb' });
+    must(sfFlat.load_mode === 'flat' && sfFlat.load_unit === 'lb' && sfFlat.payload === '250', 'stateFrom parses flat payload with unit');
+    const sfPeople = p.stateFrom({ passengers: 3, passenger_weight: '165lb', cargo: '40lb' });
+    must(sfPeople.load_mode === 'people' && sfPeople.load_unit === 'lb' && sfPeople.passenger_weight === '165' && sfPeople.cargo === '40', 'stateFrom parses people/cargo weights with unit');
+    ids.load_unit.value = 'st'; ids.load_unit.fire('change');
+    await p.apply({ load_mode: 'people', load_unit: 'lb', passengers: '2', passenger_weight: '165', cargo: '0' });
+    ids.load_unit.value = 'kg'; ids.load_unit.fire('change');
+    must(Math.abs(parseFloat(ids.passenger_weight.value) - 74.8) < 1.0, 'apply() syncs prevLoadUnit so lb->kg converts cleanly');
+    const tripsBefore = walk(ids.result).find(n => n.id === 'cm-trips');
+    tripsBefore.value = '7'; tripsBefore.oninput({ target: tripsBefore });
+    const tripsAfter = walk(ids.result).find(n => n.id === 'cm-trips');
+    must(tripsBefore === tripsAfter, 'typing in #cm-trips updates in place without destroying DOM focus');
+    must(walk(ids.result).find(n => n.id === 'cm-split').textContent.includes('2 weekend'), '#cm-trips oninput updates split badge in place');
+    must(p.fieldOf({ field: 'commute_weekends' }) === walk(ids.result).find(n => n.id === 'cm-weekends'), 'fieldOf maps commute_weekends to #cm-weekends');
+    must(p.powerOf({ mode: 'preset', preset: 'e-scooter' }) === 'EV', 'e-scooter preset maps to EV power mode');
     console.log('map ok'); return;
   }
   const stops = p.stops.map(s => s.input); stops[0].value = 'Boston, MA'; stops[1].value = 'New York, NY';

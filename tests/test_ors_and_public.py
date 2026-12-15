@@ -703,7 +703,7 @@ class PublicWebHardeningTest(unittest.TestCase):
     def test_money_metadata_and_serve_env_defaults(self):
         with mock.patch.dict(os.environ, {"DRIVEWELL_PUBLIC": "", "DRIVEWELL_ORS_KEY": "", "TURNSTILE_SITEKEY": ""}, clear=False):
             m = api.money()
-            self.assertEqual(m["version"], 2)
+            self.assertEqual(m["version"], api.PAGE)
             self.assertFalse(m["public"])
             self.assertEqual(m["provider"], "osm")
             self.assertEqual(m["turnstile_sitekey"], "")
@@ -714,7 +714,7 @@ class PublicWebHardeningTest(unittest.TestCase):
             clear=False,
         ):
             m = api.money()
-            self.assertEqual(m["version"], 2)
+            self.assertEqual(m["version"], api.PAGE)
             self.assertTrue(m["public"])
             self.assertEqual(m["provider"], "ors")
             self.assertEqual(m["turnstile_sitekey"], "0x4AAA_key")
@@ -1014,7 +1014,7 @@ class PublicWebHardeningTest(unittest.TestCase):
             clear=False,
         ):
             m = api.money()
-            self.assertEqual(m["version"], 2)
+            self.assertEqual(m["version"], api.PAGE)
             self.assertEqual(m["theme"], "")
             self.assertEqual(m["parent_url"], "")
             self.assertEqual(m["parent_name"], "")
@@ -1029,7 +1029,7 @@ class PublicWebHardeningTest(unittest.TestCase):
             clear=False,
         ):
             m = api.money()
-            self.assertEqual(m["version"], 2)
+            self.assertEqual(m["version"], api.PAGE)
             self.assertEqual(m["theme"], "benchwork")
             self.assertEqual(m["parent_url"], "https://benchwork.ca")
             self.assertEqual(m["parent_name"], "benchwork.ca")

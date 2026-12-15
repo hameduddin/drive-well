@@ -19,7 +19,8 @@ For the complete bibliography, primary publications, data licenses, and verified
 9. [Pricing, Fuel Grade Matching, Road Charges & Currency Conversion](#9-pricing-fuel-grade-matching-road-charges--currency-conversion)
 10. [Cycling Physics, Aerodynamics & Physiology](#10-cycling-physics-aerodynamics--physiology)
 11. [Cost & Emissions Attribution ("What Drives the Cost")](#11-cost--emissions-attribution-what-drives-the-cost)
-12. [Consolidated Assumptions & Known Limitations](#12-consolidated-assumptions--known-limitations)
+12. [Stop-Order Optimization (`drivewell/optimize.py`)](#12-stop-order-optimization-drivewelloptimizepy)
+13. [Consolidated Assumptions & Known Limitations](#13-consolidated-assumptions--known-limitations)
 
 ---
 
@@ -48,10 +49,10 @@ All internal calculations use metric units (`drivewell/units.py`, `drivewell/eco
 | :--- | :--- | :--- | :--- |
 | Distance | $\text{km}$ | $1\text{ mi} = 1.609344\text{ km}$ (`KM_PER_MI`) | `units.py` |
 | Liquid fuel volume | $\text{L}$ | $1\text{ US gal} = 3.785411784\text{ L}$ (`L_PER_GAL`) | `units.py` |
-| Imperial volume | $\text{L}$ | $1\text{ imp gal} = 4.54609\text{ L}$ (`L_PER_IMPGAL`) | `prices.py`, `volume.py` |
+| Imperial volume | $\text{L}$ | $1\text{ imp gal} = 4.54609\text{ L}$ (`L_PER_IMPGAL` / `L_PER_IMP_GAL`) | `prices.py`, `volume.py` |
 | Electrical energy | $\text{kWh}$ | $1\text{ kWh} = 3.6\text{ MJ}$ | `resistance.py` |
 | Cycling energy | $\text{kcal}$ | $1\text{ kcal} = 4.184\text{ kJ}$ | `resistance.py`, `explore.py` |
-| Mass | $\text{kg}$ | $1\text{ lb} = 0.45359237\text{ kg}$ | `units.py` |
+| Mass | $\text{kg}$ | $1\text{ lb} = 0.45359237\text{ kg}$ (`KG_PER_LB`), $1\text{ st} = 6.35029318\text{ kg}$ (`KG_PER_ST`) | `units.py` |
 | Length / Elevation | $\text{m}$ | $1\text{ ft} = 0.3048\text{ m}$ | `units.py` |
 | Force | $\text{N}$ | $1\text{ lbf} = 4.4482216\text{ N}$ (`LBF`) | `resistance.py` |
 | Fuel economy | $\text{L}/100\text{ km}$ | $\text{L}/100\text{ km} = \frac{100 \times 3.785411784}{1.609344 \times \text{MPG}_{\text{US}}} \approx \frac{235.214583}{\text{MPG}_{\text{US}}}$ | `units.py` |
@@ -111,7 +112,7 @@ rescaled by $s = \frac{C_{\text{EPA}}}{0.55\,c_{\text{raw}} + 0.45\,h_{\text{raw
 
 When a vehicle record or manual entry provides only a combined consumption figure $C$ (in $\text{L}/100\text{ km}$ or $\text{kWh}/100\text{ km}$):
 
-1. In `build_epa_snapshot.py`, newer EPA records missing city/highway figures first inherit the median `(city/combined, highway/combined)` ratio of earlier model years of the same `(make, model, fuelType1)` (`split = "model"`), falling back to the drivetrain type median (`split = "type"`).
+1. In `build_epa_snapshot.py`, newer EPA records missing city/highway figures first inherit the median `(city/combined, highway/combined)` ratio of model-year `2017+` records of the same `(make, model, fuelType1)` (`split = "model"`), falling back to the drivetrain type median (`split = "type"`).
 2. At runtime in `Economy.split_combined()` (`drivewell/model.py`), missing city/highway figures are synthesized as:
    - **Combustion** (typical 0.75 city/highway MPG ratio under EPA 55/45 weighting):
      $$C_{\text{city}} = 1.127\,C, \qquad C_{\text{hwy}} = \frac{C}{1.183}$$
@@ -134,7 +135,7 @@ When a vehicle record or manual entry provides only a combined consumption figur
   where $h_{\text{batt}}$ is battery health (`--battery-health`, default $1.0$), $s_{\text{start}}$ is starting charge share (`--start-charge`, default $1.0$), and $f_{\text{cold}}(T_0)$ is `temperature.battery_share()` at departure temperature. In `run_plug_in()` (`drivewell/model.py`):
   1. The route is simulated in electric mode (`econ.plug`) to find the exact depletion distance $d_{\text{elec}}$ where cumulative electrical energy reaches $E_{\text{start}}$.
   2. If $d_{\text{elec}} < d_{\text{total}}$, the segment straddling $d_{\text{elec}}$ is split linearly at $d_{\text{elec}}$ so electric and combustion segments align cleanly.
-  3. The route is simulated on liquid fuel (`econ`), with a cold engine start inserted at $d_{\text{elec}}$ (plus any scheduled cold starts strictly after $d_{\text{elec}}$).
+  3. The route is simulated on liquid fuel (`econ`), with a cold engine start inserted at $d_{\text{elec}}$ (when cold starts are enabled, i.e., not suppressed with `--cold-starts 0`) plus any scheduled cold starts strictly after $d_{\text{elec}}$.
   4. Legs up to $d_{\text{elec}}$ record `fuel = 0` and `kwh = e.fuel`; legs beyond $d_{\text{elec}}$ record liquid fuel and `kwh = 0`. Road-load attribution (`run.extra`) is scaled by the fuel-driven distance share $(1 - d_{\text{elec}} / d_{\text{total}})$.
 
 ### 2.4 Class Defaults & Built-In Presets
@@ -288,6 +289,7 @@ Light-duty median parameters are taken from EPA's 2025-2026 test-car dataset (`L
 | `truck` (`suv`/`pickup`/`van`) | Fuel | $2268$ | $36.7$ / $163.25$ | $0.261$ / $1.1610$ | $0.0283$ / $0.12588$ |
 | `truck` (`suv`/`pickup`/`van`) | Electric | $2722$ | $41.1$ / $182.82$ | $0.249$ / $1.1076$ | $0.0212$ / $0.09430$ |
 
+- **Motorcycles & scooters (`two_wheeler = True`):** Six built-in presets (`scooter-50`, `scooter-125`, `motorcycle-commuter`, `motorcycle-touring`, `e-scooter`, `e-motorcycle`) use dedicated two-wheeler road-load parameters ($C_{rr} = 0.015$, $C_d A = 0.55\text{-}0.68\text{ m}^2$, mass = curb + $75\text{ kg}$ rider + payload/fuel, $50\%$ rear-wheel regen for electric two-wheelers), a steeper highway aerodynamic speed curve ($1.35\times$ car drag slope above $60\text{ mph}$), practical top-speed caps ($50\text{ km/h}$ for `scooter-50`, $55\text{ km/h}$ for `e-scooter`, $95\text{ km/h}$ for `scooter-125`), and native Valhalla `motorcycle` / `motor_scooter` routing (with highway avoidance on Valhalla and ORS for 50 cc / urban scooters).
 - **Non-standard light presets** (`vehicle_class` outside `car`/`suv`/`pickup`/`van`): mass is set to `econ.weight_kg` and rolling term $A$ scales proportionally by `econ.weight_kg / mass_table`.
 - **Heavy vehicles (`econ.heavy = True`):** $A = 0.0065\,m\,g$ (`HEAVY_ROLLING = 0.0065`, $g = 9.81\text{ m/s}^2$), $B = 0$, and $C = \frac{1}{2} \rho_0 C_d A_{\text{heavy}} \left(\frac{1.609344}{3.6}\right)^2$ with $\rho_0 = 1.2\text{ kg/m}^3$ and $C_d A_{\text{heavy}} = 6.0\text{ m}^2$ (`semi`), $5.0\text{ m}^2$ (`box-truck`), or $4.5\text{ m}^2$ (other heavy presets).
 - **Trailers:** When towing, $m' = m + m_{\text{trailer}}$ and $A' = A \left(1 + \frac{m_{\text{trailer}}}{m}\right)$.
@@ -413,6 +415,8 @@ For bicycles (`kind = "bicycle"`), `temperature.at_temperature()` applies a line
 
 $$m_{\text{bike}}(T) = \begin{cases} 1.0 & T \ge 10.0\,^\circ\text{C}\text{ or }T\text{ unknown} \\ 1.0 + \min\!\left(0.15,\; 0.005\,(10.0 - T)\right) & T < 10.0\,^\circ\text{C} \end{cases}$$
 
+Note that on routed bicycle trips where `resistance.apply()` is active (default whenever hills or weather are enabled), stepwise energy is recomputed directly from wheel forces plus resting BMR with cold-air density scaling ($\rho \propto 293.15 / (273.15 + T)$), overwriting the `m_bike(T)` factor; `m_bike(T)` therefore governs distance-only bicycle trips or routed trips with both hills and weather disabled.
+
 ### 5.4 Route Weather Sampling & Interpolation (`weather.py`)
 
 Weather is fetched by default from Open-Meteo (hourly `temperature_2m`, `wind_speed_10m`, `wind_direction_10m`, `precipitation`):
@@ -423,7 +427,7 @@ Weather is fetched by default from Open-Meteo (hourly `temperature_2m`, `wind_sp
   - Older than $85$ days: ERA5 Archive API (actual historical hourly records).
   - More than $15$ days ahead: 5-year ERA5 climatological mean (`TYPICAL_YEARS = 5`, skipping years within the 10-day `ARCHIVE_DELAY_DAYS` lag) for the same calendar dates and hours.
   - No departure time: today's 24-hour mean at each sampled point.
-- **Interpolation:** Temperature uses bilinear interpolation in distance and time (`Weather.at`); wind and rain use the nearest sampled point and hour (`Weather.sky`).
+- **Interpolation:** Temperature uses bilinear interpolation in distance and time (`Weather.at`); wind and rain use the nearest sampled point and the floor hour (`Weather.sky`, falling back to the nearest available hour if missing).
 
 ---
 
@@ -451,7 +455,7 @@ The enclosed cargo drag term is calibrated to ORNL's SAE 2014 test (2009 Ford Ex
 
 - **Wheel forces (`resistance.load_for`):** Trailer mass is added to total mass ($m' = m + W_{\text{trailer}}$) and rolling resistance $A$ is scaled by $(1 + W_{\text{trailer}} / m)$, so hill climbing, downhill potential energy, and wet-road rolling resistance reflect the full vehicle-plus-trailer combination.
 - **Legal towing speed limits (`towing.limit_kmh`):** `drivewell/data/towing_limits.json` encodes legal motorway and rural towing speed limits across 26 jurisdictions (matched by `COUNTRY-REGION` first, then `COUNTRY`), which cap `cruise_kmh()` on each segment.
-- **Scope note (roof racks, cargo boxes, payload):** Drive Well does not implement a separate aerodynamic drag model for roof racks or cargo boxes, nor a separate passenger/cargo payload field. Users account for extra vehicle mass via `--vehicle-weight` (affecting grade and rolling resistance) and aerodynamic accessories via `--adjust` (e.g., `-5%` to `-15%`).
+- **Scope note (vehicle load, fuel weight & roof racks):** Vehicle weight dependence (`drivewell/load.py`) always includes liquid fuel weight from tank settings (using US DOE AFDC fuel densities: gasoline $0.745\text{ kg/L}$, diesel $0.835\text{ kg/L}$, E85 $0.785\text{ kg/L}$, LPG $0.540\text{ kg/L}$, CNG $0.680\text{ kg/L-eq}$, electricity $0.0\text{ kg/kWh}$; two-pass sawtooth burn-down profile along the route relative to $92\%$ of stock tank capacity) plus either passengers $\times$ average weight (default $1 \times 75\text{ kg}$) $+$ cargo, or a mutually exclusive flat payload in addition to curb weight and fuel. Relative to the 1-driver ($75\text{ kg}$) rated baseline, net delta mass $\Delta m(x)$ scales flat-road energy via $1 + \frac{\Delta m}{m_{\text{ref}}}\left(s_{rr}(v) + s_{\text{inertia}}\cdot(1 - \text{regen})\right)$ in `model.py` and directly enters gravity and wet-road rolling resistance in `resistance.py`. Roof racks and cargo boxes are not modeled as a separate aerodynamic drag parameter (adjust via `--adjust`).
 
 ---
 
@@ -518,7 +522,7 @@ Given candidate stations along the route, target fill ceiling $T_{\text{top}} = 
    - A purchase is recorded if $\text{buy} \ge 1.0$ (`min_buy`) or if buying is strictly required to preserve reserve $R$.
 3. **Virtual station fallback:** When OSM station lookup is disabled, unavailable, or returns no stations, `virtual_candidates()` places synthetic candidates every $25.0\text{ km}$.
 4. **EV multi-tier charger selection (`trip.py:gap`):** Suggests stops by trying station pools and SoC limits in priority order until a warning-free plan is found (`refuel.best_plan`):
-   - Pools (for non-Tesla EVs): (1) fast chargers open to all makes, (2) all fast chargers including Tesla Superchargers, (3) all chargers including unknown-speed ones. When `--min-charger-kw` is set, pools meeting that threshold are tried before slower fallbacks.
+   - Pools (for non-Tesla EVs): (1) fast chargers open to all makes, (2) all fast chargers including Tesla Superchargers, (3) fast plus unknown-speed chargers (still excluding explicitly slow-only chargers with `kw == 0`). When `--min-charger-kw` is set, pools meeting that threshold are tried before slower fallbacks.
    - Limits per pool: $80\%$ SoC (`DEFAULT_LIMIT`) first, then $100\%$ SoC if $80\%$ cannot span a charger gap.
 
 ---
@@ -545,7 +549,7 @@ Derived on a unified methodology from UK DESNZ 2026 conversion factors (exhaust 
 | `diesel` | $2.62818$ | $3.28564$ ($2.66155 + 0.62409$) | per $\text{L}$ mineral diesel |
 | `hvo` | $2.43000$ | $0.59997$ ($0.03558 + 0.56439$) | per $\text{L}$ paraffinic/renewable diesel (biogenic $\text{CO}_2$ counted in exhaust, excluded from WTW total) |
 | `lpg` | $1.55491$ | $1.74264$ ($1.55713 + 0.18551$) | per $\text{L}$ LPG |
-| `cng` | $1.86340$ | $2.25525$ | per gasoline-equivalent $\text{L}$ via $E_{\text{petrol}} = \frac{2.33955}{0.25309} = 9.243945\text{ kWh/L}$ multiplied by $0.20158$ (exhaust) and $0.20199 + 0.04198$ (WTW) $\text{kg/kWh}$ |
+| `cng` | $1.86339$ | $2.25525$ | per gasoline-equivalent $\text{L}$ via $E_{\text{petrol}} = \frac{2.33955}{0.25309} = 9.243945\text{ kWh/L}$ multiplied by $0.20158$ (exhaust) and $0.20199 + 0.04198$ (WTW) $\text{kg/kWh}$ |
 | `e100` (`ETHANOL`) | $1.52000$ | $0.62417$ ($0.00901 + 0.61516$) | per $\text{L}$ pure ethanol (biogenic convention) |
 | `e85` | $1.72489$ | $1.20822$ | per $\text{L}$, $75\%$ ethanol + $25\%$ petrol (`E85_ETHANOL = 0.75`) |
 | `carbs` | $0.00000$ | $0.00073$ | per $\text{kcal}$ extra cyclist food intake ($\approx 16\text{ g CO}_2\text{e/km}$ at $22\text{ kcal/km}$) |
@@ -556,12 +560,21 @@ Derived on a unified methodology from UK DESNZ 2026 conversion factors (exhaust 
 
 - **212 countries:** Latest available (2022-2025) life-cycle electricity carbon intensity from Our World in Data / Ember.
 - **52 US jurisdictions (50 states + DC + PR):** EPA eGRID2023 total output emission rates ($\text{lb/MWh} \times 0.45359237 \to \text{g/kWh}$), using grid subregion rates where EPA recommends them (`CT/MA/ME/NH/RI/VT` $\to$ `NEWE` New England; `CA` $\to$ `CAMX` California; `FL` $\to$ `FRCC` Florida; `DC` $\to$ `RFCE` Mid-Atlantic) and state output rates elsewhere. Because eGRID measures power-plant emissions only, the 2023 US national lifecycle-minus-eGRID gap (`us_upstream = 43.2 g CO2e/kWh`) is added to every US jurisdiction.
+- **13 Canadian provinces & territories (`ca_provinces`):** Environment and Climate Change Canada (ECCC) National Inventory Report / Canada Energy Regulator 2024 provincial/territorial consumption intensities ($\text{g CO}_2\text{e/kWh}$ delivered, ranging from $1.7$ in Quebec and $2.0$ in Manitoba to $510$ in Alberta, $581$ in Nova Scotia, $700$ in Saskatchewan, and $800$ in Nunavut). Because ECCC consumption intensities already reflect delivered electricity, no additional T&D loss divisor is applied.
 - **World fallback:** $458.3\text{ g CO}_2\text{e/kWh}$ generated (2025 global average) when a country is absent from the table.
 - **Transmission & distribution (T&D) losses (`emissions.grid`):** Delivered intensity at the charger scales generated intensity by:
   $$g_{\text{delivered}} = \frac{g_{\text{gen}}}{1 - \ell_{\text{T\&D}}}$$
   with $\ell_{\text{US}} = 0.042$ ($4.2\%$, EPA eGRID), $\ell_{\text{GB}} = \frac{0.01299}{0.13096 + 0.01299} \approx 0.09024$ ($9.02\%$, DESNZ), and $\ell_{\text{other}} = 0.07$ ($7.0\%$, assumption).
 - **Overrides & Ferry Emissions:** User `--grid-co2` overrides (matched by `CC-REGION`, then `CC`, then global `""`) specify delivered $\text{g CO}_2\text{e/kWh}$ directly (no T&D scaling added). Ferry emissions add $N_{\text{crossings}} \times \text{ferry\_co2\_kg}$ to `total_kg`.
-- **Limitation:** Canadian provincial electricity carbon intensity is not yet tabulated (Canada uses its national average unless overridden via `--grid-co2 CA-QC=...`, etc.).
+
+### 8.4 Per-Passenger $\text{CO}_2\text{e}$, Air Pollutants, Non-Exhaust PM & Lifecycle Manufacturing
+
+Beyond operational well-to-wheel $\text{CO}_2\text{e}$, `drivewell/emissions.py` and `trip._emissions()` report four complementary impact layers (keeping operational `exhaust_kg` and `total_kg` unchanged):
+
+1. **Per-passenger $\text{CO}_2\text{e}$:** Divides `total_kg` by occupant count (`passengers`, default `1`; bicycles always `1`) and reports `per_passenger_kg`, formatted mass, and `g/passenger-km` (or `g/passenger-mi`), as well as per-person totals on commuting schedules.
+2. **Non-exhaust particulate matter (`non_exhaust_pm`, EMEP/EEA Guidebook 2023 Ch. 1.A.3.b.vi-vii):** Estimates tyre, brake, and road-surface wear $\text{PM}_{2.5}$ and $\text{PM}_{10}$ in grams per leg from passenger-car baselines at $1{,}550\text{ kg}$ (tyre $4.5 / 6.4$, brake $2.9 / 7.5$, road $4.05 / 7.5\text{ mg/km}$) or L-category two-wheeler baselines at $220\text{ kg}$ (tyre $1.9 / 2.8$, brake $1.4 / 3.7$, road $1.6 / 3.0\text{ mg/km}$), scaled by total loaded mass (curb + driver + fuel + passengers/cargo + trailer, sub-linear above $3{,}500\text{ kg}$ for heavy trucks), road class (urban / rural / motorway), urban traffic congestion, and regenerative braking ($75\%$ friction-brake reduction for BEV cars, $60\%$ for HEVs/PHEVs, $50\%$ for electric scooters/motorcycles; minimal baseline for bicycles).
+3. **Tailpipe air pollutants (`tailpipe_pollutants`, EMEP/EEA COPERT 2023):** Estimates $\text{NO}_x$, exhaust $\text{PM}_{2.5}$, $\text{CO}$, and $\text{NMVOC}$ in grams by fuel family (`gasoline`, `diesel`, `hvo`, `e85`/`e100`, `lpg`, `cng`, heavy-duty, and L-category mopeds/motorcycles), model-year emission standard era (`2018+` Euro 6d / Tier 3, `2011-2017` Euro 5-6b / Tier 2, `2001-2010` Euro 3-4, `<=2000` pre-Euro 3), fuel-burn effort ratio, urban/motorway driving, and cold-start catalyst light-off over-emissions scaled by ambient temperature. Zero for BEVs, electric scooters/motorcycles, bicycles, and battery-only PHEV legs.
+4. **Amortized manufacturing $\text{CO}_2\text{e}$ (`manufacturing_co2`, ICCT 2021 / ECF 2011):** Amortizes vehicle glider assembly + end-of-life ($6{,}500\text{ kg}$ car up to $35{,}000\text{ kg}$ semi; $650\text{-}1{,}500\text{ kg}$ scooters/motorcycles; $100\text{ kg}$ bicycle) plus traction battery manufacturing ($85\text{ kg CO}_2\text{e/kWh}$) over typical vehicle lifetime ($240{,}000\text{ km}$ passenger cars, $600{,}000\text{-}800{,}000\text{ km}$ heavy trucks, $40{,}000\text{-}120{,}000\text{ km}$ scooters/motorcycles, $15{,}000\text{ km}$ bicycle). Reported separately under `emissions.manufacturing` and combined with operational WTW `total_kg` into `emissions.lifecycle_kg`.
 
 ---
 
@@ -600,7 +613,7 @@ Stale-price advisories trigger when a price date exceeds `OLD_PRICE_DAYS = 60` d
 
 ### 9.3 Public Fast-Charging Premium & Road User Charges
 
-- **EV public charging premium (`trip.py`):** Base trip electricity cost is priced at regional residential rates. For every on-route charging stop $j$ buying $E_j$ ($\text{kWh}$) at public price $p_{\text{pub},j}$ (user override or built-in `charging_prices.json` covering 31 countries, else home price), the incremental premium is:
+- **EV public charging premium (`trip.py`):** Base trip electricity cost is priced at regional residential rates. For every on-route charging stop $j$ buying $E_j$ ($\text{kWh}$) at public price $p_{\text{pub},j}$ (user override or built-in `charging_prices.json` covering 33 countries, else home price), the incremental premium is:
   $$\Delta C_{\text{charging}} = \sum_j E_j \left(p_{\text{pub},j} - \bar{p}_{\text{home}}\right)$$
   where $\bar{p}_{\text{home}}$ is the trip's energy-weighted average residential electricity price. Total trip energy cost is $C_{\text{base}} + \Delta C_{\text{charging}}$.
 - **Per-km road user charges (`world_prices.road_charge`, `trip.py:_road_charges`):** Currently models New Zealand Road User Charges (`NZ`, rates effective August 2026) on non-ferry road distance $d_{\text{road}}$ for non-heavy vehicles:
@@ -638,7 +651,7 @@ When planning a routed trip with the `bicycle` preset (default combined rider + 
 - **Stepwise energy (`resistance.apply`):** Pedaling work is evaluated directly at the actual step speed $v_{\text{step}}$ and floored at $0$ on coasting descents, with resting BMR added separately:
   $$E_{\text{step}} = \max(0,\; F_{\text{step}}) \cdot \frac{k_{\text{MJ}}}{1000}\,\Delta d + 1.2 \cdot 60\,\frac{\Delta d}{v_{\text{step}}} \quad [\text{kcal}]$$
   Hills, wind, wet roads, and air density deltas are accumulated sequentially across steps, and leg travel times are recomputed from actual climbing/descending step speeds.
-- **Trip Summary (`_bike_summary` in `trip.py`):** Computes Zone 2 touring carbohydrate share (RER $0.85 \Rightarrow 50.5\%$ of kcal at $4.03\text{ kcal/g}$), snack equivalents (banana $105\text{ kcal}$, gel $100\text{ kcal}$, croissant $270\text{ kcal}$, burrito $650\text{ kcal}$), climbing VAM (when total climb $> 100\text{ m}$), sweat rate and sodium loss ($800\text{ mg/L}$), Jeukendrup gut-mix guidance, bonk risk (`plan.needed` or `total_kcal > 0.875 * glycogen_tank`), and $\text{CO}_2\text{e}$ saved versus an $8.0\text{ L}/100\text{ km}$ gasoline car.
+- **Trip Summary (`_bike_summary` in `trip.py`):** Computes Zone 2 touring carbohydrate share (RER $0.85 \Rightarrow 50.5\%$ of kcal at $4.03\text{ kcal/g}$), snack equivalents (banana $105\text{ kcal}$, gel $100\text{ kcal}$, croissant $270\text{ kcal}$, burrito $650\text{ kcal}$), climbing VAM (when total climb $> 100\text{ m}$), sweat rate (without humidity scaling since Open-Meteo route weather does not fetch relative humidity, using $p_{\text{heat}} = p_{\text{met}}(1 - 0.24)$ and defaulting mean route temperature to $20.0\,^\circ\text{C}$) and sodium loss ($800\text{ mg/L}$), Jeukendrup gut-mix guidance, bonk risk (`plan.needed` or `total_kcal > 0.875 * glycogen_tank`), and $\text{CO}_2\text{e}$ saved versus an $8.0\text{ L}/100\text{ km}$ gasoline car.
 
 ### 10.2 Cycling Lab: Martin et al. (1998) Power Balance & Speed Solver
 
@@ -845,7 +858,7 @@ Because factors interact multiplicatively (for example, towing interacts with hi
 
 | Factor ID | Counterfactual Baseline ("Usual Case") | "Unusual" / "Very Unusual" Thresholds |
 | :--- | :--- | :--- |
-| `car` | Median combined consumption of models from the last 10 years (`YEARS = 10`, one vote per `(year, make, model)`), from EEA/VCA for European starts (`EUROPE`) or EPA snapshot elsewhere; non-hybrid, non-plug-in | Tail share $\le 20\%$ / $\le 5\%$ of models (`CAR_SHARES`) |
+| `car` | Median combined consumption of models from the last 10 years (`YEARS = 10`, one vote per `(year, make, model)`), from EEA/VCA for European starts (`EUROPE`) or EPA snapshot elsewhere (pool includes conventional hybrids, excludes plug-in hybrids; counterfactual vehicle runs as non-hybrid) | Tail share $\le 20\%$ / $\le 5\%$ of models (`CAR_SHARES`) |
 | `temperature` | Same trip with `mild = True` (wind and rain preserved); rarity compares mean route temperature against 5-year ERA5 climatology at start, midpoint, and end | $|\Delta T| \ge 4.0\,^\circ\text{C}$ / $\ge 8.0\,^\circ\text{C}$ (`DEGREES`) |
 | `warmup` | Warm engine (`main.warmup_fuel` removed) | Not rated |
 | `traffic` | Free-flow run (`traffic = "none"`); when `--depart` is given, simulates all 24 departure hours on the built-in traffic pattern to rank the chosen hour and identify the cheapest hour | Manual `heavy` = unusual; with `--depart`: worse than $\ge 18$ h and $\ge +3\%$ over median (unusual), or $\ge 22$ h and $\ge +8\%$ (very unusual) |
@@ -860,7 +873,23 @@ Because factors interact multiplicatively (for example, towing interacts with hi
 
 ---
 
-## 12. Consolidated Assumptions & Known Limitations
+## 12. Stop-Order Optimization (`drivewell/optimize.py`)
+
+Source module: `drivewell/optimize.py`.
+
+Because external routing engines optimize only driving time, `optimize()` searches stop permutations directly under Drive Well's own time-dependent `cost`, `co2`, `driving-time`, or `total-time` objectives:
+
+1. **Scope & budgets:** Reorders between $2$ and `MAX_STOPS = 8` intermediate stops (endpoints stay fixed; round trips return to the start) within a hard cap of `MAX_REQUESTS = 60` shared map-server requests. Unavailable for distance-only trips or heavy trucks (`TruckSpec`).
+2. **OSRM matrix calibration:** Fetches one OSRM `table` matrix for pairwise rough distances and durations between all stops, then calibrates rough estimates against the user's already-detailed initial legs to measure road/vehicle bias.
+3. **Time-aware branch-and-bound with iterative refinement:**
+   - Candidate legs are costed on an hourly departure grid (`STEP_H = 1.0 h`, interpolated in between) reflecting time-of-day traffic, weather, local prices, grid intensity, and battery/fuel state.
+   - Lower-bound pruning evaluates leg bounds at `BOUND_STEP_H = 3.0 h` with a `BOUND_ROOM = 0.97` cushion, and drops orders exceeding `LONGEST = 1.25` times the baseline trip duration.
+   - Legs known only from rough OSRM figures are optimistically discounted by at least `MARGIN = 0.10` (up to `MOST_MARGIN = 0.25` when calibrated legs show larger rough-vs-detailed error) so promising rough orders get detailed Valhalla lookups on the next iteration until the winning order is fully detailed.
+4. **Full verification:** Evaluates the top `FULL_CHECKS = 3` candidate orders plus the user's original order with complete `plan_trip()` runs, and recommends a new order only when the improvement reaches at least `WORTHWHILE = 0.01` ($1\%$). Because rough legs can occasionally beat the `MARGIN` discount, the returned order is the best found within budget rather than a proven global optimum.
+
+---
+
+## 13. Consolidated Assumptions & Known Limitations
 
 The following simplifications and boundaries are explicit design choices in the current implementation:
 
@@ -868,8 +897,8 @@ The following simplifications and boundaries are explicit design choices in the 
 2. **Conventional ICE air conditioning & heavy-vehicle temperature:** Hot-weather air-conditioning penalties are modeled for EVs and hybrids (via AAA $95\,^\circ\text{F}$ data) but not for conventional gasoline/diesel cars. Temperature and cold-start warm-up are disabled for heavy trucks (`heavy = True`).
 3. **Cold-battery DC fast charging:** Charging taper times assume a warm battery; cold-battery charging slowdown is not modeled (an advisory note is emitted below $5\,^\circ\text{C}$).
 4. **Crosswind & snow:** Only the longitudinal (headwind/tailwind) wind component is modeled; crosswind yaw drag is omitted. Wet-road rolling resistance switches off at $\le 0.5\,^\circ\text{C}$; snow and slush are not modeled.
-5. **Roof racks, cargo boxes & payload:** Not modeled as dedicated physical drag/mass parameters; users adjust via `--vehicle-weight` and `--adjust`.
+5. **Roof racks & cargo boxes:** Passenger, cargo, flat payload, and fuel mass are modeled (`drivewell/load.py`), while aerodynamic drag from roof racks or cargo boxes is not modeled separately (users adjust via `--adjust`).
 6. **Traffic pattern:** Without live traffic feeds (e.g., TomTom), time-of-day congestion uses a single generic weekday/weekend hourly profile applied to urban segments rather than city-specific live speeds.
-7. **Embodied & regional grid emissions:** Vehicle, battery, and bicycle manufacturing emissions are excluded. Canadian electricity intensity uses the national average rather than provincial grids unless overridden with `--grid-co2`.
-8. **Static built-in price tables:** Household electricity in Great Britain, Canada, Australia, and New Zealand; fuel in New Zealand and Australian states outside Western Australia; and public fast-charging prices across 31 countries rely on dated built-in tables that do not auto-refresh.
+7. **Embodied & regional grid emissions:** Amortized vehicle and battery manufacturing emissions use class-typical glider masses, lifetimes, and a global-average battery carbon intensity ($85\text{ kg CO}_2\text{e/kWh}$) rather than model-specific factory audits; sub-national electricity grids are tabulated for US states/regions and Canadian provinces/territories, while other countries use national averages unless overridden with `--grid-co2`.
+8. **Static built-in price tables:** Household electricity in Great Britain, Canada, Australia, and New Zealand; fuel in New Zealand and Australian states outside Western Australia; and public fast-charging prices across 33 countries rely on dated built-in tables that do not auto-refresh.
 9. **Cycling Lab vs. Route Planner:** The route planner uses a fixed touring profile ($C_d A = 0.40\text{ m}^2$, $C_{rr} = 0.005$, $150\text{ W}$ climbs, $21\text{ km/h}$ flat cruise, $24\%$ gross efficiency), while the Explore Cycling Lab exposes the full customizable Martin et al. (1998) aerodynamic, altitude, physiological, fueling, and gearing model.

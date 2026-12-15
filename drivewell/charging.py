@@ -65,4 +65,9 @@ def minutes(start_kwh: float, end_kwh: float, battery_kwh: float, car_kw: float,
     top = charger_kw or TYPICAL_FAST_KW
     steps = 40
     de = (end_kwh - start_kwh) / steps
+    # AC onboard charging (<= 22 kW, e.g. electric scooters/motorcycles or Level 2) holds nearly flat power until ~90% SoC
+    if car_kw <= 22.0 or top <= 22.0:
+        def ac_share(soc: float) -> float:
+            return 1.0 if soc <= 0.90 else max(0.35, 1.0 - (soc - 0.90) * 6.5)
+        return sum(de / min(top, car_kw * ac_share((start_kwh + (i + 0.5) * de) / battery_kwh)) for i in range(steps)) * 60
     return sum(de / min(top, car_kw * share_at((start_kwh + (i + 0.5) * de) / battery_kwh)) for i in range(steps)) * 60

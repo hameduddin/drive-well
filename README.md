@@ -11,15 +11,17 @@ It runs from a single codebase as a command-line tool, a local or hosted web app
 
 ## Key Capabilities
 
-- **Driving (ICE, HEV, PHEV, EV, and heavy vehicles):** Models speed limits and road classes, stop-and-go traffic, cold starts, ambient temperature, wind, rain, elevation and regenerative braking, trailers, and local fuel or electricity prices converted into one currency. Plans fuel or DC fast-charging stops (with charging taper curves and battery health) and compares 2 to 8 vehicles side by side.
-- **Vehicles and ratings:** Built-in catalogues covering US EPA (1978-2027), Canada NRCan (1995-2025), Europe EEA (2012-2019), UK VCA (2020-2025), and Open EV Data (2023-2025), plus 9 built-in presets for heavy-duty pickups, vans, RVs, box trucks, semis, and bicycles. Every rating is converted to EPA's 2008 basis before calculation, and every result reports the exact figure and source used.
-- **Cycling physics and physiology:** Select **Bicycle** (under *Truck, RV, van or bike*, or `--preset bicycle` / `--car bicycle`) to model cycling energy with 0% downhill regeneration, headwind, wet roads, carbohydrate expenditure (`kcal`), snack equivalents, climbing VAM, hydration and sodium needs, fueling mix, `0 g` tailpipe CO2, CO2e saved versus a gasoline car, and suggested water and snack stops.
+- **Driving (ICE, HEV, PHEV, EV, and heavy vehicles):** Models speed limits and road classes, stop-and-go traffic, cold starts, ambient temperature, wind, rain, elevation and regenerative braking, vehicle load (fuel weight from tank settings, passengers + cargo, or flat payload in `kg`/`lb`/`st`), trailers, and local fuel or electricity prices converted into one currency. Plans fuel or DC fast-charging stops (with charging taper curves and battery health) and compares 2 to 8 vehicles side by side.
+- **Commuting & recurring cost projections:** Project weekly, monthly, annual, or specific calendar-date commuting costs (including weekday/weekend splits, morning/evening departure and return times, 12-month 5-year ERA5 seasonal weather with toggle, optional summer price adjustment, EV daily home charging vs. ICE fill-up cadence).
+- **Vehicles and ratings:** Built-in catalogues covering US EPA (1978-2027), Canada NRCan (1995-2025), Europe EEA (2012-2019), UK VCA (2020-2025), and Open EV Data (2023-2025), plus 15 built-in presets for heavy-duty pickups, vans, RVs, box trucks, semis, motorcycles & scooters (petrol and electric), and bicycles. Every rating is converted to EPA's 2008 basis before calculation, and every result reports the exact figure and source used.
+- **Motorcycles & scooters:** Six built-in presets (`scooter-50`, `scooter-125`, `motorcycle-commuter`, `motorcycle-touring`, `e-scooter`, `e-motorcycle`, also matched via `--car motorcycle`, `--car "50cc scooter"`, `--car e-scooter`, etc.) with native Valhalla `motorcycle` / `motor_scooter` routing (avoiding motorways for 50 cc / urban scooters), exposed-rider aerodynamic drag, practical top-speed caps, high rider+luggage weight sensitivity, AC charging speeds, and EMEP/EEA COPERT L-category air-pollutant & lifecycle models.
+- **Cycling physics and physiology:** Select **Bicycle** (under *Truck, RV, motorcycle or bike*, or `--preset bicycle` / `--car bicycle`) to model cycling energy with 0% downhill regeneration, headwind, wet roads, carbohydrate expenditure (`kcal`), snack equivalents, climbing VAM, hydration and sodium needs, fueling mix, `0 g` tailpipe CO2, CO2e saved versus a gasoline car, and suggested water and snack stops.
 - **Road Trips Library (1,134 offline routes):** Pre-geocoded catalog of 1,012 scenic driving routes and 122 cycling rides worldwide compiled from national scenic byway registries (FHWA, Norwegian Scenic Routes), tourism boards, cycling federations, and UNESCO lists. Filter by mode, region, season, theme, duration, country, rating, or EV readiness, and load straight into the planner (`--trip`, `--season-date`).
 - **7 Offline Explore Labs:** Interactive physics and energy calculators in the web UI (Speed, Cold & Errands, EV Charging, Hills & Towing, Grid CO2, Cycling with 4 charts, and Your Trip for your latest estimate), plus 6 standalone CLI labs (`explore speed|temp|charging|towing|grid|cycling`) and an inline concept glossary (`explain`).
 - **10 Offline Quick Demos:** Bundled snapshots across North America, Europe, Asia, Oceania, Africa, the Middle East, South America, multi-powertrain comparisons, urban errands, and cycling that load immediately without network calls (`drivewell demo`).
 - **Import, export, and navigation links:** Read and write trip files in TOML, YAML, and JSON; import stop lists from CSV, GeoJSON, GPX, KML, KMZ, plain text, or pasted Google Maps / Apple Maps URLs (`--from-url`); export GPX, KML, ICS calendar, or Markdown summaries (`--export`); and generate navigation links (`--links`) for Google Maps, Apple Maps, Waze, ABRP, PlugShare, and OpenStreetMap.
-- **Stop-order optimization and cost attribution:** Optimize stop order for `cost`, `co2`, `driving-time`, or `total-time` (up to 8 stops, capped at 60 map-server requests), and inspect a ranked breakdown of the main factors driving trip cost and life-cycle CO2e.
-- **Three interfaces, one engine:** Full feature parity across the CLI (`drivewell` / `python3 -m drivewell`), web UI (`serve`), and Model Context Protocol server (`mcp`).
+- **Stop-order optimization and cost attribution:** Optimize stop order for `cost`, `co2`, `driving-time`, or `total-time` (up to 8 reorderable intermediate stops, capped at 60 map-server requests), and inspect a ranked breakdown of the main factors driving trip cost and life-cycle CO2e.
+- **Three interfaces, one engine:** Shared calculation engine across the CLI (`drivewell` / `python3 -m drivewell`), web UI (`serve`), and Model Context Protocol server (`mcp`, exposing 10 tools).
 
 ---
 
@@ -51,6 +53,12 @@ python3 -m drivewell Chicago Denver --preset hd-pickup-diesel --trailer camper -
 
 # Electric vehicle with departure time (hourly forecast/historical weather and traffic)
 python3 -m drivewell Denver "Grand Junction, CO" --car "2024 Tesla Model Y Long Range AWD" --depart "2026-12-13 08:00"
+
+# Commuting cost (5 round trips/week with morning/evening times and seasonal weather)
+python3 -m drivewell "Cambridge, MA" "Boston, MA" --car "2020 Honda Civic 4Dr" --commute 5/week --commute-depart 08:00 --return-depart 17:30
+
+# Loaded car with passengers & cargo (or flat --payload in kg, lb, or st)
+python3 -m drivewell "Boston, MA" "New York, NY" --car "2020 Honda Civic 4Dr" --passengers 4 --passenger-weight 75kg --cargo 50kg
 
 # Cycling estimate
 python3 -m drivewell "San Francisco, CA" "Sausalito, CA" --preset bicycle
@@ -118,8 +126,8 @@ Exposed tools: `estimate_trip`, `compare_cars`, `order_stops`, `find_cars`, `fin
 
 1. **Routing and geocoding:** Stops can be street addresses, named places, cities, or `lat,lon`. Local runs use Nominatim (search and reverse geocoding), Photon (lightweight typing suggestions, disabled with `DRIVEWELL_PHOTON_URL=off`), and Valhalla (road speeds, limits, classes, borders, truck routing, and elevation) with OSRM as fallback. Setting `DRIVEWELL_ORS_KEY` switches routing, elevation, and geocoding/autocomplete to OpenRouteService.
 2. **Energy and weather:** Vehicle ratings are adjusted per road segment for speed limits, `--max-speed`, towing limits, stop-and-go traffic, elevation gain/loss (with regeneration for HEV/PHEV/EV and 0% for ICE and bicycles), wind, wet roads, altitude air density, cold starts (EMEP/EEA COPERT for ICE), and ambient temperature (AAA 2026 city/highway data for HEV/EV). Weather is looked up by default via Open-Meteo (forecast up to ~2 weeks ahead, 5-year historical average further ahead, historical weather for past dates; override with `--temp` or `--temp-model off`).
-3. **Prices, grades, and refueling:** Each state or country is priced separately for the fuel grade the vehicle needs (`drivewell fuels COUNTRY` inspects ~45 countries' octane and ethanol/biodiesel blends) and converted into one currency via Frankfurter. Tank and battery simulation places stops at real stations or DC fast chargers along the route (`--fill`, `--charge-at`, `--stations`). Ferries and tolls are not looked up automatically; enter your own figures (`--ferry-fare`, `--ferry-co2`, `--ferry-wait`, `--tolls`) to include them in totals. New Zealand road user charges (NZ$76/1,000 km for EV/diesel, NZ$38/1,000 km for petrol PHEV) are added automatically.
-4. **Emissions and attribution:** Reports both tailpipe CO2 and well-to-wheel / life-cycle CO2e (UK 2026 fuel factors; Ember/OWID country grids and EPA eGRID 2023 US state/regional grids plus grid losses; vehicle and battery manufacturing excluded), alongside a ranked breakdown of cost and CO2e drivers.
+3. **Prices, grades, and refueling:** Each state or country is priced separately for the fuel grade the vehicle needs (`drivewell fuels COUNTRY` inspects 44 countries' octane and ethanol/biodiesel blends) and converted into one currency via Frankfurter. Tank and battery simulation places stops at real stations or DC fast chargers along the route (`--fill`, `--charge-at`, `--stations`). Ferries and tolls are not looked up automatically; enter your own figures (`--ferry-fare`, `--ferry-co2`, `--ferry-wait`, `--tolls`) to include them in totals. New Zealand road user charges (NZ$76/1,000 km for EV/diesel, NZ$38/1,000 km for petrol PHEV) are added automatically.
+4. **Emissions and attribution:** Reports tailpipe CO2, well-to-wheel CO2e (UK 2026 fuel factors; Ember/OWID country grids, EPA eGRID 2023 US state/regional grids, and ECCC NIR Canadian provincial/territorial grids), per-passenger CO2e, tailpipe air pollutants (NOx, exhaust PM2.5, CO, VOC), non-exhaust tyre/brake/road PM2.5 and PM10 (with EV/hybrid regenerative-braking credit), and amortized vehicle/battery manufacturing CO2e (cradle-to-grave lifecycle), alongside a ranked breakdown of cost and CO2e drivers.
 
 ### Vehicle Catalogue Coverage
 
@@ -130,7 +138,7 @@ Exposed tools: `estimate_trip`, `compare_cars`, `order_stops`, `find_cars`, `fin
 | Europe | European Environment Agency (sales averages by model, fuel, and power) | 2012-2019 |
 | United Kingdom | Vehicle Certification Agency | 2020-2025 |
 | Electric cars elsewhere | Open EV Data | 2023-2025 |
-| Heavy pickups, vans, RVs, trucks, bicycles | Built-in presets (`drivewell presets`) | Built-in |
+| Heavy pickups, vans, RVs, trucks, motorcycles, scooters, bicycles | Built-in presets (`drivewell presets`) | Built-in |
 
 European ratings after 2019 for Volkswagen, BMW, Audi, and Škoda are not in the VCA/EEA tables, and petrol models sold only in Japan, Korea, Australia, India, or China are not listed; enter your own `--mpg`, `--mpg-imp`, `--l100km`, or `--kwh100km` figure for unlisted vehicles.
 
@@ -182,8 +190,8 @@ Maps, addresses, routes, and stations come from [OpenStreetMap](https://www.open
 
 For public websites or shared deployments, set `DRIVEWELL_ORS_KEY` and `DRIVEWELL_PUBLIC=1`:
 
-- **OpenRouteService (`DRIVEWELL_ORS_KEY`):** Moves routing, route elevation, and Pelias geocoding/autocomplete off volunteer OSM servers onto OpenRouteService (free tier: 2,000 directions/day, 3,000 geocodes/day, 2,000 elevations/day; commercial use allowed with automatic attribution).
-- **Public mode (`DRIVEWELL_PUBLIC=1`):** Enables `DRIVEWELL_ALLOWED_HOSTS` Host/Origin validation, per-IP sliding-window rate limiting, optional Cloudflare Turnstile verification, optional `DRIVEWELL_PROXY_SECRET` origin locking, `/healthz`, and omits static non-WA Australian AIP fuel prices while keeping live WA FuelWatch prices active.
+- **OpenRouteService (`DRIVEWELL_ORS_KEY`):** Moves routing, inline 3D route elevation, and Pelias geocoding/autocomplete off volunteer OSM servers onto OpenRouteService (free tier: 2,000 directions/day and 3,000 geocodes/day; elevation is returned inside the directions response, and commercial use is allowed with automatic attribution).
+- **Public mode (`DRIVEWELL_PUBLIC=1`) and server hardening:** `DRIVEWELL_PUBLIC=1` enables per-IP sliding-window rate limiting, ORS-only routing (no fallback to volunteer OSM servers) when `DRIVEWELL_ORS_KEY` is set, a larger Explore trip-basis cache, and omits static non-WA Australian AIP fuel prices while keeping live WA FuelWatch prices active. Independently, `drivewell serve` always enforces `DRIVEWELL_ALLOWED_HOSTS` Host/Origin checks, serves `/healthz`, and supports optional Cloudflare Turnstile (`TURNSTILE_SECRET`) and origin-locking (`DRIVEWELL_PROXY_SECRET`).
 - **Deployment options:**
   - **Google Cloud Run (`us-west1`) + Cloudflare Workers Free ($0/month):** Always-free container backend behind an edge-caching Cloudflare Worker (`deploy/cloudrun/`).
   - **Cloudflare Worker + Cloudflare Containers:** Integrated Worker + container bundle (`deploy/cloudflare/`).

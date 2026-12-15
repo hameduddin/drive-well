@@ -6,10 +6,9 @@ Drive Well runs with zero API keys on your own computer, and can also be deploye
 
 Drive Well uses Python 3.10+ with only the Python standard library (Python 3.11+ is needed to read TOML trip files). No packages need to be installed.
 
-**Web app:**
+**Web app** (run from the repository root):
 
 ```sh
-cd ~/Developer/drive-well
 python3 -m drivewell serve
 ```
 
@@ -73,29 +72,36 @@ Setting `DRIVEWELL_PUBLIC=1` enables public-deployment compliance and hardening:
   - **Regional Australian APIs for self-hosters:** Operators running an Australian-focused deployment can sign up for free official state fuel feeds, including NSW and Tasmania FuelCheck (`api.nsw.gov.au`), Queensland Fuel Price Reporting (`data.qld.gov.au`), and Victoria's fuel price reporting data, or supply updated local prices via config/overrides.
 - **Open-Meteo commercial note:** Live route weather forecasts and ERA5 historical climate lookups use Open-Meteo (CC BY 4.0). Open-Meteo's free tier is for **non-commercial use only**. If you operate a commercial hosted deployment, review Open-Meteo's commercial API plans or turn off live weather lookups where required.
 
-### Public-mode server settings
+### Public-mode and server hardening settings
 
-When `DRIVEWELL_PUBLIC=1` is enabled, `drivewell serve` also turns on:
+Setting `DRIVEWELL_PUBLIC=1` turns on:
 
-- **Host and Origin protection:** Set `DRIVEWELL_ALLOWED_HOSTS` to a comma-separated list of public hostnames (for example, `drivewell.benchwork.ca`). Requests with foreign `Host` or `Origin` headers are rejected with `403`.
-- **Per-IP rate limiting:** Sliding-window limits protect `/api/estimate`, `/api/compare`, `/api/optimize`, `/api/import`, `/api/suggest`, and `/api/place`, honoring `CF-Connecting-IP` behind Cloudflare.
-- **Optional Cloudflare Turnstile:** Set `TURNSTILE_SECRET`, `TURNSTILE_SITEKEY`, and `TURNSTILE_HOSTNAMES` (for example, `drivewell.benchwork.ca`) to enable managed Turnstile verification on estimation, comparison, optimization, and import requests. Leave them unset for local or private deployments.
+- **Per-IP rate limiting:** Sliding-window limits protect `/api/estimate`, `/api/compare`, `/api/optimize`, `/api/import`, `/api/commute`, `/api/suggest`, `/api/search`, and `/api/reverse`, honoring `CF-Connecting-IP` behind Cloudflare.
+- **ORS-only routing when keyed:** When `DRIVEWELL_ORS_KEY` is set, public mode routes exclusively through OpenRouteService without falling back to volunteer Valhalla/OSRM servers.
+- **Larger Explore cache & public status:** Increases the in-memory Explore trip-basis cache from 16 to 128 entries and reports `"public": true` on `/api/money` and `/healthz`.
+
+Independently of `DRIVEWELL_PUBLIC`, `drivewell serve` always provides:
+
+- **Host and Origin protection:** Set `DRIVEWELL_ALLOWED_HOSTS` to a comma-separated list of public hostnames (for example, `drivewell.example.com`). Requests with foreign `Host` or `Origin` headers are rejected with `403`.
+- **Optional Cloudflare Turnstile:** Set `TURNSTILE_SECRET`, `TURNSTILE_SITEKEY`, and `TURNSTILE_HOSTNAMES` (for example, `drivewell.example.com`) to enable fail-closed Turnstile verification on estimation, comparison, optimization, and import requests. Leave them unset for local or private deployments.
 - **Optional origin-protection secret:** Set `DRIVEWELL_PROXY_SECRET` on the backend when running behind a reverse proxy or Cloudflare Worker so every request except `/healthz` must present a matching `X-DriveWell-Proxy-Secret` header. Leave it unset for local or direct access.
 - **Container endpoints:** `GET /healthz` returns JSON health status (`200`), and `GET /favicon.ico` returns `204 No Content`. Bind address and port can be configured with `DRIVEWELL_HOST` (default `127.0.0.1`) and `DRIVEWELL_PORT` (or `PORT`, default `8000`).
 
 ## 3. Option 1 ($0/month): Google Cloud Run (`us-west1`) + Cloudflare Workers Free
 
-The `deploy/cloudrun/` directory pairs **Google Cloud Run** (always-free Tier 1 region `us-west1`, Oregon) with a **Cloudflare Workers Free** edge proxy (no Containers or Durable Objects required) to serve `https://drivewell.benchwork.ca` at $0/month within always-free quotas. See [deploy/cloudrun/README.md](../deploy/cloudrun/README.md) for the full guide.
+The `deploy/cloudrun/` directory pairs **Google Cloud Run** (always-free Tier 1 region `us-west1`, Oregon) with a **Cloudflare Workers Free** edge proxy (no Containers or Durable Objects required) at $0/month within always-free quotas. By default it targets the live demo domain `drivewell.benchwork.ca`; override `PUBLIC_HOST` (and `THEME=""` for default standalone styling) to deploy under your own domain. See [deploy/cloudrun/README.md](../deploy/cloudrun/README.md) for the full guide.
 
 1. **Deploy the backend to Cloud Run (`us-west1`):**
 
-   Enable `run.googleapis.com`, `cloudbuild.googleapis.com`, and `artifactregistry.googleapis.com` in your GCP project, then run:
+   Enable `run.googleapis.com`, `cloudbuild.googleapis.com`, and `artifactregistry.googleapis.com` in your GCP project, then run from the repository root:
 
    ```sh
-   ~/Developer/drive-well/deploy/cloudrun/deploy.sh
+   ./deploy/cloudrun/deploy.sh
    ```
 
-   This builds the root `Dockerfile` with `--min-instances 0 --max-instances 3 --concurrency 40 --memory 512Mi --cpu 1 --timeout 60`, sets the non-secret runtime defaults (`DRIVEWELL_PUBLIC=1`, `DRIVEWELL_THEME=benchwork`, parent links, and `DRIVEWELL_FRAME_ANCESTORS`), reads the assigned `*.run.app` URL, and updates `DRIVEWELL_ALLOWED_HOSTS` to `drivewell.benchwork.ca,<service-host>`.
+   To customize for your own domain and default styling, pass overrides such as `PUBLIC_HOST=drivewell.example.com THEME="" PARENT_URL="" PARENT_NAME="" FRAME_ANCESTORS="" ./deploy/cloudrun/deploy.sh`.
+
+   This builds the root `Dockerfile` with `--min-instances 0 --max-instances 3 --concurrency 40 --memory 512Mi --cpu 1 --timeout 60`, sets the non-secret runtime defaults (`DRIVEWELL_PUBLIC=1`, theme, parent links, and `DRIVEWELL_FRAME_ANCESTORS`), reads the assigned `*.run.app` URL plus any project-number `*.run.app` hosts from `metadata.annotations`, and updates `DRIVEWELL_ALLOWED_HOSTS` accordingly.
 
 2. **Attach optional secrets on Cloud Run (never commit keys):**
 
@@ -109,6 +115,8 @@ The `deploy/cloudrun/` directory pairs **Google Cloud Run** (always-free Tier 1 
 
 3. **Deploy the free Cloudflare Worker edge proxy:**
 
+   Update `worker.name` and `worker.domains` in `deploy/cloudrun/worker/cloudflare.config.ts` if deploying to your own domain, then run:
+
    ```sh
    cd deploy/cloudrun/worker
    npm install
@@ -119,20 +127,20 @@ The `deploy/cloudrun/` directory pairs **Google Cloud Run** (always-free Tier 1 
    npm run deploy
    ```
 
-   Set `CLOUDRUN_ORIGIN` to the `https://<service-host>` URL printed by `deploy.sh`, and set `DRIVEWELL_PROXY_SECRET` to match Cloud Run. The Worker edge-caches read-only GET endpoints (`/api/roadtrips`, `/api/roadtrip`, `/api/demos`, `/api/demo`, `/api/explain`, `/api/money`, `/api/presets`, `/favicon.ico`, and `/themes/<name>.css`) in `caches.default`, streams dynamic responses (including NDJSON on `/api/estimate`) without buffering, forwards `CF-Connecting-IP` for rate limiting, and binds `drivewell.benchwork.ca` automatically via `worker.domains`.
+   *(Secrets can be uploaded via `npx wrangler secret put`, `cf`, or the Cloudflare Dashboard Secrets UI.)* Set `CLOUDRUN_ORIGIN` to the `https://<service-host>` URL printed by `deploy.sh`, and set `DRIVEWELL_PROXY_SECRET` to match Cloud Run. The Worker edge-caches read-only GET endpoints (`/api/roadtrips`, `/api/roadtrip`, `/api/demos`, `/api/demo`, `/api/explain`, `/api/presets`, `/favicon.ico`, and `/themes/<name>.css`) in `caches.default`, streams dynamic responses (including NDJSON on `/api/estimate`) without buffering, forwards `CF-Connecting-IP` for rate limiting, and binds the custom domain automatically via `worker.domains`.
 
-4. **Verify end-to-end:**
+4. **Verify end-to-end** (use `/api/money`, since Google Frontend intercepts `/healthz` on Cloud Run):
 
    ```sh
-   curl -fsS "https://drivewell.benchwork.ca/healthz"
+   curl -fsS "https://drivewell.benchwork.ca/api/money"
    ```
 
 ## 4. Option 2 ($5/month): Cloudflare Worker + Cloudflare Containers
 
-The `deploy/cloudflare/` directory packages Drive Well as a Cloudflare Worker (`drivewell-benchwork`) backed by a Cloudflare Container built from the root `Dockerfile`.
+The `deploy/cloudflare/` directory packages Drive Well as a Cloudflare Worker (configured for `drivewell-benchwork` by default; edit `worker.name` and `worker.domains` in `deploy/cloudflare/cloudflare.config.ts` for your own domain) backed by a Cloudflare Container built from the root `Dockerfile`.
 
-- Read-only endpoints (`/api/roadtrips`, `/api/roadtrip`, `/api/demos`, `/api/demo`, `/api/explain`, `/api/money`, `/api/presets`, `/favicon.ico`, and `/themes/<name>.css`) are cached at the Cloudflare edge (`caches.default`), so browsing the 1,100+ road trips, cycling rides, offline demos, and glossary serves straight from cache without waking the container.
-- Dynamic requests (`/`, `/api/estimate`, `/api/compare`, `/api/explore`, `/api/optimize`, `/api/import`, `/api/export`, `/api/suggest`, `/api/place`, `/api/cars`, `/api/makes`, `/api/models`, `/api/variants`, `/healthz`) route to a warm container running Python 3.12 (stdlib only, non-root user) on port `8080`.
+- Read-only endpoints (`/api/roadtrips`, `/api/roadtrip`, `/api/demos`, `/api/demo`, `/api/explain`, `/api/presets`, `/favicon.ico`, and `/themes/<name>.css`) are cached at the Cloudflare edge (`caches.default`), so browsing the 1,100+ road trips, cycling rides, offline demos, and glossary serves straight from cache without waking the container.
+- Dynamic requests (`/`, `/api/estimate`, `/api/compare`, `/api/explore`, `/api/commute`, `/api/optimize`, `/api/import`, `/api/export`, `/api/suggest`, `/api/search`, `/api/reverse`, `/api/cars`, `/api/years`, `/api/makes`, `/api/models`, `/api/options`, `/api/money`, `/api/countries`, `/api/fuels`, `/api/map`, `/api/sources`, `/healthz`) route to a warm container running Python 3.12 (stdlib only, non-root user) on port `8080`.
 
 ### Prerequisites
 
@@ -158,7 +166,7 @@ cf auth login
 
 2. **Set runtime secrets (never commit keys to git):**
 
-   Check `deploy/cloudflare/.env.example` for the full list of supported variables. Upload secrets to the `drivewell-benchwork` Worker with `npx wrangler secret put` (or the equivalent `cf` secret command):
+   Check `deploy/cloudflare/.env.example` for the full list of supported variables. Upload secrets to your Worker via `npx wrangler secret put`, `cf`, or the Cloudflare Dashboard Secrets UI (substitute your Worker name if you changed `worker.name` in `cloudflare.config.ts`):
 
    ```sh
    npx wrangler secret put DRIVEWELL_ORS_KEY --name drivewell-benchwork
@@ -174,7 +182,7 @@ cf auth login
    npx wrangler secret put TURNSTILE_HOSTNAMES --name drivewell-benchwork
    ```
 
-   Set `TURNSTILE_HOSTNAMES` to `drivewell.benchwork.ca` if you enable Turnstile. `DRIVEWELL_ALLOWED_HOSTS` defaults to `drivewell.benchwork.ca` in `deploy/cloudflare/src/index.ts`.
+   Set `TURNSTILE_HOSTNAMES` to your public hostname if you enable Turnstile. `DRIVEWELL_ALLOWED_HOSTS` defaults to `drivewell.benchwork.ca` in `deploy/cloudflare/src/index.ts` (override via Worker secret/variable for custom domains).
 
 3. **Deploy the Worker and container:**
 
@@ -182,15 +190,7 @@ cf auth login
    cf deploy
    ```
 
-   Wait for the container image push and rollout to finish, then verify `GET /healthz` returns `{"ok": true, "provider": "ors", "public": true}`.
-
-4. **Bind the custom domain `drivewell.benchwork.ca`:**
-
-   In the Cloudflare Dashboard, open **Workers & Pages** -> `drivewell-benchwork` -> **Settings** -> **Domains & Routes** -> **Add** -> **Custom Domain**, and enter `drivewell.benchwork.ca` (or attach the custom domain via `cf`). Cloudflare automatically creates the DNS record and provisions TLS for `drivewell.benchwork.ca`.
-
-5. **Link from `benchwork.ca`:**
-
-   Once `https://drivewell.benchwork.ca` loads and `/healthz` reports healthy, add a link to `https://drivewell.benchwork.ca` from `benchwork.ca`.
+   `deploy/cloudflare/cloudflare.config.ts` declares `worker.domains`, so `cf deploy` attaches the custom domain and TLS certificate automatically when the zone is in the same Cloudflare account (or you can attach a custom domain manually under **Workers & Pages** -> **Settings** -> **Domains & Routes**). Wait for the container image push and rollout to finish, then verify `GET /healthz` returns `{"ok": true, "provider": "ors", "public": true}`.
 
 ## 5. Alternative: Running anywhere with Docker
 
@@ -200,13 +200,13 @@ You can run the root `Dockerfile` directly on any Docker host, VPS, Fly.io, Rail
 docker build -t drivewell .
 docker run -d --name drivewell -p 8080:8080 \
   -e DRIVEWELL_PUBLIC=1 \
-  -e DRIVEWELL_ALLOWED_HOSTS=drivewell.benchwork.ca \
+  -e DRIVEWELL_ALLOWED_HOSTS=drivewell.example.com \
   -e DRIVEWELL_ORS_KEY=your-ors-key \
   -e DRIVEWELL_EIA_KEY=your-eia-key \
   drivewell
 ```
 
-Replace `drivewell.benchwork.ca` with your own domain (or a comma-separated list of allowed hosts), terminate HTTPS in your reverse proxy (Caddy, Nginx, Traefik, or Cloudflare Tunnel) while forwarding the original `Host` header, and point container health checks to `GET /healthz`.
+Replace `drivewell.example.com` with your own domain (or a comma-separated list of allowed hosts), terminate HTTPS in your reverse proxy (Caddy, Nginx, Traefik, or Cloudflare Tunnel) while forwarding the original `Host` header, and point container health checks to `GET /healthz`.
 
 ## 6. Themes and host site integration
 

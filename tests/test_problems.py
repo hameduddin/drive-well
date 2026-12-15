@@ -308,7 +308,7 @@ class TripAndFormattingRegressionTest(unittest.TestCase):
             self.assertIn("rough-typical", {x["id"] for x in r0["references"]})
             self.assertNotIn("rough-typical", {x["id"] for x in r1["references"]})
 
-            # Non-US --grid-co2 CA-BC=15 prints CA-BC (not duplicate CA)
+            # Canadian provinces show CA-BC and CA-AB separately (ECCC NIR provincial grids)
             segs = [Segment(50.0, 90.0, 90.0, "motorway", country="CA", region="BC"),
                     Segment(50.0, 90.0, 90.0, "motorway", country="CA", region="AB")]
             rt = Route(100_000, 4000, [(100_000, 4000)], segs, [[-123.1, 49.2], [-114.1, 51.0]], "valhalla", detailed=True)
@@ -317,7 +317,18 @@ class TripAndFormattingRegressionTest(unittest.TestCase):
             r_ca = trip.plan_trip(trip.TripRequest(stops=["A", "B"], economy=trip.economies.manual(kwh100km=18),
                                                    grid_co2={"CA-BC": 15.0}, find_stations=False, weather=False, hills=False),
                                   places=[p_a, p_b], route=rt)
-            self.assertEqual([g["where"] for g in r_ca["emissions"]["grids"]], ["CA-BC", "CA"])
+            self.assertEqual([g["where"] for g in r_ca["emissions"]["grids"]], ["CA-BC", "CA-AB"])
+
+            # Non-US/CA --grid-co2 DE-BY=200 prints DE-BY (not duplicate DE)
+            segs_de = [Segment(50.0, 90.0, 90.0, "motorway", country="DE", region="BY"),
+                       Segment(50.0, 90.0, 90.0, "motorway", country="DE", region="BE")]
+            rt_de = Route(100_000, 4000, [(100_000, 4000)], segs_de, [[11.5, 48.1], [13.4, 52.5]], "valhalla", detailed=True)
+            p_de1 = trip.geo.Place("A", "A", "A", 48.1, 11.5, country_code="DE", region_code="BY")
+            p_de2 = trip.geo.Place("B", "B", "B", 52.5, 13.4, country_code="DE", region_code="BE")
+            r_de = trip.plan_trip(trip.TripRequest(stops=["A", "B"], economy=trip.economies.manual(kwh100km=18),
+                                                   grid_co2={"DE-BY": 200.0}, find_stations=False, weather=False, hills=False),
+                                  places=[p_de1, p_de2], route=rt_de)
+            self.assertEqual([g["where"] for g in r_de["emissions"]["grids"]], ["DE-BY", "DE"])
 
     def test_price_failures_stale_prices_rain_cold_starts_snow_and_locate(self):
         from dataclasses import replace

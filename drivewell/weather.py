@@ -256,3 +256,139 @@ def _zone(row: dict) -> tzinfo:
         return ZoneInfo(row["timezone"])
     except Exception:   # no time zone database on this machine: the fixed offset is off by an hour at most
         return timezone(timedelta(seconds=int(row.get("utc_offset_seconds") or 0)))
+
+
+@dataclass
+class SeasonalClimate:
+    """5-year ERA5 monthly climatology (12 months x 24 local hours) along a route."""
+    years: tuple[int, int]
+    months: dict[int, Weather]      # month (1..12) -> Weather anchored to a 24h representative day
+    tz: tzinfo
+
+
+_seasonal_lock = threading.Lock()
+_seasonal_cache: OrderedDict[tuple, tuple[float, SeasonalClimate]] = OrderedDict()
+SEASONAL_KEEP_S = 86400
+
+
+def _sample_spots(places: list[Place]) -> list[Place]:
+    """Pick up to 3 deduplicated points (start, midpoint, end) for seasonal climatology."""
+    if not places:
+        return []
+    chosen = [places[0]]
+    if len(places) >= 3:
+        chosen.append(places[len(places) // 2])
+    if len(places) >= 2:
+        chosen.append(places[-1])
+    seen: set[tuple[float, float]] = set()
+    out: list[Place] = []
+    for p in chosen:
+        key = (round(p.lat, 2), round(p.lon, 2))
+        if key not in seen:
+            seen.add(key)
+            out.append(Place(p.km, p.lat, p.lon))
+    return out
+
+
+def seasonal_months(places: list[Place], today: date | None = None) -> SeasonalClimate:
+    """Fetch 5-year ERA5 archive once per year (5 cached HTTP calls) and build 12 monthly 24-hour Weather profiles."""
+    today = today or date.today()
+    spots = _sample_spots(places)
+    if not spots:
+        raise http.FetchError("no route places to look up seasonal weather")
+    end_year = today.year - 1 if (today - date(today.year, 1, 1)).days < 365 else today.year
+    # Use the 5 most recent complete calendar years so every month 1..12 has full 5-year coverage
+    if date(end_year, 12, 31) > today - timedelta(days=ARCHIVE_DELAY_DAYS):
+        end_year -= 1
+    years = [end_year - i for i in range(TYPICAL_YEARS - 1, -1, -1)]
+    cache_key = (tuple((round(p.km, 1), round(p.lat, 2), round(p.lon, 2)) for p in spots), years[0], years[-1])
+    with _seasonal_lock:
+        hit = _seasonal_cache.get(cache_key)
+        if hit and time.time() - hit[0] < SEASONAL_KEEP_S:
+            _seasonal_cache.move_to_end(cache_key)
+            return hit[1]
+
+    # Accumulate (temp, east, north, rain) per (spot_idx, month 1..12, local_hour 0..23)
+    temp_acc: list[dict[tuple[int, int], list[float]]] = [{} for _ in spots]
+    sky_acc: list[dict[tuple[int, int], list[tuple[float, float, float]]]] = [{} for _ in spots]
+    tz_out: tzinfo = timezone.utc
+    for y in years:
+        work = [Place(p.km, p.lat, p.lon) for p in spots]
+        _load(work, ARCHIVE_URL, date(y, 1, 1), date(y, 12, 31))
+        tz_out = work[0].tz
+        for idx, p in enumerate(work):
+            for ts, c in p.hours.items():
+                dt = datetime.fromtimestamp(ts, p.tz)
+                mk = (dt.month, dt.hour)
+                temp_acc[idx].setdefault(mk, []).append(c)
+                if ts in p.sky:
+                    sky_acc[idx].setdefault(mk, []).append(p.sky[ts])
+
+    # Build a synthetic 3-day Weather per month (anchored around 2026-MM-15) so any 24h departure + return fits cleanly
+    ref_year = today.year
+    months: dict[int, Weather] = {}
+    for m in range(1, 13):
+        anchor = date(ref_year, m, 15)
+        m_places: list[Place] = []
+        for idx, base in enumerate(spots):
+            hours_map: dict[int, float] = {}
+            sky_map: dict[int, tuple[float, float, float]] = {}
+            for day_off in (-1, 0, 1):
+                d = anchor + timedelta(days=day_off)
+                for hr in range(24):
+                    dt = datetime(d.year, d.month, d.day, hr, 0, tzinfo=tz_out)
+                    ts = int(dt.timestamp())
+                    tvals = temp_acc[idx].get((m, hr))
+                    if tvals:
+                        hours_map[ts] = sum(tvals) / len(tvals)
+                    svals = sky_acc[idx].get((m, hr))
+                    if svals:
+                        sky_map[ts] = (
+                            sum(x[0] for x in svals) / len(svals),
+                            sum(x[1] for x in svals) / len(svals),
+                            sum(x[2] for x in svals) / len(svals),
+                        )
+            m_places.append(Place(base.km, base.lat, base.lon, hours=hours_map, tz=tz_out, sky=sky_map))
+        start_ts = datetime(ref_year, m, 15, 0, 0, tzinfo=tz_out).timestamp()
+        months[m] = Weather(m_places, start_ts, "typical", (years[0], years[-1]), records=True)
+
+    climate = SeasonalClimate((years[0], years[-1]), months, tz_out)
+    with _seasonal_lock:
+        _seasonal_cache[cache_key] = (time.time(), climate)
+        _seasonal_cache.move_to_end(cache_key)
+        while len(_seasonal_cache) > 64:
+            _seasonal_cache.popitem(last=False)
+    return climate
+
+
+def weather_for_day(climate: SeasonalClimate, target_day: date, depart_h: int, depart_m: int) -> Weather:
+    """Create a Weather object from a monthly climatology anchored to `target_day` at `depart_h:depart_m`."""
+    base = climate.months[target_day.month]
+    ref_day = date(datetime.fromtimestamp(base.start, climate.tz).year, target_day.month, 15)
+    # Subtract UTC epoch timestamps (not PEP 495 same-zone wall-clock datetimes) to avoid 1 h shifts across DST
+    target_ts = datetime(target_day.year, target_day.month, target_day.day, tzinfo=climate.tz).timestamp()
+    ref_ts = datetime(ref_day.year, ref_day.month, ref_day.day, tzinfo=climate.tz).timestamp()
+    shift_s = int(round(target_ts - ref_ts))
+    shifted = [
+        Place(p.km, p.lat, p.lon,
+              hours={ts + shift_s: v for ts, v in p.hours.items()},
+              tz=p.tz,
+              sky={ts + shift_s: v for ts, v in p.sky.items()})
+        for p in base.places
+    ]
+    start_ts = datetime(target_day.year, target_day.month, target_day.day, depart_h, depart_m, tzinfo=climate.tz).timestamp()
+    return Weather(shifted, start_ts, "typical", climate.years, records=True)
+
+
+def for_date_range(places: list[Place], first: date, last: date, today: date | None = None) -> tuple[list[Place], str, bool]:
+    """Fetch forecast or ERA5 archive hourly weather for a date range (for specific calendar dates)."""
+    today = today or date.today()
+    spots = _sample_spots(places)
+    if not spots:
+        raise http.FetchError("no route places to look up weather")
+    lo, hi = first - timedelta(days=1), last + timedelta(days=1)
+    if lo >= today - timedelta(days=PAST_DAYS) and hi <= today + timedelta(days=FORECAST_DAYS):
+        _load(spots, FORECAST_URL, lo, hi)
+        return spots, ("past" if hi < today else "forecast"), False
+    _load(spots, ARCHIVE_URL, lo, hi)
+    return spots, "past", True

@@ -70,9 +70,14 @@ def main() -> None:
         code, label = REGION.get(state, (None, None))
         table[state] = [round((regions[code] if code else plant) + upstream, 1), label]
     out = {"_about": "g CO2e per kWh generated, life-cycle. Built by scripts/build_grid_co2.py. US states: [value, grid region "
-                     "used instead of the state, or null].",
+                     "used instead of the state, or null]. Canadian provinces (ECCC NIR): [g CO2e/kWh delivered, province name].",
            "egrid_year": EGRID_YEAR, "us_upstream": round(upstream, 1), "world": world,
            "countries": dict(sorted(countries.items())), "us_states": table}
+    if args.out.exists():
+        prev = json.loads(args.out.read_text())
+        if "ca_provinces" in prev:
+            out["ca_nir_year"] = prev.get("ca_nir_year", 2024)
+            out["ca_provinces"] = prev["ca_provinces"]
     args.out.write_text(json.dumps(out, indent=1) + "\n")
     print(f"{len(countries)} countries, {len(table)} US states, upstream {upstream:.1f} g/kWh -> {args.out}")
 

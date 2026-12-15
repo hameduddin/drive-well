@@ -12,7 +12,7 @@ import sys
 from dataclasses import replace
 from datetime import datetime, timedelta
 
-from . import check, __version__, api, config, demos, economy, explain, explore, files, fuels, fx, http, integrations, mcp, optimize, presets, prices, progress, references, roadtrips, towing, traffic, trip, update, vehicles, volume, web
+from . import check, __version__, api, commute as mod_commute, config, demos, economy, explain, explore, files, fuels, fx, http, integrations, load as vload, mcp, optimize, presets, prices, progress, references, roadtrips, towing, traffic, trip, update, vehicles, volume, web
 from .geo import GeoError
 from .model import Conditions
 from .routing.base import TruckSpec
@@ -61,7 +61,7 @@ def _prepare_argv(argv: list[str], parser: argparse.ArgumentParser) -> list[str]
             break
         if a in value_opts and i + 1 < len(argv):
             nxt = argv[i + 1]
-            if nxt.startswith("-") and ((a in ("--temp", "--temp-c", "--headwind", "--wind", "--wind-kmh") and nxt[1:2].isdigit()) or _NEG_COORD.match(nxt)):
+            if nxt.startswith("-") and ((a in ("--temp", "--temp-c", "--headwind", "--wind", "--wind-kmh", "--summer-price-adjust") and nxt[1:2].isdigit()) or _NEG_COORD.match(nxt)):
                 out.append(f"{a}={nxt}")
             else:
                 out.extend((a, nxt))
@@ -252,8 +252,8 @@ def _parser() -> argparse.ArgumentParser:
     xy.add_argument("--resting-hr", type=float, help="resting heart rate in bpm (38-90, default: 58)")
     xy.add_argument("--max-hr", type=float, help="maximum heart rate in bpm (140-215, default: 185)")
     xy.add_argument("--zone", type=int, choices=(1, 2, 3, 4, 5), help="effort zone 1-5 (default: 2)")
-    xy.add_argument("--carb-price", type=float, help="carb snack cost in USD per 100 kcal (default: 0.45)")
-    xy.add_argument("--currency", help="currency code (default: USD)")
+    xy.add_argument("--carb-price", type=float, help="carb snack cost per 100 kcal in active currency (default: 0.42 EUR for metric, 0.45 USD for us)")
+    xy.add_argument("--currency", help="currency code (default: EUR for metric, USD for us)")
     _add_explore_common(xy)
 
     v = sub.add_parser("vehicles", help="search or browse the cars with ratings",
@@ -263,7 +263,7 @@ def _parser() -> argparse.ArgumentParser:
     v.add_argument("model", nargs="*", help="vehicle model (with a year and make)")
     v.set_defaults(func=_vehicles)
 
-    sub.add_parser("presets", help="vehicle types without catalogue data (trucks, vans, RVs)").set_defaults(func=_presets)
+    sub.add_parser("presets", help="vehicle types without catalogue data (trucks, vans, RVs, motorcycles, scooters, bicycles)").set_defaults(func=_presets)
     f = sub.add_parser("fuels", help="fuel grades sold in a country, with octane and blends")
     f.add_argument("country", nargs="?", help="ISO country code, e.g. US, DE, JP (default: list countries)")
     f.add_argument("--fuel", choices=fuels.FUEL_CHOICES, help="what your car needs: shows which grades suit it")
@@ -345,6 +345,8 @@ def _trip_options(e: argparse.ArgumentParser, several: bool = False) -> None:
     rt.add_argument("--traffic", choices=traffic.LEVELS, help="traffic level in towns and cities")
     rt.add_argument("--depart", help="departure, local time at the start, e.g. '2026-12-12 07:30' "
                                      "(sets traffic by time of day, and makes the weather hour by hour)")
+    rt.add_argument("--return-depart", metavar="HH:MM",
+                    help="return departure time for a round trip, e.g. '17:30' (drives return traffic, weather and cold starts)")
     rt.add_argument("--max-speed", help="your top cruising speed, e.g. 65mph or 110kmh")
     rt.add_argument("--temp", metavar="weather|mild|TEMP",
                     help="'weather' (the default) looks it up along the way, with wind and rain, hour by hour with --depart; "
@@ -361,14 +363,43 @@ def _trip_options(e: argparse.ArgumentParser, several: bool = False) -> None:
                     help="off: one rated figure for the whole trip (see --basis)")
     rt.add_argument("--basis", choices=("combined", "highway", "city"), default="combined",
                     help="which rated figure to use when --speed-model is off (default: combined)")
-    tow = e.add_argument_group("towing and trucks")
+    tow = e.add_argument_group("load, towing and trucks")
+    tow.add_argument("--passengers", type=int, metavar="N",
+                     help="total people in the vehicle including the driver (default: 1; fuel weight is always included from tank settings)")
+    tow.add_argument("--passenger-weight", metavar="QTY",
+                     help="average weight per person, e.g. 75kg, 165lb or 12st (default: 75kg)")
+    tow.add_argument("--cargo", metavar="QTY",
+                     help="luggage or cargo weight, e.g. 40kg, 90lb or 6st (default: 0)")
+    tow.add_argument("--payload", metavar="QTY",
+                     help="flat total load in addition to vehicle curb weight and fuel, e.g. 250kg, 550lb or 39st (alternative to --passengers and --cargo)")
     tow.add_argument("--trailer", choices=tuple(towing.DRAG), help="trailer type")
-    tow.add_argument("--trailer-weight", help="loaded trailer weight, e.g. 3500lb or 1600kg")
-    tow.add_argument("--vehicle-weight", help="your vehicle's weight (default: typical for its class)")
+    tow.add_argument("--trailer-weight", help="loaded trailer weight, e.g. 3500lb, 1600kg or 250st")
+    tow.add_argument("--vehicle-weight", help="your vehicle's weight, e.g. 1600kg or 3500lb (default: typical for its class)")
     tow.add_argument("--truck-height", help="for truck routing, e.g. 13.5ft or 4.1m")
     tow.add_argument("--truck-length", help="for truck routing, e.g. 53ft or 16.5m")
     tow.add_argument("--truck-weight", help="gross weight, e.g. 36t or 80000lb")
     tow.add_argument("--axles", type=int, help="number of axles, for truck routing")
+    com = e.add_argument_group("commuting cost")
+    com.add_argument("--commute", metavar="N/PERIOD",
+                     help="recurring commute schedule, e.g. 5/week, 20/month or 240/year (defaults to round-trip commutes)")
+    com.add_argument("--commute-weekends", type=int, metavar="N",
+                     help="how many trips in --commute fall on weekends (default: 0, or auto-minimum when trips exceed weekdays)")
+    com.add_argument("--commute-depart", metavar="HH:MM",
+                     help="outbound commute departure time, e.g. 08:00 (default: --depart time, else 08:00)")
+    com.add_argument("--commute-one-way", action="store_true",
+                     help="count each commute trip as one-way instead of a round trip")
+    com.add_argument("--commute-weeks", type=int, metavar="N",
+                     help="working weeks per year for weekly/annual conversion (default: 52, e.g. 48 for vacation)")
+    com.add_argument("--commute-month", metavar="YYYY-MM",
+                     help="anchor a monthly commute schedule to a specific month's weather, e.g. 2026-01")
+    com.add_argument("--commute-dates", metavar="DATES",
+                     help="specific calendar dates, ranges or weekday filters, e.g. '2026-12-16,2026-12-18' or '2026-01-05..2026-01-30:mon,wed,fri'")
+    com.add_argument("--commute-exclude", metavar="DATES",
+                     help="dates or ranges to exclude from --commute-dates (e.g. holidays)")
+    com.add_argument("--commute-seasonal", choices=("on", "off"), default="on",
+                     help="use 12-month ERA5 seasonal / calendar-date weather for commuting (default: on)")
+    com.add_argument("--summer-price-adjust", type=float, metavar="PCT",
+                     help="optional percentage adjustment on fuel/electricity prices in summer months (May-Sep north, Nov-Mar south; default: 0, off)")
     tank = e.add_argument_group("tank, fill-ups and charging (amounts: auto, full, 3/4, 1/2 tank, 50%, 40L, 10gal, 8impgal; 'to 3/4' fills up to)")
     tank.add_argument("--tank", help="tank size, e.g. 55L, 14.5gal, 75kWh (default: typical for the class)")
     tank.add_argument("--battery-health", metavar="PCT", help="electric: capacity left in an older battery, e.g. 90%%")
@@ -473,6 +504,8 @@ def build_request(args: argparse.Namespace) -> trip.TripRequest:
         preset_id = "bicycle"
     elif not preset_id and args.car and not args.make and presets.match_bicycle(args.car):
         preset_id = "bicycle"
+    elif not preset_id and args.car and not args.make:
+        preset_id = presets.match_two_wheeler(args.car)
     if preset_id:
         with about("car"):
             p = presets.get(preset_id)
@@ -510,9 +543,70 @@ def build_request(args: argparse.Namespace) -> trip.TripRequest:
     low, high = (3, 500) if econ.kind == "electric" else (0.5, 250)
     if manual and not low <= econ.combined <= high:
         raise fault(ValueError("that fuel economy isn't possible for a road vehicle: check the figure and its unit"), field=next(iter(manual)))
+    weight_explicit = False
     if args.vehicle_weight:
         with about("vehicle_weight"):
             econ = replace(econ, weight_kg=_weight(args.vehicle_weight, units))
+            weight_explicit = True
+    has_people_args = any(x is not None for x in (args.passengers, args.passenger_weight, args.cargo))
+    if args.payload is not None and has_people_args:
+        raise fault(ValueError("use either --payload (flat weight) or --passengers/--passenger-weight/--cargo, not both"), field="payload")
+    if args.payload is not None:
+        with about("payload"):
+            payload_kg = parse_quantity(args.payload, "weight", units, allow_zero=True)
+            vehicle_load = vload.VehicleLoad(mode="flat", payload_kg=payload_kg)
+    else:
+        if econ.kind == "bicycle" and (args.passengers is not None or args.passenger_weight is not None):
+            raise fault(ValueError("passengers apply to motor vehicles; for a bicycle use --vehicle-weight for rider + bike and --cargo or --payload for gear"), field="passengers")
+        pax = args.passengers if args.passengers is not None else vload.REF_PASSENGERS
+        if econ.two_wheeler and pax > 2:
+            raise fault(ValueError("motorcycles and scooters carry at most 2 people (rider and passenger)"), field="passengers")
+        with about("passenger_weight"):
+            pax_kg = parse_quantity(args.passenger_weight, "weight", units) if args.passenger_weight is not None else vload.DEFAULT_PASSENGER_KG
+        with about("cargo"):
+            cargo_kg = parse_quantity(args.cargo, "weight", units, allow_zero=True) if args.cargo is not None else 0.0
+        vehicle_load = vload.VehicleLoad(mode="people", passengers=pax, passenger_kg=pax_kg, cargo_kg=cargo_kg)
+    return_depart = None
+    if args.return_depart:
+        with about("return_depart"):
+            hh, mm = mod_commute.parse_hhmm(args.return_depart, "return_depart")
+            return_depart = mod_commute.format_hhmm(hh, mm)
+    commute_spec = None
+    if args.commute and args.commute_dates:
+        raise fault(ValueError("use either --commute (weekly/monthly/annual) or --commute-dates (specific dates), not both"), field="commute")
+    if args.commute or args.commute_dates:
+        commute_rt = not bool(args.commute_one_way)
+        if args.commute_depart:
+            hh, mm = mod_commute.parse_hhmm(args.commute_depart, "commute_depart")
+            dep_t = mod_commute.format_hhmm(hh, mm)
+        elif args.depart:
+            try:
+                dt_tmp = datetime.fromisoformat(args.depart)
+                dep_t = f"{dt_tmp:%H:%M}"
+            except ValueError:
+                dep_t = mod_commute.DEFAULT_DEPART_TIME
+        else:
+            dep_t = mod_commute.DEFAULT_DEPART_TIME
+        weeks_y = args.commute_weeks if args.commute_weeks is not None else mod_commute.DEFAULT_WEEKS_PER_YEAR
+        summer_adj = float(args.summer_price_adjust) if args.summer_price_adjust is not None else 0.0
+        if args.commute_dates:
+            if args.commute_weekends is not None:
+                notes.append("--commute-weekends isn't needed with --commute-dates: weekends are read straight from the calendar")
+            dates_list = mod_commute.parse_dates(args.commute_dates, args.commute_exclude or "")
+            commute_spec = mod_commute.CommuteSpec(
+                mode="dates", depart_time=dep_t, return_time=return_depart, round_trip=commute_rt,
+                seasonal=args.commute_seasonal != "off", weeks_per_year=weeks_y,
+                dates=dates_list, dates_expr=args.commute_dates, exclude_expr=args.commute_exclude or "",
+                summer_price_adjust=summer_adj,
+            )
+        else:
+            c_mode, c_trips = mod_commute.parse_schedule(args.commute)
+            commute_spec = mod_commute.CommuteSpec(
+                mode=c_mode, trips=c_trips, weekends=args.commute_weekends,
+                depart_time=dep_t, return_time=return_depart, round_trip=commute_rt,
+                seasonal=args.commute_seasonal != "off", weeks_per_year=weeks_y,
+                month=args.commute_month, summer_price_adjust=summer_adj,
+            )
     trailer = None
     if args.trailer:
         with about("trailer_weight"):
@@ -622,7 +716,8 @@ def build_request(args: argparse.Namespace) -> trip.TripRequest:
         charge_kw=_positive(args.charge_kw, "--charge-kw"), min_charger_kw=_positive(args.min_charger_kw, "--min-charger-kw"), list_stations=bool(args.stations),
         charge_price=charge_price, hills=args.hills == "on", router=args.router,
         start_charge=start_charge,
-        cold_starts=args.cold_starts, weather=look_up_weather, weather_default=not temp, suggest_stops=not args.no_suggest, find_stations=not args.no_stations, notes=notes)
+        cold_starts=args.cold_starts, weather=look_up_weather, weather_default=not temp, suggest_stops=not args.no_suggest, find_stations=not args.no_stations,
+        load=vehicle_load, weight_explicit=weight_explicit, return_depart=return_depart, commute=commute_spec, notes=notes)
 
 
 def _fill(item: str) -> tuple:
@@ -949,10 +1044,15 @@ def _vehicles(args: argparse.Namespace) -> int:
 def _presets(args) -> int:
     for p in presets.PRESETS.values():
         if p.kind == "bicycle":
-            print(f"{p.id:<18} {p.label}  ·  ~{p.kcal_per_km or 22:g} kcal/km carbs, glycogen tank {p.tank_l:g} kcal")
+            print(f"{p.id:<20} {p.label}  ·  ~{p.kcal_per_km or 22:g} kcal/km carbs, glycogen tank {p.tank_l:g} kcal")
+        elif p.kind == "electric":
+            extra = "  · no motorways" if not p.motorway_ok else ""
+            chg = f", {p.charge_kw:g} kW AC" if p.charge_kw else ""
+            print(f"{p.id:<20} {p.label}  ·  ~{p.kwh_per_100km:g} kWh/100 km electricity, battery {p.tank_l:g} kWh{chg}{extra}")
         else:
-            print(f"{p.id:<18} {p.label}  ·  ~{p.mpg:g} MPG {p.fuel}, tank {p.tank_l:g} L" + ("  · truck routing" if p.heavy else ""))
-    print("\nThese are rough typical figures. Add --mpg or --l100km with your own (or --vehicle-weight / --adjust for bicycle).")
+            extra = "  · truck routing" if p.heavy else ("  · no motorways" if not p.motorway_ok else "")
+            print(f"{p.id:<20} {p.label}  ·  ~{p.mpg:g} MPG {p.fuel}, tank {p.tank_l:g} L{extra}")
+    print("\nThese are rough typical figures. Add --mpg, --l100km, or --kwh100km with your own (or --vehicle-weight / --adjust for bicycle).")
     return 0
 
 
@@ -1483,6 +1583,21 @@ def _print_result(r: dict) -> None:
         kg = cond["trailer"]["weight_kg"]
         wt = f"{kg / 0.45359237:,.0f} lb" if r["units"] == "us" else f"{kg:,.0f} kg"
         extras.append(f"towing a {cond['trailer']['type']} trailer ({wt})")
+    ld = r.get("load")
+    if ld:
+        fmt_w = lambda kg: f"{kg / 0.45359237:,.0f} lb" if r["units"] == "us" else f"{kg:,.0f} kg"
+        load_bits = []
+        if ld["mode"] == "flat":
+            load_bits.append(f"{fmt_w(ld['payload_kg'])} flat load")
+        else:
+            if ld.get("passengers") is not None and (ld["passengers"] != 1 or abs((ld.get("passenger_weight_kg") or 75) - 75) >= 0.5):
+                load_bits.append(f"{ld['passengers']} {'person' if ld['passengers'] == 1 else 'people'} ({fmt_w(ld['passengers'] * ld['passenger_weight_kg'])})")
+            if ld.get("cargo_kg"):
+                load_bits.append(f"{fmt_w(ld['cargo_kg'])} cargo")
+        if ld.get("fuel_start_kg", 0) > 0:
+            load_bits.append(f"{fmt_w(ld['fuel_mean_kg'])} avg fuel")
+        if load_bits:
+            extras.append("load: " + " + ".join(load_bits))
     print(f"{'Riding ' if bike else 'Driving'}  {'; '.join(extras)}")
     if cond["warmup_share"] >= 0.01:
         n = cond["cold_starts"]
@@ -1597,7 +1712,32 @@ def _print_result(r: dict) -> None:
             print("         electricity: " + " · ".join(f"{g['where']} {g['g_per_kwh']} g/kWh ({g['what']})" for g in co2["grids"]))
     if co2["ferry"]:
         print(f"         includes {co2['ferry']} for the ferry (your figure)")
+    if co2.get("passengers", 1) > 1:
+        print(f"         per person ({co2['passengers']} people): {co2['per_passenger']} CO2e ({co2['per_passenger_per_distance']} g/passenger-{unit})")
+    mfg = co2.get("manufacturing")
+    if mfg:
+        us = r["units"] == "us"
+        mfg_rate = f"{round(mfg['g_per_km'] * KM_PER_MI):g} g/mi" if us else f"{mfg['g_per_km']:g} g/km"
+        batt_kg = mfg.get("battery_kg")
+        batt_s = (f", incl. {round(batt_kg / 0.45359237):,} lb battery" if us else f", incl. {batt_kg:,} kg battery") if batt_kg else ""
+        print(f"         lifecycle: +{mfg['amount']} amortized manufacture ({mfg_rate}{batt_s}) -> {co2['lifecycle']} cradle-to-grave ({co2['lifecycle_per_distance']} {co2['per']})")
+    pol, ne = co2.get("pollutants"), co2.get("non_exhaust")
+    if pol or ne:
+        aq_parts = []
+        if pol and (pol.get("nox_g") or pol.get("co_g") or pol.get("voc_g")):
+            aq_parts.append(f"tailpipe {pol['nox_g']:g} g NOx, {pol['co_g']:g} g CO, {pol['voc_g']:g} g VOC ({pol['standard']})")
+        elif pol:
+            aq_parts.append("tailpipe 0 g" if pol.get("standard") == "zero tailpipe" else f"tailpipe 0 g ({pol['standard']})")
+        if ne and ne.get("pm10_g"):
+            regen = f", {ne['regen_brake_reduction_pct']}% regen brake cut" if ne.get("regen_brake_reduction_pct") else ""
+            wear_lbl = "tire/brake" if ne.get("road_pm10_g", 0) == 0 else "tire/brake/road"
+            tot_pm = f" ({pol['total_pm25_g']:g} g total PM2.5)" if pol and pol.get("pm25_g") else ""
+            aq_parts.append(f"{wear_lbl} {ne['pm25_g']:g} g PM2.5, {ne['pm10_g']:g} g PM10{regen}{tot_pm}")
+        if aq_parts:
+            print("Air      " + " · ".join(aq_parts))
     _print_factors(r["factors"], cur)
+    if r.get("commute"):
+        _print_commute(r["commute"])
     time = r["time"]
     if time["stops_s"] or time["ferry_wait_s"]:
         move = ("riding and sailing" if r["ferries"]["crossings"] else "riding") if bike else ("driving and sailing" if r["ferries"]["crossings"] else "driving")
@@ -1629,7 +1769,8 @@ def _print_result(r: dict) -> None:
     if r["fills"] and not bike:
         print(f"         change these with {'--charge-at' if electric else '--fill'} (list {'chargers' if electric else 'places to stop'} with --stations all)")
     if ch:
-        how = {"yours": "your figure", "car": "this car's peak", "typical": "a typical car's peak"}[ch["car_kw_source"]]
+        veh_w = "vehicle" if r.get("vehicle_class") in ("e-scooter", "e-motorcycle") else "car"
+        how = {"yours": "your figure", "car": f"this {veh_w}'s peak", "typical": f"a typical {veh_w}'s peak"}[ch["car_kw_source"]]
         stops_word = "stop" if len(r["fills"]) == 1 else "stops"
         print(f"Charging {_duration(ch['minutes'] * 60)} on the plug at up to {ch['car_kw']} kW ({how}), plus {ch['stop_minutes']} min for the {stops_word}")
         print(f"         whole trip: about {_duration(ch['total_s'])}")
@@ -1642,6 +1783,39 @@ def _print_result(r: dict) -> None:
     if r.get("show_stations"):
         _print_stations(r["stations"] or [], r)
     _print_sources(r["references"])
+
+
+def _print_commute(cm: dict) -> None:
+    cur, dist_u, e_u = cm["currency"], cm["distance_unit"], cm["energy_unit"]
+    rt_word = "round trip" if cm["round_trip"] else "one-way"
+    times = f"leave {cm['depart_time']}" + (f", return {cm['return_time']}" if cm.get("return_time") else "")
+    split = f"{cm['weekdays']} weekday, {cm['weekends']} weekend" if cm["weekends"] else f"{cm['weekdays']} weekday"
+    print(f"Commute  {cm['mode']} ({rt_word}, {times}; {split}; {cm['weather_basis']})")
+    if cm["mode"] == "dates":
+        p = cm["periods"]["dates"]
+        print(f"         {p['trips']} dates ({p['start']} to {p['end']}): {money(p['cost'], cur)} "
+              f"({p['distance']:,.1f} {dist_u} · {p['energy']:,.1f} {e_u} · {p['co2_kg']:,.1f} kg CO2e)")
+    else:
+        parts = []
+        for k, lbl in (("weekly", "Weekly"), ("monthly", "Monthly"), ("annual", "Annual")):
+            p = cm["periods"][k]
+            parts.append(f"{lbl}: {money(p['cost'], cur)} ({p['trips']:g} trips, {p['co2_kg']:,.0f} kg CO2e)")
+        print("         " + "  |  ".join(parts))
+    pt = cm["per_trip"]
+    per_line = f"         per commute: {money(pt['cost'], cur)} ({pt['distance']:,.1f} {dist_u}, {_duration(pt['driving_s'])})"
+    if pt.get("weekday_cost") is not None and pt.get("weekend_cost") is not None:
+        per_line += f"  [weekday {money(pt['weekday_cost'], cur)}, weekend {money(pt['weekend_cost'], cur)}]"
+    print(per_line)
+    if cm.get("passengers", 1) > 1:
+        p_head = cm["periods"][cm["headline"]]
+        print(f"         per person ({cm['passengers']} people): {p_head['per_passenger_co2_kg']:,.1f} kg CO2e ({pt['per_passenger_co2_kg']:,.2f} kg/commute)")
+    print(f"         {cm['cadence']}")
+    if cm.get("seasonal_spread"):
+        sp = cm["seasonal_spread"]
+        print(f"         seasonal range: {sp['lowest']['label']} {money(sp['lowest']['cost'], cur)} to "
+              f"{sp['highest']['label']} {money(sp['highest']['cost'], cur)} (+{money(sp['diff'], cur)})")
+    for n in cm.get("notes", []):
+        print(f"         note: {n}")
 
 
 def _print_factors(f: dict, cur: str) -> None:

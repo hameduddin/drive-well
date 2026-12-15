@@ -113,11 +113,23 @@ def from_preset(p: presets.Preset) -> Economy:
         return Economy("bicycle", per100, per100, per100, p.fuel, p.id, p.weight_kg, p.tank_l, heavy=False,
                        source="typical human-powered cycling energy (22 kcal/km flat, 85 kg rider + bike)",
                        references=(p.reference, "bicycle-performance"))
+    if p.kind == "electric":
+        comb = p.kwh_per_100km or 8.0
+        city, hwy = Economy.split_combined(comb, electric=True)
+        refs = (p.reference,) if p.reference else ()
+        return Economy("electric", city, hwy, comb, p.fuel, p.id, p.weight_kg, p.tank_l, heavy=p.heavy,
+                       source=f"typical figure for this vehicle type ({p.id})",
+                       references=refs, dc_kw=p.charge_kw,
+                       two_wheeler=p.two_wheeler, motorway_ok=p.motorway_ok,
+                       top_speed_kmh=p.top_speed_kmh, cda_m2=p.cda_m2)
     comb = mpg_to_l100km(p.mpg)
     city, hwy = Economy.split_combined(comb)
+    refs = (p.reference,) if p.two_wheeler else (p.reference, "epa-hd-not-rated")
     return Economy("fuel", city, hwy, comb, p.fuel, p.id, p.weight_kg, p.tank_l, heavy=p.heavy,
                    source=f"typical figure for this vehicle type ({p.id})",
-                   references=(p.reference, "epa-hd-not-rated"))
+                   references=tuple(r for r in refs if r),
+                   two_wheeler=p.two_wheeler, motorway_ok=p.motorway_ok,
+                   top_speed_kmh=p.top_speed_kmh, cda_m2=p.cda_m2)
 
 
 def manual(*, mpg: float | None = None, mpg_imp: float | None = None, l100km: float | None = None,

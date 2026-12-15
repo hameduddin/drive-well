@@ -45,7 +45,30 @@
   .fs-btn .fs-icon-compress { display: none; }
   .fs-btn[aria-pressed="true"] .fs-icon-expand { display: none; }
   .fs-btn[aria-pressed="true"] .fs-icon-compress { display: block; }
-  html[data-embed="1"] #parentLink, html[data-embed="1"] #themeToggle { display: none !important; }
+  .help-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--ctrl-h); min-width: var(--ctrl-h); height: var(--ctrl-h); min-height: var(--ctrl-h); padding: 0; border: 1px solid var(--line); border-radius: var(--ctrl-r); background: var(--card); color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; line-height: 1; flex-shrink: 0; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+  .help-btn:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--bg); }
+  html[data-embed="1"] #parentLink, html[data-embed="1"] #themeToggle, html[data-embed="1"] #appFooter { display: none !important; }
+  .app-footer { max-width: 1240px; margin: 0 auto; padding: 10px 16px 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+  .app-footer a { color: var(--accent); text-decoration: none; }
+  .app-footer a:hover { text-decoration: underline; }
+  .guide-backdrop { position: fixed; inset: 0; z-index: 2000; background: rgba(16, 22, 24, 0.54); backdrop-filter: blur(2px); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
+  .guide-card { margin: auto 0; width: min(740px, 100%); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); overflow: hidden; }
+  .guide-hero { padding: 16px 20px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .guide-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .guide-eyebrow { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); }
+  .guide-lead { margin: 0 0 10px; font-size: 13px; line-height: 1.58; color: var(--ink); }
+  .guide-engine { border-left: 3px solid var(--accent); background: var(--bg); padding: 8px 12px; border-radius: 0 5px 5px 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .guide-engine strong { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0.04em; color: var(--accent); margin-bottom: 2px; }
+  .guide-body { padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .guide-two { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 680px) { .guide-two { grid-template-columns: 1fr 1fr; } }
+  .guide-sec { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 10px 12px; }
+  .guide-sec h3 { margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0.05em; color: var(--accent); }
+  .guide-sec ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.46; color: var(--muted); }
+  .guide-sec li strong { color: var(--ink); font-weight: 500; }
+  .guide-disc { border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--bg)); border-radius: 6px; padding: 8px 12px; font-size: 12px; line-height: 1.48; color: var(--ink); }
+  .guide-disc strong { color: var(--warn); }
+  .guide-foot { border-top: 1px solid var(--line); background: var(--card); padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
   .head-sub { width: 100%; display: flex; flex-direction: column; gap: 6px; }
   .head-sub:has(> :not([hidden])) { margin-top: 6px; }
   .head-sub > :not([hidden]) { border-top: 1px solid var(--line); padding-top: 6px; }
@@ -60,7 +83,7 @@
   }
   .plan-bar > #go { flex: 1 1 auto; height: 40px; min-height: 40px; font-size: 14.5px; }
   .plan-bar > #stop { flex: 0 0 auto; height: 40px; min-height: 40px; }
-  .turnstile-box { flex: 1 0 100%; display: flex; justify-content: center; }
+  .turnstile-box { display: flex; justify-content: center; margin-top: 2px; }
   .turnstile-box[hidden] { display: none; }
   #map { height: 270px; border-radius: 8px; z-index: 0; }
   @media (min-width: 1400px) {      /* room for three: nothing is below the map */
@@ -88,7 +111,7 @@
   .opt-check { margin-bottom: 8px !important; }
   .now { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 6px; }
   label { display: flex; align-items: center; min-height: 20px; font-size: 13px; color: var(--muted); margin-bottom: 4px; line-height: 1.25; }
-  select, input[type=text], input[type=search], input[type=number], input[type=url], input[type=datetime-local] { width: 100%; height: var(--ctrl-h); font: 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--ctrl-r); background: var(--bg); color: var(--ink); vertical-align: middle; }
+  select, input[type=text], input[type=search], input[type=number], input[type=url], input[type=datetime-local], input[type=date], input[type=time] { width: 100%; height: var(--ctrl-h); font: 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--ctrl-r); background: var(--bg); color: var(--ink); vertical-align: middle; }
   select:disabled { opacity: .55; }
   .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; margin-bottom: 10px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; }
@@ -233,6 +256,28 @@
   .info-sec > span { display: block; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
   .info-sec > p { margin: 0; }
   .info-tip { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); font-size: 13px; }
+  .cm-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .cm-tab { min-height: 30px; padding: 0 11px; font-size: 12.5px; font-weight: 500; border-radius: var(--pill-r); border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .cm-tab.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink, #fff); }
+  .cm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .cm-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .cm-row label.check { margin: 0; }
+  .cm-split { font-size: 12px; color: var(--muted); padding: 2px 8px; border-radius: var(--pill-r); border: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
+  .cm-days { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+  .cm-day { min-height: 28px; padding: 0 9px; font-size: 12px; font-weight: 500; border-radius: var(--pill-r); border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
+  .cm-day.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+  .cm-out { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .cm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+  .cm-tiles > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .cm-tiles > div.cm-head { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .cm-tiles b { display: block; font-size: 20px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .cm-tiles small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .cm-bars { display: grid; gap: 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .cm-bar-row { display: grid; grid-template-columns: 56px 1fr minmax(78px, auto); gap: 8px; align-items: center; }
+  .cm-bar-track { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--line) 55%, transparent); overflow: hidden; }
+  .cm-bar-fill { height: 100%; border-radius: 5px; background: var(--accent); }
+  .cm-bar-fill.summer { background: var(--warn, #d97706); }
+  .cm-err { margin-top: 6px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--card)); font-size: 13px; color: var(--ink); }
   .info-refs { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
   .info-refs a { color: var(--accent); }
   .share-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -404,7 +449,7 @@
   .load-trip-btn { width: 100%; height: 40px; min-height: 40px; padding: 0 16px; font-size: 14.5px; border-radius: var(--ctrl-r); }
   .rt-empty { text-align: center; padding: 24px 14px; display: grid; gap: 10px; justify-items: center; }
   @media (prefers-color-scheme: dark) {
-    button.primary, .stop button.on, .chip.on, .num, .list div.on, .list div:hover, .nav-btn.on, .lab-tab.on, .lab-units button.on, .lab-zone.on, .lab-chart-pill.on, .rt-chip.on, .rt-region-btn.on, .rt-mode-btn.on, .rt-pin { color: #10131a; }
+    button.primary, .stop button.on, .chip.on, .num, .list div.on, .list div:hover, .nav-btn.on, .lab-tab.on, .lab-units button.on, .lab-zone.on, .lab-chart-pill.on, .cm-tab.on, .rt-chip.on, .rt-region-btn.on, .rt-mode-btn.on, .rt-pin { color: #10131a; }
     .rt-pin { border-color: #10131a; }
     .list div.on small, .list div:hover small { color: #10131a; opacity: .9; }
     .plan-bar { box-shadow: 0 2px 12px rgba(0, 0, 0, .3); }
@@ -456,7 +501,7 @@
   @media (pointer: coarse) {
     :root { --ctrl-h: 44px; }
     .plan-bar > #go, .plan-bar > #stop, .load-trip-btn { height: 44px; min-height: 44px; }
-    .chip, .chip + button, .lab-tab, .share-link, .share-btn, .demo-chip, .lab-units button, .lab-preset, .lab-zone, .lab-chart-pill, .inline-nav, .info-close, .cond-pill, .rt-region-btn, .rt-chip, .rt-mode-btn, .route-state-chip, .rt-detail-foot .check, .stops-checks .check, .opt-check, .tabs label, .share-opt, .fold > summary, .grades > summary, .planned summary, .pick button, #status button, #notice button { min-height: 44px; height: auto; }
+    .chip, .chip + button, .lab-tab, .cm-tab, .cm-day, .share-link, .share-btn, .demo-chip, .lab-units button, .lab-preset, .lab-zone, .lab-chart-pill, .inline-nav, .info-close, .cond-pill, .rt-region-btn, .rt-chip, .rt-mode-btn, .route-state-chip, .rt-detail-foot .check, .stops-checks .check, .opt-check, .tabs label, .share-opt, .fold > summary, .grades > summary, .planned summary, .pick button, #status button, #notice button { min-height: 44px; height: auto; }
     .fold > summary, .grades > summary, .planned summary { padding-block: 10px; }
     input[type=range] { min-height: 44px; }
     .chip + button, .info-close { min-width: 44px; }
@@ -487,6 +532,7 @@
       <button type="button" id="open" title="A trip file or stop list: TOML, YAML, JSON, CSV, GPX, KML, KMZ or plain text. You can also drop one on the page.">Open file</button>
       <details class="menu" id="saveMenu"><summary>Save as</summary><div id="saveAs"></div></details>
       <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch color theme" title="Switch light or dark theme" hidden><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"></path></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3Z"></path></svg></button>
+      <button type="button" id="helpBtn" class="help-btn" aria-label="About Drive Well, methods, and limitations" title="About, methods, and limitations">?</button>
       <button type="button" id="fullscreenBtn" class="fs-btn" aria-label="Expand to full screen" aria-pressed="false" title="Expand to full screen" hidden><svg class="fs-icon-expand" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path></svg><svg class="fs-icon-compress" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5V6H2.5M10 2.5V6h3.5M10 13.5V10h3.5M6 13.5V10H2.5"></path></svg><span id="fullscreenLabel" class="fs-label">Full screen</span></button>
       <input type="file" id="file" accept=".toml,.yaml,.yml,.json,.geojson,.csv,.tsv,.txt,.gpx,.kml,.kmz" hidden>
     </div>
@@ -507,7 +553,6 @@
     <div class="plan-bar">
       <button class="primary" id="go" type="submit" form="form">Estimate</button>
       <button type="button" id="stop" hidden>Cancel</button>
-      <div id="turnstileBox" class="turnstile-box" hidden></div>
     </div>
     <section class="card">
       <h2>Stops</h2>
@@ -536,7 +581,7 @@
       <div id="cars" class="chips" hidden></div>
       <div class="tabs">
         <label><input type="radio" name="mode" value="epa" checked> Search</label>
-        <label><input type="radio" name="mode" value="preset"> Truck, RV, van or bike</label>
+        <label><input type="radio" name="mode" value="preset"> Truck, RV, motorcycle or bike</label>
         <label><input type="radio" name="mode" value="manual"> Own figure</label>
       </div>
       <div data-mode="epa">
@@ -569,7 +614,7 @@
             <option value="regular">Regular (87 AKI / 91 RON)</option><option value="midgrade">Midgrade (89 AKI / 93 RON)</option><option value="premium">Premium (91 AKI / 95 RON)</option><option value="diesel">Diesel</option><option value="lpg">LPG / autogas (propane)</option><option value="cng">CNG (natural gas)</option><option value="e85">E85 (flex-fuel cars only)</option></select></div>
           <div><label for="tank" id="tankLabel">Tank or battery size</label><input id="tank" type="text" placeholder="e.g. 55L, 75kWh"></div>
           <div data-for="EV plug"><div class="label-row"><label for="battery_health">Battery health (%)</label><button type="button" class="info-btn" data-info="battery-health" aria-label="About battery health" aria-haspopup="dialog" aria-expanded="false">?</button></div><input id="battery_health" type="number" min="20" max="100" step="1" placeholder="100"></div>
-          <div><label for="vehicle_weight" id="weightLabel">Weight (for towing)</label><input id="vehicle_weight" type="text" placeholder="typical for its class"></div>
+          <div><label for="vehicle_weight" id="weightLabel">Vehicle weight</label><input id="vehicle_weight" type="text" placeholder="typical for its class"></div>
         </div>
         <div class="hint" id="octaneHint" data-hide-bike>AKI is the octane number on US and Canadian pumps, RON the one used in most other countries.</div>
       </details>
@@ -623,6 +668,29 @@
           <div><label for="distance">Known distance (optional)</label><input id="distance" type="text" placeholder="e.g. 660km or 412mi"></div>
         </div>
       </details>
+      <details class="fold" id="loadBox">
+        <summary>Passengers &amp; cargo <span class="now" id="loadNow"></span></summary>
+        <div class="grid2" style="margin-bottom:6px">
+          <div><label for="load_mode">Load input</label><select id="load_mode">
+            <option value="people" selected>Passengers &amp; cargo</option>
+            <option value="flat">Flat load (excl. car &amp; fuel)</option>
+          </select></div>
+          <div><label for="load_unit">Weight unit</label><select id="load_unit">
+            <option value="kg" selected>Kilograms (kg)</option>
+            <option value="lb">Pounds (lb)</option>
+            <option value="st">Stone (st)</option>
+          </select></div>
+        </div>
+        <div id="loadPeople" class="grid2" style="margin:0">
+          <div id="passengersBox" data-hide-bike><label for="passengers">People (incl. driver)</label><input id="passengers" type="number" min="1" max="60" step="1" placeholder="1"></div>
+          <div id="passengerWeightBox" data-hide-bike><label for="passenger_weight">Avg weight (<span class="lu">kg</span>)</label><input id="passenger_weight" type="number" min="1" step="any" placeholder="75"></div>
+          <div><label for="cargo">Luggage / cargo (<span class="lu">kg</span>)</label><input id="cargo" type="number" min="0" step="any" placeholder="0"></div>
+        </div>
+        <div id="loadFlat" style="margin:0" hidden>
+          <div><label for="payload">Flat load in addition to car &amp; fuel (<span class="lu">kg</span>)</label><input id="payload" type="number" min="0" step="any" placeholder="75"></div>
+        </div>
+        <div class="hint" style="margin-top:4px">Fuel weight is always included automatically from your tank level.</div>
+      </details>
       <div class="fold-wrap" id="towingWrap" data-hide-bike>
         <details class="fold">
           <summary>Towing <span class="now" id="towingNow"></span></summary>
@@ -663,6 +731,7 @@
       <div id="extra" class="hint" style="margin-bottom:8px"></div>
       <div id="extraProblem" class="problem" role="alert" hidden></div>
     </section>
+    <div id="turnstileBox" class="turnstile-box" hidden></div>
   </form>
 
   <section class="card" id="mapCard">
@@ -755,6 +824,54 @@
   </div>
 </section>
 
+<footer id="appFooter" class="app-footer" role="note" aria-label="Disclaimer and attribution">
+  <span><strong>Estimates only</strong> &middot; verify range, fuel, charging, and safety independently &middot; <a href="https://github.com/hameduddin/drive-well/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> &middot; <a href="https://github.com/hameduddin/drive-well" target="_blank" rel="noopener">GitHub &nearr;</a></span>
+  <span>Maps: OpenStreetMap &middot; Weather: Open-Meteo &middot; FX: Frankfurter</span>
+</footer>
+
+<div id="guidePop" class="guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+  <div class="guide-card">
+    <div class="guide-hero">
+      <div class="guide-top">
+        <h2 id="guideTitle" class="guide-eyebrow">BENCHWORK DRIVE WELL</h2>
+        <button type="button" id="guideCloseX" aria-label="Close guide">&times;</button>
+      </div>
+      <p class="guide-lead">Drive Well helps you accurately estimate and compare the cost and climate impact of driving. It integrates automated routing; published vehicle ratings and regional fuel/electricity prices; route and day/date specific weather, elevation, and traffic; passenger and cargo weight; and other factors. Drive Well also lets you determine long-range costs for recurring trips, such as commuting, based on granular data. Drive Well encourages exploration by collecting data on over 1,000 notable road trips and providing a tool to interactively learn how various factors impact cost and emissions. Optimal ordering of intermediate stops in a multi-stop trip is made possible by a branch-and-bound algorithm. Fossil fuel, electric, PHEV, and (certain) man-powered vehicles are supported.</p>
+      <div class="guide-engine">
+        <strong>EXTENSIBILITY, CLI-FIRST DESIGN, AND OPEN SOURCE</strong>
+        Drive Well does not rely on AI for its calculations; all estimates come from deterministic, source-cited physical and pricing models. Nevertheless, it has been designed with a first-class command-line interface (CLI) and a built-in Model Context Protocol (MCP) server so its engine and outputs may be used profitably with your own scripts, workflows, or external AI tools. Source code is available on <a href="https://github.com/hameduddin/drive-well" target="_blank" rel="noopener" style="color:var(--accent)">GitHub &nearr;</a> under the Apache License 2.0, built on Python's standard library with zero third-party runtime dependencies.
+      </div>
+    </div>
+    <div class="guide-body">
+      <div class="guide-two">
+        <section class="guide-sec">
+          <h3>METHODS AND DATA SOURCES</h3>
+          <ul>
+            <li><strong>Normalized vehicle ratings:</strong> US EPA (1978–2027), Canada NRCan, Europe EEA, UK VCA, Open EV Data, and heavy-vehicle, motorcycle/scooter, or bicycle presets, converted to a common EPA 2008 basis.</li>
+            <li><strong>Segment-level physics:</strong> Adjusts for road speed limits, stop-and-go traffic, elevation gain and regen braking (0% for ICE and bikes), wind, rain, cold starts, ambient temperature, payload, and towing.</li>
+            <li><strong>Regional pricing &amp; emissions:</strong> Prices fuel and electricity per state or country (converted via Frankfurter) and reports tailpipe CO2, well-to-wheel CO2e (including US state and Canadian provincial grids), per-passenger CO2e, air pollutants, non-exhaust PM, and amortized manufacturing CO2e.</li>
+          </ul>
+        </section>
+        <section class="guide-sec">
+          <h3>API LIMITS, SPEED, AND LIMITATIONS</h3>
+          <ul>
+            <li><strong>Live API limits &amp; speed:</strong> Live routing, elevation, weather, and station lookups rely on paced third-party APIs with daily rate limits, so multi-stop estimates and vehicle comparisons can take several seconds (and may hit rate limits under heavy traffic). Offline demos, road trips, and Explore labs load instantly.</li>
+            <li><strong>Tolls &amp; ferries:</strong> Not looked up automatically; enter your own fare, wait time, or toll figures.</li>
+            <li><strong>Snapshot prices &amp; gaps:</strong> Public fast-charger prices and some regional tariffs use bundled snapshots; unlisted models can use a custom economy figure. Amortized manufacturing CO2e uses class-typical averages, and stop optimization is capped at 8 stops.</li>
+          </ul>
+        </section>
+      </div>
+      <div class="guide-disc" role="note">
+        <strong>Estimates only. No warranty.</strong> Results are indicative planning estimates provided without warranty or liability. Real-world fuel economy, EV range, charger availability, local prices, weather, road conditions, and cycling nutrition or hydration needs vary. Always verify critical trip, range, safety, and health decisions independently.
+      </div>
+    </div>
+    <div class="guide-foot">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="guideDontShow" checked> <span>Don't show automatically next time (re-open via <strong>?</strong>)</span></label>
+      <button type="button" id="guideStart" class="primary">Start estimating &rarr;</button>
+    </div>
+  </div>
+</div>
+
 <div id="infoPop" popover="manual" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
   <div class="info-head">
     <b id="infoTitle"></b>
@@ -769,7 +886,7 @@ const el = id => document.getElementById(id);
 const enc = encodeURIComponent;
 const [year, make, model, variant] = ["year", "make", "model", "variant"].map(el);
 const SAVED = "drivewell.form.v1";
-const VERSION = 2;      // the same number as PAGE in api.py
+const VERSION = 3;      // the same number as PAGE in api.py
 const LEVELS = [["full","Full"],["7/8","7/8"],["3/4","3/4"],["5/8","5/8"],["1/2","1/2"],["3/8","3/8"],["1/4","1/4"],["1/8","1/8"]];
 const AMOUNTS = { fuel: ["auto", "full", "to 3/4", "to 1/2", "1/2 tank", "1/4 tank"], EV: ["auto", "to 60%", "to 70%", "to 80%", "to 90%", "full"] };
 const CHARGERS = [350, 250, 150, 100, 50, 22, 11, 7];
@@ -842,6 +959,7 @@ function renderTurnstile() {
   turnstileErrorCode = "";
   turnstileWidgetId = window.turnstile.render(box, {
     sitekey: turnstileSitekey,
+    appearance: "interaction-only",
     theme: turnstileTheme(),
     callback: token => { turnstileToken = token || ""; turnstileErrorCode = ""; if (turnstileToken) flushTurnstileWaiters(turnstileToken); },
     "expired-callback": () => { turnstileToken = ""; },
@@ -927,7 +1045,7 @@ function isEmbedded() {
   try { return Boolean(window.parent && window.parent !== window); } catch { return true; }
 }
 const TRUSTED_PARENT_ORIGINS = new Set(["https://benchwork.ca", "https://www.benchwork.ca"]);
-const EMBED_UI_ONLY_TYPES = new Set(["drivewell:ready", "drivewell:fullscreen-toggle", "drivewell:fullscreen-set"]);
+const EMBED_UI_ONLY_TYPES = new Set(["drivewell:ready", "drivewell:fullscreen-toggle", "drivewell:fullscreen-set", "drivewell:help-open"]);
 let verifiedParentOrigin = null;
 let fullscreenActive = false;
 function allowedParentOrigin(origin) {
@@ -1061,6 +1179,41 @@ function handleParentMessage(e) {
     syncThemeToggle();
   } else if (msg.type === "drivewell:fullscreen") {
     setFullscreenUi(Boolean(msg.active));
+  } else if (msg.type === "drivewell:load-demo" && typeof msg.id === "string" && typeof loadDemo === "function") {
+    loadDemo(msg.id);
+  }
+}
+function openGuideOverlay() {
+  if (isEmbedded()) {
+    postToParent({ type: "drivewell:help-open" });
+    return;
+  }
+  const pop = el("guidePop");
+  if (pop) pop.hidden = false;
+}
+function closeGuideOverlay() {
+  const pop = el("guidePop");
+  const chk = el("guideDontShow");
+  if (chk && chk.checked) {
+    try { localStorage.setItem("dw-splash-seen", "1"); } catch {}
+  }
+  if (pop) pop.hidden = true;
+}
+function initGuideUi() {
+  const helpBtn = el("helpBtn");
+  const closeX = el("guideCloseX");
+  const startBtn = el("guideStart");
+  const pop = el("guidePop");
+  if (helpBtn) helpBtn.onclick = openGuideOverlay;
+  if (closeX) closeX.onclick = closeGuideOverlay;
+  if (startBtn) startBtn.onclick = closeGuideOverlay;
+  if (pop) pop.onclick = e => { if (e && e.target === pop) closeGuideOverlay(); };
+  if (!isEmbedded() && pop) {
+    let seen = "";
+    try { seen = localStorage.getItem("dw-splash-seen") || ""; } catch {}
+    if (!seen && typeof location !== "undefined" && location.hostname && !/^(?:localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      pop.hidden = false;
+    }
   }
 }
 function currentThemeMode() {
@@ -1085,6 +1238,12 @@ function syncThemeToggle() {
     const next = currentThemeMode() === "dark" ? "light" : "dark";
     if (root && root.setAttribute) root.setAttribute("data-theme", next);
     try { localStorage.setItem("drivewell-theme", next); } catch {}
+    try {
+      const h = typeof location !== "undefined" ? location.hostname : "";
+      if (h === "benchwork.ca" || h.endsWith(".benchwork.ca")) {
+        document.cookie = `bw-theme=${next}; Domain=.benchwork.ca; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+      }
+    } catch {}
     btn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
   };
 }
@@ -1297,11 +1456,19 @@ function showExtraProblem(text, btnLabel, act) {
 }
 function goTo(box) {      // opens the groups it's in, brings it into view and puts the cursor in it
   if (box === el("temp")) { el("temp_on").checked = true; el("temp_mode").value = "enter"; showTemp(); summaries(); }
+  if (box === el("payload")) { el("load_mode").value = "flat"; showLoad(); }
+  else if (box === el("passengers") || box === el("passenger_weight") || box === el("cargo")) { el("load_mode").value = "people"; showLoad(); }
   for (let p = box.closest("[hidden]"); p; p = p.parentElement && p.parentElement.closest("[hidden]")) p.hidden = false;
   for (let d = box.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
   const target = (box.tagName || box.tag || "").toUpperCase() === "DETAILS" ? (box.querySelector("summary") || box) : box;
   target.scrollIntoView({ block: "center", behavior: scrollBeh() }); target.focus({ preventScroll: true });
 }
+const COMMUTE_FIELD_MAP = {
+  commute: "cm-trips", commute_weekends: "cm-weekends", commute_weeks: "cm-weeks",
+  commute_month: "cm-month", commute_dates: "cm-dates", commute_exclude: "cm-exclude",
+  commute_depart: "cm-depart", depart_time: "cm-depart", return_depart: "cm-return",
+  return_time: "cm-return", summer_price_adjust: "cm-summer-pct",
+};
 // The field on the page for a name the server uses.
 function fieldOf({ field, stop, place, kind }) {
   if (!field) return null;
@@ -1318,6 +1485,7 @@ function fieldOf({ field, stop, place, kind }) {
     const asked = typedStops(), s = asked[stop], idx = s ? lastAsked.indexOf(s) : -1;
     return (idx >= 0 && el("time-" + idx)) || el("time-" + stop) || null;
   }
+  if (COMMUTE_FIELD_MAP[field]) return el(COMMUTE_FIELD_MAP[field]);
   if (TRIP_FIELDS.includes(field) || CAR_FIELDS.includes(field)) return el(field);
   return el("own-" + field);      // in the results
 }
@@ -1419,8 +1587,10 @@ const CAR_UNITS = { mpg: "MPG", mpg_imp: "MPG (imperial)", l100km: "L/100 km", k
 const MAX_CARS = 8;
 const cars = [{}];
 let active = 0, browsing = false, allYears = [], carLoad = 0, loadingCar = false;
-const kinds = {}, presetKinds = {};    // variant id -> "EV", ...; preset id -> "bicycle" | ...
+const kinds = {}, presetKinds = {}, presetMeta = {};    // variant id -> "EV", ...; preset id -> "bicycle" | "electric" | "fuel"
 const isBikePreset = id => id === "bicycle" || presetKinds[id] === "bicycle";
+const isEvPreset = id => presetKinds[id] === "electric";
+const isTwoWheelerPreset = id => Boolean(presetMeta[id] && presetMeta[id].two_wheeler);
 const textOf = select => { const o = select.selectedOptions && select.selectedOptions[0]; return o ? o.text || "" : ""; };
 const mode = () => document.querySelector("input[name=mode]:checked").value;
 const clearFixed = () => { if (!loadingCar && cars[active]) cars[active].fixed = {}; };
@@ -1434,12 +1604,13 @@ const stash = () => loadingCar ? cars[active] : (cars[active] = carState());
 const powerOf = s => s.mode === "epa"
   ? (s.kind === "EV" ? "EV" : (s.kind === "Plug-in Hybrid" || s.kind === "PHEV" || s.kind === "plug") ? "plug" : "fuel")
   : s.mode === "preset" && isBikePreset(s.preset) ? "bicycle"
+  : s.mode === "preset" && isEvPreset(s.preset) ? "EV"
   : s.mode === "manual" && s.consUnit === "kwh100km" ? "EV" : "fuel";
 const power = () => powerOf(loadingCar ? cars[active] : carState());
 const hasBikeCar = () => power() === "bicycle" || cars.some((c, i) => i !== active && powerOf(c) === "bicycle");
 function carName(s) {
   if (s.fixed && s.fixed.name) return s.fixed.name;
-  if (s.mode === "preset") return s.presetText || s.preset || "Truck, RV, van or bike";
+  if (s.mode === "preset") return s.presetText || s.preset || "Truck, RV, motorcycle or bike";
   if (s.mode === "manual") return s.cons ? `${s.cons} ${CAR_UNITS[s.consUnit]}` : "Enter its figure";
   return s.model ? `${s.year} ${s.make} ${s.model}` : "Pick a car";
 }
@@ -1460,7 +1631,7 @@ function carEntry(s) {
   const p = powerOf(s);
   if (s.mode !== "manual" && p !== "bicycle" && s.real) out[s.realUnit] = parseFloat(s.real);
   put("adjust", s.adjust); put("tank", s.tank); put("vehicle_weight", s.vehicle_weight);
-  if (p !== "bicycle") put("fuel", s.fuel);
+  if (p !== "bicycle" && p !== "EV") put("fuel", s.fuel);
   if (p === "EV" || p === "plug") put("battery_health", s.battery_health);
   if (p === "plug") put("start_charge", s.start_charge);
   if (p === "EV") put("charge_kw", s.charge_kw);
@@ -1516,23 +1687,31 @@ el("addCar").onclick = () => guard(async () => {
 let lastPricePower = "";
 function layoutCar() {
   const picked = Boolean(make.value && model.value);
-  const pwr = power(), bike = pwr === "bicycle", pricePower = `${pwr}:${hasBikeCar() ? 1 : 0}:${cars.length > 1 ? 1 : 0}`;
+  const pwr = power(), bike = pwr === "bicycle", ev = pwr === "EV", tw = mode() === "preset" && isTwoWheelerPreset(el("preset").value);
+  const meta = mode() === "preset" ? presetMeta[el("preset").value] : null;
+  const pricePower = `${pwr}:${hasBikeCar() ? 1 : 0}:${cars.length > 1 ? 1 : 0}`;
   el("carMenus").hidden = !(browsing || picked);
   el("makeBox").hidden = el("modelBox").hidden = !browsing;
   el("browse").textContent = browsing ? "Hide the lists" : "Choose from lists";
   el("browse").setAttribute("aria-expanded", String(browsing));
   for (const d of document.querySelectorAll("[data-for]")) d.hidden = !d.dataset.for.split(" ").includes(pwr);      // only the fields this kind of car has
   for (const d of document.querySelectorAll("[data-hide-bike]")) d.hidden = bike;
-  for (const id of ["realBox", "realUnitBox", "fuelBox", "octaneHint", "coldStartsBox", "towingWrap"]) {
-    const node = el(id);
-    if (node) node.hidden = bike;
-  }
-  if (el("tankLabel")) el("tankLabel").textContent = bike ? "Glycogen tank (kcal)" : "Tank or battery size";
-  if (el("tank")) el("tank").placeholder = bike ? "e.g. 1500kcal" : "e.g. 55L, 14gal, 75kWh";
-  if (el("weightLabel")) el("weightLabel").textContent = bike ? "Rider + bike weight" : "Weight (for towing)";
+  for (const id of ["realBox", "realUnitBox"]) { const node = el(id); if (node) node.hidden = bike; }
+  for (const id of ["fuelBox", "octaneHint", "coldStartsBox"]) { const node = el(id); if (node) node.hidden = bike || ev; }
+  if (el("towingWrap")) el("towingWrap").hidden = bike || tw;
+  if (el("passengers")) el("passengers").max = tw ? "2" : "60";
+  if (el("tankLabel")) el("tankLabel").textContent = bike ? "Glycogen tank (kcal)" : (ev ? "Battery size" : "Tank or battery size");
+  if (el("tank")) el("tank").placeholder = bike ? "e.g. 1500kcal" : (ev ? (tw ? "e.g. 3.5kWh, 14kWh" : "e.g. 75kWh") : "e.g. 55L, 14gal");
+  if (el("weightLabel")) el("weightLabel").textContent = bike ? "Rider + bike weight" : "Vehicle weight";
   if (el("vehicle_weight")) el("vehicle_weight").placeholder = bike ? "e.g. 85kg or 190lb" : "typical for its class";
+  for (const id of ["passengersBox", "passengerWeightBox"]) { const node = el(id); if (node) node.hidden = bike; }
+  showLoad();
   if (el("presetHint")) el("presetHint").textContent = bike
     ? "Human-powered cycling: hills (0% regen), headwind, wet roads, carb burn, and snack equivalents."
+    : (tw && meta && meta.motorway_ok === false)
+    ? "Urban scooter/moped: avoids motorways, caps cruising speed, and supports up to 2 riders."
+    : tw
+    ? "Motorcycle/scooter preset: exposed-rider aero drag, up to 2 riders; add your real figure under Car details."
     : "Rough typical figures; add your real one under Car details.";
   if (pricePower !== lastPricePower) {
     lastPricePower = pricePower;
@@ -2164,6 +2343,7 @@ function tripBody(powers) {
     traffic: val("traffic"), depart: val("depart"), max_speed: val("max_speed"),
     ...(!el("temp_on").checked ? { temp_model: "off" } : { temp: { enter: val("temp"), weather: "" }[val("temp_mode")] ?? val("temp_mode"), cold_starts: val("cold_starts") }),
     trailer: val("trailer"), trailer_weight: val("trailer") && val("trailer_weight"), hills: el("hills").checked ? "" : "off",
+    ...loadOptions(),
     ...priceOptions(), ...(ev ? { charge_to: prefs.charge_to, min_charger_kw: prefs.min_charger_kw } : {}),
     start_fuel: val("start_fuel"), reserve: val("reserve"), no_suggest: !prefs.suggest,
     fill: planned.map(x => `${x.where.replace(/[;=]/g, ",")}=${x.amount || "auto"}${x.kw && ev ? `;${x.kw}kW` : ""}`),
@@ -2292,6 +2472,7 @@ function summaries() {
   say("drivingNow", [!el("temp_on").checked ? "no weather" : { weather: "live weather", mild: "mild weather" }[val("temp_mode")] ?? val("temp"), val("traffic") && val("traffic") + " traffic", val("max_speed") && "up to " + val("max_speed"), !el("hills").checked && "no hills", val("distance")], "");
   syncConditionPills();
   say("towingNow", [val("trailer"), val("trailer") && val("trailer_weight")], "none");
+  say("loadNow", loadSummaryParts(), "1 person (75 kg) + fuel");
   say("levelNow", [level === "full" ? "full" : level && "starts at " + level], "");
   const mine = [...new Set(entered().map(x => x.where ? countryName(x.where) : "the whole trip"))];
   say("moneyNow", [mine.length ? "yours for " + mine.join(", ") : "looked up", val("currency"), { us: "miles", metric: "km" }[val("units")]], "");
@@ -2746,6 +2927,422 @@ function bikeCard(r) {
     h("div", { className: "bike-meta" }, extras.map(txt => h("span", { className: "bike-meta-pill", textContent: txt }))));
 }
 
+const MASS_KG = { kg: 1, lb: 0.45359237, st: 6.35029318 };
+let prevLoadUnit = "kg";
+function fmtMassUnit(kg, unit) {
+  const u = MASS_KG[unit] ? unit : "kg";
+  const v = kg / MASS_KG[u];
+  if (u === "st") return `${num(v, 1)} st`;
+  return `${num(v, v >= 10 ? 0 : 1)} ${u}`;
+}
+function showLoad() {
+  const m = val("load_mode") || "people", u = val("load_unit") || "kg";
+  if (el("loadPeople")) el("loadPeople").hidden = m === "flat";
+  if (el("loadFlat")) el("loadFlat").hidden = m !== "flat";
+  for (const s of document.querySelectorAll("#loadBox .lu")) s.textContent = u;
+  const defPax = u === "lb" ? "165" : u === "st" ? "11.8" : "75";
+  if (el("passenger_weight")) el("passenger_weight").placeholder = defPax;
+  if (el("payload")) el("payload").placeholder = defPax;
+}
+function convertLoadInputs(fromU, toU) {
+  if (!MASS_KG[fromU] || !MASS_KG[toU] || fromU === toU) return;
+  for (const id of ["passenger_weight", "cargo", "payload"]) {
+    const box = el(id);
+    if (!box) continue;
+    const raw = box.value.trim();
+    if (!raw || !/^\d+(?:\.\d+)?$/.test(raw)) continue;
+    const kg = parseFloat(raw) * MASS_KG[fromU];
+    const next = kg / MASS_KG[toU];
+    box.value = toU === "st" ? String(Math.round(next * 10) / 10) : String(Math.round(next * 10) / 10).replace(/\.0$/, "");
+  }
+}
+if (el("load_mode")) el("load_mode").addEventListener("change", () => { showLoad(); });
+if (el("load_unit")) el("load_unit").addEventListener("change", () => {
+  const next = val("load_unit") || "kg";
+  convertLoadInputs(prevLoadUnit, next);
+  prevLoadUnit = next;
+  showLoad();
+});
+function loadOptions() {
+  const m = val("load_mode") || "people", u = val("load_unit") || "kg";
+  const withUnit = raw => raw ? (/^\d+(?:\.\d+)?$/.test(raw) ? raw + u : raw) : "";
+  if (m === "flat") {
+    const pl = val("payload");
+    return pl !== "" ? { payload: withUnit(pl) } : {};
+  }
+  const out = {};
+  const bike = power() === "bicycle";
+  const pax = val("passengers"), pw = val("passenger_weight"), cg = val("cargo");
+  if (!bike && pax !== "") out.passengers = pax;
+  if (!bike && pw !== "") out.passenger_weight = withUnit(pw);
+  if (cg !== "") out.cargo = withUnit(cg);
+  return out;
+}
+function loadSummaryParts() {
+  const m = val("load_mode") || "people", u = val("load_unit") || "kg";
+  if (m === "flat") {
+    const pl = val("payload");
+    return pl !== "" ? [`${pl} ${u} flat + fuel`] : [];
+  }
+  const pax = val("passengers"), pw = val("passenger_weight"), cg = val("cargo"), parts = [];
+  const bike = power() === "bicycle";
+  if (!bike && (pax || pw)) {
+    const n = pax || "1";
+    const w = pw ? `${pw} ${u}` : (u === "lb" ? "165 lb" : u === "st" ? "11.8 st" : "75 kg");
+    parts.push(`${n} ${n === "1" ? "person" : "people"} (${w})`);
+  }
+  if (cg && parseFloat(cg) > 0) parts.push(`${cg} ${u} cargo`);
+  if (parts.length) parts.push("fuel");
+  return parts;
+}
+function formatLoadLine(ld, unit, bike) {
+  const u = MASS_KG[unit] ? unit : "kg";
+  const parts = [];
+  if (ld.mode === "flat") {
+    parts.push(`${fmtMassUnit(ld.payload_kg, u)} flat load`);
+  } else {
+    if (!bike && ld.passengers != null) {
+      parts.push(`${ld.passengers} ${ld.passengers === 1 ? "person" : "people"} (${fmtMassUnit(ld.passengers * (ld.passenger_weight_kg || 75), u)})`);
+    }
+    if (ld.cargo_kg > 0) parts.push(`${fmtMassUnit(ld.cargo_kg, u)} cargo`);
+  }
+  if (ld.fuel_start_kg > 0) {
+    parts.push(`fuel ${fmtMassUnit(ld.fuel_start_kg, u)} to ${fmtMassUnit(ld.fuel_end_kg, u)} (avg ${fmtMassUnit(ld.fuel_mean_kg, u)})`);
+  }
+  if (Math.abs(ld.delta_kg || 0) >= 0.5) {
+    parts.push(`${ld.delta_kg > 0 ? "+" : "-"}${fmtMassUnit(Math.abs(ld.delta_kg), u)} vs. rated baseline`);
+  }
+  return parts.join(" · ") || "standard load";
+}
+
+// ---- Commuting & recurring cost panel (in results view)
+const commuteState = {
+  mode: "weekly",
+  trips: 5,
+  weekends: 0,
+  weekendsTouched: false,
+  weeks: 52,
+  month: "",
+  depart: "08:00",
+  ret: "17:00",
+  roundTrip: true,
+  seasonal: true,
+  summerOn: false,
+  summerPct: 8,
+  from: "",
+  to: "",
+  days: [true, true, true, true, true, false, false],
+  dates: "",
+  exclude: "",
+  result: null,
+  tripId: null,
+  error: "",
+  busy: false,
+};
+const CM_DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const CM_DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function cmWeekendBounds(m, trips) {
+  const lim = { weekly: [5, 2], monthly: [22, 9], annual: [261, 104] }[m];
+  if (!lim) return [0, 0];
+  const [wd, we] = lim, cap = wd + we;
+  return [trips <= cap ? Math.max(0, trips - wd) : 0, trips <= cap ? Math.min(trips, we) : trips];
+}
+function cmBuildDateSpec() {
+  if (!commuteState.from || !commuteState.to) return commuteState.dates;
+  const picked = CM_DAY_KEYS.filter((_, i) => commuteState.days[i]);
+  if (!picked.length) return "";
+  const flt = picked.length === 7 ? "" : ":" + picked.join(",");
+  return `${commuteState.from}..${commuteState.to}${flt}`;
+}
+function cmDefaultReturn(dep) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(dep || "");
+  if (!m) return "17:00";
+  const tot = (+m[1] * 60 + +m[2] + 9 * 60) % (24 * 60);
+  return `${String(Math.floor(tot / 60)).padStart(2, "0")}:${String(tot % 60).padStart(2, "0")}`;
+}
+function renderCommuteOut(box, cm, units = "metric") {
+  if (!cm) { box.replaceChildren(); return; }
+  const cur = cm.currency, u = cm.distance_unit, eu = cm.energy_unit, us = units === "us";
+  const fmtCo2 = kg => us ? `${num(kg / 0.45359237, 0)} lb` : `${num(kg, 0)} kg`;
+  const fmtTemp = c => us ? `${Math.round(c * 1.8 + 32)}°F` : `${c}°C`;
+  const paxNote = (kg) => (cm.passengers || 1) > 1 ? ` (${fmtCo2(kg / cm.passengers)}/person)` : "";
+  const head = cm.headline || cm.mode;
+  const tile = (v, isHead, ...notes) => h("div", { className: isHead ? "cm-head" : "" }, h("b", { textContent: v }), notes.filter(Boolean).map(n => h("small", { textContent: n })));
+  const tiles = cm.mode === "dates"
+    ? [
+        tile(money(cm.periods.dates.cost, cur), true, `${cm.periods.dates.trips} dates`, `${cm.periods.dates.start} to ${cm.periods.dates.end}`),
+        tile(money(cm.per_trip.cost, cur), false, `per commute (${cm.round_trip ? "round trip" : "one-way"})`, `${num(cm.per_trip.distance)} ${u} · ${duration(cm.per_trip.driving_s)}`),
+        tile(fmtCo2(cm.periods.dates.co2_kg), false, "total CO₂e" + paxNote(cm.periods.dates.co2_kg), `${num(cm.periods.dates.energy, 1)} ${eu}`),
+      ]
+    : [
+        tile(money(cm.periods.weekly.cost, cur), head === "weekly", "per week", `${num(cm.periods.weekly.trips, 1)} trips · ${fmtCo2(cm.periods.weekly.co2_kg)} CO₂e${paxNote(cm.periods.weekly.co2_kg)}`),
+        tile(money(cm.periods.monthly.cost, cur), head === "monthly", "per month", `${num(cm.periods.monthly.trips, 1)} trips${cm.periods.monthly.fillups != null ? ` · ~${num(cm.periods.monthly.fillups, 1)} fill-ups` : ""}`),
+        tile(money(cm.periods.annual.cost, cur), head === "annual", `per year (${cm.weeks_per_year} wk)`, `${num(cm.periods.annual.trips, 0)} trips · ${fmtCo2(cm.periods.annual.co2_kg)} CO₂e${paxNote(cm.periods.annual.co2_kg)}`),
+        tile(money(cm.per_trip.cost, cur), false, `per commute (${cm.round_trip ? "round trip" : "one-way"})`,
+          cm.per_trip.weekday_cost != null && cm.per_trip.weekend_cost != null
+            ? `wkday ${money(cm.per_trip.weekday_cost, cur)} · wkend ${money(cm.per_trip.weekend_cost, cur)}`
+            : `${num(cm.per_trip.distance)} ${u} · ${duration(cm.per_trip.driving_s)}`),
+      ];
+  const meta = [
+    `Leave ${cm.depart_time}${cm.return_time ? `, return ${cm.return_time}` : ""}`,
+    cm.weekends ? `${cm.weekdays} weekday + ${cm.weekends} weekend` : `${cm.weekdays} weekday`,
+    cm.weather_basis,
+    cm.cadence,
+  ].filter(Boolean).join(" · ");
+  let barsNode = null;
+  if (cm.monthly && cm.monthly.length >= 2) {
+    const hi = Math.max(...cm.monthly.map(x => x.cost), 0.01);
+    const sp = cm.seasonal_spread;
+    barsNode = h("div", { className: "cm-bars" },
+      h("div", { className: "hint", style: "margin:0 0 2px", textContent: sp
+        ? `Monthly breakdown (lowest ${sp.lowest.label} ${money(sp.lowest.cost, cur)}, highest ${sp.highest.label} ${money(sp.highest.cost, cur)})`
+        : "Monthly breakdown" }),
+      cm.monthly.map(m => h("div", { className: "cm-bar-row", title: `${m.label}: ${money(m.cost, cur)}, ${m.trips} trips${m.avg_temp_c != null ? `, avg ${fmtTemp(m.avg_temp_c)}` : ""}` },
+        h("span", { textContent: m.label }),
+        h("div", { className: "cm-bar-track" }, h("div", { className: "cm-bar-fill" + (m.summer_adjusted ? " summer" : ""), style: `width:${Math.max(4, Math.round(m.cost / hi * 100))}%` })),
+        h("span", { style: "text-align:right", textContent: money(m.cost, cur) }))));
+  }
+  box.replaceChildren(
+    h("div", { className: "cm-tiles" }, tiles),
+    h("div", { className: "hint", style: "margin:0", textContent: meta }),
+    barsNode,
+    ...(cm.notes || []).map(n => h("div", { className: "hint", style: "margin:0", textContent: n }))
+  );
+}
+function commuteSection(r) {
+  if (!r || !r.trip_id) return null;
+  if (commuteState.tripId !== r.trip_id) {
+    commuteState.tripId = r.trip_id;
+    commuteState.result = r.commute || null;
+    commuteState.error = "";
+    const depVal = val("depart");
+    if (depVal && depVal.includes("T")) {
+      commuteState.depart = depVal.slice(11, 16);
+      commuteState.ret = cmDefaultReturn(commuteState.depart);
+    }
+    if (!commuteState.from) {
+      const now = new Date(), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, "0");
+      const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+      commuteState.from = `${y}-${m}-01`;
+      commuteState.to = `${y}-${m}-${String(lastDay).padStart(2, "0")}`;
+      if (!commuteState.dates) commuteState.dates = cmBuildDateSpec();
+    }
+  }
+  const wrap = h("div", { id: "cm-panel" });
+  const outBox = h("div", { className: "cm-out", id: "cm-out", hidden: !commuteState.result });
+  const errBox = h("div", { className: "cm-err", id: "cm-err", role: "alert", hidden: !commuteState.error, textContent: commuteState.error });
+  const cmSummaryText = cm => !cm ? "weekly, monthly, annual or dates"
+    : cm.mode === "dates"
+      ? `${money(cm.periods.dates.cost, cm.currency)} (${cm.periods.dates.trips} dates)`
+      : `${money(cm.periods.annual.cost, cm.currency)}/yr`;
+  const syncCmSummary = () => {
+    const sumEl = el("sec-commute-summary");
+    if (!sumEl) return;
+    const nowSpan = [...(sumEl.children || [])].find(ch => ch && typeof ch === "object" && ch.className === "now")
+      || (sumEl.querySelector ? sumEl.querySelector(".now") : null);
+    if (nowSpan && typeof nowSpan === "object") nowSpan.textContent = cmSummaryText(commuteState.result);
+  };
+  const splitLabel = () => {
+    const wkdays = Math.max(0, commuteState.trips - commuteState.weekends);
+    return commuteState.weekends > 0
+      ? `${wkdays} weekday${wkdays === 1 ? "" : "s"} + ${commuteState.weekends} weekend`
+      : `${wkdays} weekday${wkdays === 1 ? "" : "s"}`;
+  };
+  const draw = () => {
+    const m = commuteState.mode;
+    const [minWe, maxWe] = cmWeekendBounds(m, commuteState.trips);
+    if (!commuteState.weekendsTouched || commuteState.weekends < minWe) commuteState.weekends = minWe;
+    if (commuteState.weekends > maxWe) commuteState.weekends = maxWe;
+
+    const tabKeys = [["weekly", "Weekly"], ["monthly", "Monthly"], ["annual", "Annual"], ["dates", "Specific dates"]];
+    const tabs = h("div", { className: "cm-tabs", role: "tablist", "aria-label": "Commute schedule period" },
+      tabKeys.map(([k, lbl], idx) =>
+        h("button", { type: "button", role: "tab", "aria-selected": String(m === k), "aria-controls": "cm-body",
+          tabIndex: m === k ? 0 : -1, className: "cm-tab" + (m === k ? " on" : ""), id: "cm-tab-" + k, textContent: lbl,
+          onkeydown: e => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            const next = tabKeys[(idx + (e.key === "ArrowRight" ? 1 : tabKeys.length - 1)) % tabKeys.length][0];
+            const btn = el("cm-tab-" + next);
+            if (btn) { btn.click(); const after = el("cm-tab-" + next); if (after) after.focus(); }
+          },
+          onclick: () => {
+            commuteState.mode = k;
+            if (k === "weekly") { commuteState.trips = 5; commuteState.weekends = 0; commuteState.weekendsTouched = false; }
+            else if (k === "monthly") { commuteState.trips = 20; commuteState.weekends = 0; commuteState.weekendsTouched = false; }
+            else if (k === "annual") { commuteState.trips = 240; commuteState.weekends = 0; commuteState.weekendsTouched = false; }
+            else if (!commuteState.dates) commuteState.dates = cmBuildDateSpec();
+            commuteState.error = "";
+            draw();
+          } })));
+
+    let schedControls;
+    if (m === "dates") {
+      const fromIn = h("input", { type: "date", id: "cm-from", value: commuteState.from, onchange: e => { commuteState.from = e.target.value; commuteState.dates = cmBuildDateSpec(); const dEl = el("cm-dates"); if (dEl) dEl.value = commuteState.dates; } });
+      const toIn = h("input", { type: "date", id: "cm-to", value: commuteState.to, onchange: e => { commuteState.to = e.target.value; commuteState.dates = cmBuildDateSpec(); const dEl = el("cm-dates"); if (dEl) dEl.value = commuteState.dates; } });
+      const dayChips = h("div", { className: "cm-days", role: "group", "aria-label": "Commute days of the week" }, CM_DAY_LABELS.map((lbl, idx) =>
+        h("button", { type: "button", "aria-pressed": String(Boolean(commuteState.days[idx])), className: "cm-day" + (commuteState.days[idx] ? " on" : ""), textContent: lbl, onclick: e => {
+          commuteState.days[idx] = !commuteState.days[idx];
+          commuteState.dates = cmBuildDateSpec();
+          e.currentTarget.className = "cm-day" + (commuteState.days[idx] ? " on" : "");
+          e.currentTarget.setAttribute("aria-pressed", String(Boolean(commuteState.days[idx])));
+          const dEl = el("cm-dates"); if (dEl) dEl.value = commuteState.dates;
+        } })));
+      const datesIn = h("input", { type: "text", id: "cm-dates", value: commuteState.dates, placeholder: "e.g. 2026-12-16,2026-12-18 or 2026-01-01..2026-01-31:mon,wed,fri", oninput: e => { commuteState.dates = e.target.value; unmark(e.target); } });
+      const exIn = h("input", { type: "text", id: "cm-exclude", value: commuteState.exclude, placeholder: "Optional holidays, e.g. 2026-01-01", oninput: e => { commuteState.exclude = e.target.value; unmark(e.target); } });
+      schedControls = h("div", { id: "cm-body" },
+        h("div", { className: "cm-grid" },
+          h("div", {}, h("label", { htmlFor: "cm-from", textContent: "From" }), fromIn),
+          h("div", {}, h("label", { htmlFor: "cm-to", textContent: "To" }), toIn)),
+        dayChips,
+        h("div", { className: "cm-grid" },
+          h("div", {}, h("label", { htmlFor: "cm-dates", textContent: "Dates / schedule" }), datesIn),
+          h("div", {}, h("label", { htmlFor: "cm-exclude", textContent: "Exclude dates" }), exIn)));
+    } else {
+      const unitLbl = { weekly: "Trips per week", monthly: "Trips per month", annual: "Trips per year" }[m];
+      const maxTrips = { weekly: 21, monthly: 93, annual: 1098 }[m];
+      const splitSpan = h("span", { className: "cm-split", id: "cm-split", textContent: splitLabel() });
+      const weIn = h("input", { type: "number", id: "cm-weekends", min: minWe, max: maxWe, step: 1, value: String(commuteState.weekends), oninput: e => {
+        unmark(e.target);
+        const v = parseInt(e.target.value, 10);
+        commuteState.weekendsTouched = true;
+        if (Number.isFinite(v)) {
+          commuteState.weekends = v;
+          splitSpan.textContent = splitLabel();
+        }
+      } });
+      const tripsIn = h("input", { type: "number", id: "cm-trips", min: 1, max: maxTrips, step: 1, value: String(commuteState.trips), oninput: e => {
+        unmark(e.target);
+        const v = parseInt(e.target.value, 10);
+        if (Number.isFinite(v) && v >= 1) {
+          commuteState.trips = v;
+          const [lo, hi] = cmWeekendBounds(m, v);
+          weIn.min = String(lo); weIn.max = String(hi);
+          if (!commuteState.weekendsTouched || commuteState.weekends < lo) { commuteState.weekends = lo; weIn.value = String(lo); }
+          else if (commuteState.weekends > hi) { commuteState.weekends = hi; weIn.value = String(hi); }
+          splitSpan.textContent = splitLabel();
+        }
+      } });
+      const extraField = m === "monthly"
+        ? h("div", {}, h("label", { htmlFor: "cm-month", textContent: "Month (optional)" }),
+            h("input", { type: "text", id: "cm-month", value: commuteState.month, placeholder: "YYYY-MM or leave blank", oninput: e => { commuteState.month = e.target.value.trim(); unmark(e.target); } }))
+        : h("div", {}, h("label", { htmlFor: "cm-weeks", textContent: "Working weeks / yr" }),
+            h("input", { type: "number", id: "cm-weeks", min: 1, max: 52, step: 1, value: String(commuteState.weeks), oninput: e => {
+              unmark(e.target);
+              const v = parseInt(e.target.value, 10);
+              if (Number.isFinite(v)) commuteState.weeks = v;
+            } }));
+      schedControls = h("div", { id: "cm-body" },
+        h("div", { className: "cm-grid" },
+          h("div", {}, h("label", { htmlFor: "cm-trips", textContent: unitLbl }), tripsIn),
+          h("div", {}, h("label", { htmlFor: "cm-weekends", textContent: "Of which on weekends" }), weIn),
+          extraField),
+        h("div", { className: "cm-row" }, splitSpan));
+    }
+
+    const depIn = h("input", { type: "time", id: "cm-depart", value: commuteState.depart, onchange: e => {
+      commuteState.depart = e.target.value || "08:00"; unmark(e.target);
+    } });
+    const retIn = h("input", { type: "time", id: "cm-return", value: commuteState.ret, onchange: e => {
+      commuteState.ret = e.target.value || "17:00"; unmark(e.target);
+    } });
+    const retWrap = h("div", { hidden: !commuteState.roundTrip }, h("label", { htmlFor: "cm-return", textContent: "Return time" }), retIn);
+    const rtCheck = h("input", { type: "checkbox", id: "cm-rt", checked: commuteState.roundTrip, onchange: e => {
+      commuteState.roundTrip = e.target.checked; retWrap.hidden = !commuteState.roundTrip;
+    } });
+    const seasCheck = h("input", { type: "checkbox", id: "cm-seasonal", checked: commuteState.seasonal, onchange: e => {
+      commuteState.seasonal = e.target.checked;
+    } });
+    const sumIn = h("input", { type: "number", id: "cm-summer-pct", "aria-label": "Summer fuel price adjustment percentage", min: -50, max: 100, step: 1, style: "width:74px", value: String(commuteState.summerPct), hidden: !commuteState.summerOn, oninput: e => {
+      unmark(e.target);
+      const v = parseFloat(e.target.value);
+      if (Number.isFinite(v)) commuteState.summerPct = v;
+    } });
+    const sumCheck = h("input", { type: "checkbox", id: "cm-summer-on", checked: commuteState.summerOn, onchange: e => {
+      commuteState.summerOn = e.target.checked; sumIn.hidden = !commuteState.summerOn;
+    } });
+
+    const goBtn = h("button", { type: "button", className: "primary", id: "cm-go", disabled: commuteState.busy, textContent: commuteState.busy ? "Calculating..." : "Calculate commuting cost", onclick: async () => {
+      let focusField = null, errMsg = "";
+      // Read live input values so invalid/empty numbers aren't silently masked by previous valid state
+      if (commuteState.mode !== "dates") {
+        const tEl = el("cm-trips"), wEl = el("cm-weekends"), wkEl = el("cm-weeks");
+        if (tEl) { const v = parseInt(tEl.value, 10); if (!Number.isFinite(v) || v < 1) { mark(tEl, "Enter at least 1 commute trip."); goTo(tEl); return; } commuteState.trips = v; }
+        if (wEl) { const v = parseInt(wEl.value, 10); if (!Number.isFinite(v)) { mark(wEl, "Enter a whole number of weekend trips."); goTo(wEl); return; } commuteState.weekends = v; }
+        if (wkEl) { const v = parseInt(wkEl.value, 10); if (!Number.isFinite(v) || v < 1 || v > 52) { mark(wkEl, "Working weeks per year must be between 1 and 52."); goTo(wkEl); return; } commuteState.weeks = v; }
+      }
+      if (commuteState.summerOn) {
+        const sEl = el("cm-summer-pct");
+        if (sEl) { const v = parseFloat(sEl.value); if (!Number.isFinite(v)) { mark(sEl, "Enter a summer price adjustment percentage."); goTo(sEl); return; } commuteState.summerPct = v; }
+      }
+      commuteState.busy = true; commuteState.error = "";
+      goBtn.disabled = true; goBtn.textContent = "Calculating...";
+      errBox.hidden = true;
+      try {
+        const payload = {
+          trip_id: r.trip_id,
+          mode: commuteState.mode,
+          trips: commuteState.mode === "dates" ? undefined : commuteState.trips,
+          weekends: commuteState.mode === "dates" ? undefined : commuteState.weekends,
+          weeks_per_year: commuteState.weeks,
+          month: commuteState.mode === "monthly" && commuteState.month ? commuteState.month : undefined,
+          dates: commuteState.mode === "dates" ? commuteState.dates : undefined,
+          exclude: commuteState.mode === "dates" && commuteState.exclude ? commuteState.exclude : undefined,
+          depart_time: commuteState.depart,
+          return_time: commuteState.roundTrip ? commuteState.ret : undefined,
+          round_trip: commuteState.roundTrip,
+          seasonal: commuteState.seasonal,
+          summer_price_adjust: commuteState.summerOn ? commuteState.summerPct : 0,
+        };
+        const res = await api("/api/commute", payload);
+        commuteState.result = res.commute;
+        if (last && last.trip_id === r.trip_id) last.commute = res.commute;
+      } catch (e) {
+        errMsg = e.message || "Could not calculate commuting cost.";
+        commuteState.error = errMsg;
+        focusField = e.data && e.data.field ? e.data.field : null;
+      } finally {
+        commuteState.busy = false;
+        goBtn.disabled = false; goBtn.textContent = "Calculate commuting cost";
+        outBox.hidden = !commuteState.result;
+        renderCommuteOut(outBox, commuteState.result, r.units);
+        syncCmSummary();
+        const target = focusField ? fieldOf({ field: focusField }) : null;
+        if (target && errMsg) {
+          errBox.hidden = true;
+          mark(target, errMsg);
+          goTo(target);
+        } else {
+          errBox.hidden = !commuteState.error;
+          errBox.textContent = commuteState.error;
+        }
+      }
+    } });
+
+    errBox.hidden = !commuteState.error;
+    errBox.textContent = commuteState.error;
+    outBox.hidden = !commuteState.result;
+    renderCommuteOut(outBox, commuteState.result, r.units);
+    wrap.replaceChildren(
+      tabs,
+      schedControls,
+      h("div", { className: "cm-grid" },
+        h("div", {}, h("label", { htmlFor: "cm-depart", textContent: "Leave time" }), depIn),
+        retWrap),
+      h("div", { className: "cm-row" },
+        h("label", { className: "check" }, rtCheck, " Round trip"),
+        h("label", { className: "check" }, seasCheck, " Seasonal weather (12-mo ERA5)"),
+        h("label", { className: "check" }, sumCheck, " Summer price adj. (%)"),
+        sumIn),
+      h("div", { className: "row" }, goBtn),
+      errBox,
+      outBox
+    );
+  };
+  draw();
+  return section("commute", "Commuting & recurring cost", cmSummaryText(commuteState.result), wrap, Boolean(r.commute));
+}
+
 function render(r) {
   const c = r.cost, cur = c.currency, u = r.distance_unit, t = r.tank, vu = t.unit, electric = vu === "kWh", bike = r.vehicle_kind === "bicycle" && r.bike ? r.bike : null;
   const plug = r.plug_in && r.plug_in.kwh ? r.plug_in : null, allBattery = Boolean(plug && !(r.energy.amount > 0)), ch = r.charging, fx = r.effects;
@@ -2841,7 +3438,8 @@ function render(r) {
       tile(money(whole, cur), [more ? `${money(c.estimate, cur)} of ${used}, plus ${[...r.road_charges, ...r.extras].map(x => x.name).join(", ")}` : used, infoBtn("cost-range", "Cost and traffic range")],
         c.low !== c.high && `${money(c.low + extraCost, cur)} to ${money(c.high + extraCost, cur)} across traffic levels`, r.fills.length && r.pump_cost != null && `paid at ${bike ? "snack stops" : electric ? "chargers" : "the pump"}: ${money(r.pump_cost, cur)}`),
       bike ? tile(r.emissions.total, ["CO₂e (dietary)", infoBtn("emissions", "CO₂e emissions")], `0 g tailpipe · ${r.emissions.total_per_distance} ${r.emissions.per}`)
-        : tile(r.emissions.total, ["CO₂e in all", infoBtn("emissions", "CO₂e emissions")], `${r.emissions.total_per_distance} ${r.emissions.per}`),
+        : tile(r.emissions.total, ["CO₂e in all", infoBtn("emissions", "CO₂e emissions")], `${r.emissions.total_per_distance} ${r.emissions.per}`,
+          r.emissions.passengers > 1 && `${r.emissions.per_passenger} / person (${r.emissions.passengers})`),
       allBattery ? tile(`${num(plug.kwh)} kWh`, "all on the battery", "no fuel burned")
         : bike ? tile(`${num(r.energy.amount, 0)} ${r.energy.unit}`, `${num(r.consumption.value)} ${r.consumption.unit}`, `${num(bike.carbs_g, 0)} g carbs`)
         : tile(`${num(r.energy.amount)} ${r.energy.unit}`, `${num(r.consumption.value)} ${r.consumption.unit}${plug ? " on fuel" : ""}`, plug && `plus ${num(plug.kwh)} kWh`),
@@ -2857,11 +3455,13 @@ function render(r) {
     orderSection(r),
     ownSection(r),
     gradesSection(r),
+    commuteSection(r),
     section("details", "Trip details", ["distance", "car", "effects", "CO₂", t.range && "range"].filter(Boolean).join(", "), h("dl", {},
       names.length ? [h("dt", { textContent: "Route" }), h("dd", { textContent: names.join(" → ") })] : null,
       h("dt", { textContent: "Distance" }), h("dd", { textContent: `${num(r.distance)} ${u} · about ${duration(r.duration_s)}` + (r.duration_s !== r.duration_free_s ? ` (${duration(r.duration_free_s)} with no traffic)` : "") }),
       r.legs && r.legs.length > 1 ? [h("dt", { textContent: "Legs" }), h("dd", {}, h("div", { className: "scroll" }, table(["From", "To", "Distance", "Driving"], r.legs.map((l, idx) => [l.from, legDest(l, idx), `${num(l.distance)} ${u}`, duration(l.duration_s)]))))] : null,
       h("dt", { textContent: "Vehicle" }), h("dd", { textContent: `${r.vehicle || "Your vehicle"} · needs ${r.fuel.needs}` }),
+      r.load ? [h("dt", { textContent: "Load" }), h("dd", { textContent: formatLoadLine(r.load, val("load_unit") || (r.units === "us" ? "lb" : "kg"), Boolean(bike)) })] : null,
       h("dt", { textContent: electric || allBattery || bike ? "Energy economy" : "Fuel economy" }), h("dd", {}, r.consumption.figures, h("div", { className: "muted", textContent: r.consumption.details })),
       h("dt", {}, "Used here", infoBtn("economy-used", "Fuel economy used")), h("dd", { textContent: r.consumption.used }),
       h("dt", { textContent: electric || allBattery || bike ? "Energy" : "Fuel" }), allBattery
@@ -2886,7 +3486,27 @@ function render(r) {
           ? (gridsText ? h("div", { className: "muted", textContent: gridsText }) : null)
           : [h("div", { className: "muted", textContent: `${r.emissions.total} CO₂e including producing the ${plug ? "fuel and electricity" : "fuel"} (${r.emissions.total_per_distance} ${r.emissions.per})` }),
             plug && gridsText ? h("div", { className: "muted", textContent: gridsText }) : null],
+        r.emissions.passengers > 1 ? h("div", { className: "muted", textContent: `Per person (${r.emissions.passengers} people): ${r.emissions.per_passenger} CO₂e (${r.emissions.per_passenger_per_distance} g/passenger-${u})` }) : null,
+        r.emissions.manufacturing ? h("div", { className: "muted", textContent: (() => {
+          const mfg = r.emissions.manufacturing, isUs = r.units === "us";
+          const rate = isUs ? `${Math.round(mfg.g_per_km * 1.609344)} g/mi` : `${mfg.g_per_km} g/km`;
+          const batt = mfg.battery_kg ? (isUs ? `, incl. ${Math.round(mfg.battery_kg / 0.45359237).toLocaleString()} lb battery` : `, incl. ${mfg.battery_kg.toLocaleString()} kg battery`) : "";
+          return `Lifecycle: +${mfg.amount} amortized manufacture (${rate}${batt}) → ${r.emissions.lifecycle} cradle-to-grave (${r.emissions.lifecycle_per_distance} ${r.emissions.per})`;
+        })() }) : null,
         r.emissions.ferry ? h("div", { className: "muted", textContent: `includes ${r.emissions.ferry} from the ferry` }) : null),
+      (r.emissions.pollutants || r.emissions.non_exhaust) ? [h("dt", { textContent: "Air quality" }), h("dd", {},
+        r.emissions.pollutants && (r.emissions.pollutants.nox_g || r.emissions.pollutants.co_g || r.emissions.pollutants.voc_g)
+          ? `Tailpipe: ${num(r.emissions.pollutants.nox_g, 2)} g NOx · ${num(r.emissions.pollutants.co_g, 1)} g CO · ${num(r.emissions.pollutants.voc_g, 2)} g VOC (${r.emissions.pollutants.standard})`
+          : (r.emissions.pollutants && r.emissions.pollutants.standard && r.emissions.pollutants.standard !== "zero tailpipe"
+              ? `Zero tailpipe air pollutants (${r.emissions.pollutants.standard})`
+              : "Zero tailpipe air pollutants"),
+        r.emissions.non_exhaust && r.emissions.non_exhaust.pm10_g ? h("div", { className: "muted", textContent: (() => {
+          const ne = r.emissions.non_exhaust, fmtPm = g => g > 0 && g < 0.01 ? "<0.01" : num(g, 2);
+          const lbl = ne.road_pm10_g === 0 ? "Tire & brake wear" : "Tire, brake & road wear";
+          return `${lbl}: ${fmtPm(ne.pm25_g)} g PM2.5 · ${fmtPm(ne.pm10_g)} g PM10`
+            + (ne.regen_brake_reduction_pct ? ` (${ne.regen_brake_reduction_pct}% regen brake-wear cut)` : "")
+            + (r.emissions.pollutants && r.emissions.pollutants.pm25_g > 0 ? ` · ${fmtPm(r.emissions.pollutants.total_pm25_g)} g total PM2.5` : "");
+        })() }) : null)] : null,
       t.range ? [h("dt", { textContent: "Range" }), h("dd", { textContent: `about ${num(t.range.here, 0)} ${u} on a full charge on this trip (${num(t.range.rated, 0)} ${u} rated${t.capacity_assumed ? ", for a typical battery" : ""})` })] : null,
       h("dt", {}, bike ? "Riding" : "Driving", !allBattery && !bike && (r.conditions.warmup_share >= 0.01 || r.conditions.warmup_fuel >= 0.05) ? infoBtn("engine-warmup", "Engine warm-up") : null), h("dd", { textContent: [r.conditions.traffic && "traffic " + r.conditions.traffic,
         r.conditions.max_speed && `max ${r.conditions.max_speed} ${r.units === "us" ? "mph" : "km/h"}`,
@@ -2948,9 +3568,9 @@ function drawMap(r, asked, version) {
 }
 
 // ---- trip files and lists of stops
-const TRIP_FIELDS = ["distance", "traffic", "depart", "temp_mode", "temp", "cold_starts", "max_speed", "trailer", "trailer_weight", "start_fuel", "reserve", "currency", "units"];
+const TRIP_FIELDS = ["distance", "traffic", "depart", "temp_mode", "temp", "cold_starts", "max_speed", "load_mode", "load_unit", "passengers", "passenger_weight", "cargo", "payload", "trailer", "trailer_weight", "start_fuel", "reserve", "currency", "units"];
 const SWITCHES = ["round_trip", "ferries", "temp_on", "hills"];
-const USUAL = { temp_mode: "weather", start_fuel: "full", reserve: "1/8", ferries: true, temp_on: true, hills: true, units: "metric" };
+const USUAL = { temp_mode: "weather", load_mode: "people", load_unit: "kg", start_fuel: "full", reserve: "1/8", ferries: true, temp_on: true, hills: true, units: "metric" };
 const BLANK_PREFS = () => ({ suggest: true, stations: false, charge_to: "", min_charger_kw: "", grades: {}, home: prefs.home, own: {} });
 function setSelect(box, v) {      // a file may have a value that isn't in the list
   if (box.options && v !== "" && ![...box.options].some(o => o.value === v)) box.append(new Option(v, v));
@@ -2967,6 +3587,7 @@ function snapshot() {
 async function apply(s) {
   departFromRoadTrip = false;
   for (const k of TRIP_FIELDS) setSelect(el(k), (k === "temp_mode" ? s[k] || null : s[k]) ?? USUAL[k] ?? "");
+  prevLoadUnit = el("load_unit").value || "kg";
   for (const k of SWITCHES) el(k).checked = s[k] ?? USUAL[k] ?? false;
   Object.assign(prefs, BLANK_PREFS(), s.prefs || {}, { own: { ...(s.prefs && s.prefs.own) }, grades: { ...(s.prefs && s.prefs.grades) } });
   if (s.planned) { planned = s.planned; planRoute = s.planRoute ?? null; planElectric = s.planElectric ?? null; keepPlan = Boolean(s.keepPlan); }
@@ -2975,6 +3596,7 @@ async function apply(s) {
   ownPrices = (s.ownPrices || []).map(x => ({ fuel: "", need: "", ...x })); askedFor = null; askedMust = false; drawPrices();
   if (s.stops !== undefined) setStops(s.stops);
   showTemp();
+  showLoad();
   if (s.start_charge && s.cars && s.cars[0] && s.cars[0].start_charge == null) s.cars[0].start_charge = s.start_charge;
   if (s.cars && s.cars.length) { cars.splice(0, cars.length, ...s.cars); await showCar(Math.min(s.active || 0, cars.length - 1)); }
   else if (s.resetCars) {
@@ -3024,6 +3646,24 @@ function stateFrom(t) {
   s.temp_mode = { "": "weather", weather: "weather", mild: "mild" }[temp.toLowerCase()] || "enter"; s.temp = s.temp_mode === "enter" ? temp : "";
   s.temp_on = take("temp_model") !== "off"; s.hills = take("hills") !== "off"; s.ferries = !take("no_ferries"); s.round_trip = Boolean(take("round_trip"));
   s.prices = { price: text("price"), price_for: take("price_for"), charge_price: text("charge_price"), charge_price_for: take("charge_price_for") };      // read once the currency and units are set
+  const rawPayload = take("payload"), rawPax = take("passengers"), rawPaxW = take("passenger_weight"), rawCargo = take("cargo");
+  const parseW = raw => {
+    if (raw == null || raw === "") return { v: "", u: "" };
+    const m = /^\s*(\d+(?:\.\d+)?)\s*(kg|kgs|lb|lbs|st|stone|stones)?\s*$/i.exec(String(raw));
+    if (!m) return { v: String(raw), u: "" };
+    const u = (m[2] || "").toLowerCase();
+    return { v: m[1], u: u.startsWith("st") ? "st" : u.startsWith("lb") ? "lb" : u.startsWith("kg") ? "kg" : "" };
+  };
+  if (rawPayload != null && rawPayload !== "") {
+    const p = parseW(rawPayload);
+    s.load_mode = "flat"; s.load_unit = p.u || "kg"; s.payload = p.v;
+    s.passengers = ""; s.passenger_weight = ""; s.cargo = "";
+  } else if (rawPax != null || rawPaxW != null || rawCargo != null) {
+    const pw = parseW(rawPaxW), cg = parseW(rawCargo);
+    s.load_mode = "people"; s.load_unit = pw.u || cg.u || "kg";
+    s.passengers = rawPax != null ? String(rawPax) : "";
+    s.passenger_weight = pw.v; s.cargo = cg.v; s.payload = "";
+  }
   for (const k of TRIP_FIELDS) if (!(k in s)) s[k] = text(k) || (USUAL[k] ?? "");
   Object.assign(s.prefs, { suggest: !take("no_suggest"), charge_to: text("charge_to"), min_charger_kw: text("min_charger_kw"), home: text("home") || prefs.home });
   for (const g of take("grade") || []) s.prefs.grades[g.split("-")[0]] = g;
@@ -5173,10 +5813,12 @@ async function loadRoadTrip(id, btn = null) {
       el("depart").value = `${when[1]}T${when[2] || "00:00"}`;
       departFromRoadTrip = true;
       showTemp();
+  showLoad();
     } else if (departFromRoadTrip) {
       el("depart").value = "";
       departFromRoadTrip = false;
       showTemp();
+  showLoad();
     }
     const hadAuto = ownPrices.some(x => x.fromRoadTrip || x.fromDemo);
     let pricesChanged = hadAuto;
@@ -5252,7 +5894,14 @@ if (window.location && window.location.protocol === "file:") {      // opened by
 }
 syncThemeToggle();
 syncFullscreenButton();
-if (window.addEventListener) window.addEventListener("message", handleParentMessage);
+initGuideUi();
+if (window.addEventListener) {
+  window.addEventListener("message", handleParentMessage);
+  window.addEventListener("keydown", e => {
+    const pop = el("guidePop");
+    if (e && e.key === "Escape" && pop && !pop.hidden) closeGuideOverlay();
+  });
+}
 document.addEventListener("fullscreenchange", () => {
   if (window.parent && window.parent !== window) return;
   const active = Boolean(document.fullscreenElement);
@@ -5274,8 +5923,12 @@ guard(async () => {
   applyPublicConfig(rates);
   demosList = Array.isArray(demos) ? demos : [];
   explainTopics = topics && typeof topics === "object" ? topics : {};
-  for (const p of presets) if (p && p.id) presetKinds[p.id] = p.kind || "";
-  fill(el("preset"), presets.map(p => ({ value: p.id, text: p.kind === "bicycle" ? `${p.label} (~${p.kcal_per_km || 22} kcal/km)` : p.mpg > 0 ? `${p.label} (~${(235.214583 / p.mpg).toFixed(1)} L/100 km · ${p.mpg} MPG)` : p.label })));
+  for (const p of presets) if (p && p.id) { presetKinds[p.id] = p.kind || ""; presetMeta[p.id] = p; }
+  fill(el("preset"), presets.map(p => ({ value: p.id, text: p.kind === "bicycle"
+    ? `${p.label} (~${p.kcal_per_km || 22} kcal/km)`
+    : p.kind === "electric" && p.kwh_per_100km
+    ? `${p.label} (~${p.kwh_per_100km} kWh/100 km · ${p.tank_l} kWh)`
+    : p.mpg > 0 ? `${p.label} (~${(235.214583 / p.mpg).toFixed(1)} L/100 km · ${p.mpg} MPG)` : p.label })));
   if (found && found.version !== VERSION) notice("Drive Well was updated since it was started, so parts of this page won't work. Stop it with Ctrl-C in its Terminal window, start it again, then reload this page.");
   el("currency").replaceChildren(new Option("Currency where you start", ""), ...rates.currencies.map(c => new Option(currencyName(c), c)));
   await restore();

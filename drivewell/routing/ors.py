@@ -152,6 +152,7 @@ def route(
     with_geometry: bool = False,
     ferries: bool = True,
     bicycle: bool = False,
+    motorcycle: str | None = None,
 ) -> Route:
     """Route via OpenRouteService v2 GeoJSON, extracting 3D elevation, waycategory, and tolls."""
     if len(places) < 2:
@@ -174,8 +175,13 @@ def route(
         "instructions": False,
         "extra_info": ["waycategory", "tollways"],
     }
+    avoid: list[str] = []
     if not ferries:
-        body["options"] = {"avoid_features": ["ferries"]}
+        avoid.append("ferries")
+    if motorcycle == "motor_scooter":
+        avoid.append("highways")
+    if avoid:
+        body["options"] = {"avoid_features": avoid}
 
     progress.step("Finding the route")
     try:

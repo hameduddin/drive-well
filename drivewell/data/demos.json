@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "saved_on": "2026-12-12",
   "demos": [
     {
@@ -114,6 +114,20 @@
         "vehicle": "2024 Tesla Model Y Long Range AWD (Automatic (A1))",
         "vehicle_class": "suv",
         "vehicle_kind": "electric",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 0.0,
+          "fuel_mean_kg": 0.0,
+          "fuel_end_kg": 0.0,
+          "total_load_kg": 75.0,
+          "delta_kg": 0.0,
+          "vehicle_weight_kg": 1900,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "electricity",
           "kind": "electricity",
@@ -182,7 +196,8 @@
           "cold_starts": null,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
@@ -199,7 +214,45 @@
               "g_per_kwh": 562,
               "what": "CO power plants, 2023"
             }
-          ]
+          ],
+          "passengers": 1,
+          "per_passenger_kg": 58.6,
+          "per_passenger": "59 kg",
+          "per_passenger_per_distance": 149,
+          "non_exhaust": {
+            "pm25_g": 4.112,
+            "pm10_g": 6.87,
+            "pm25_mg_per_km": 10.5,
+            "pm10_mg_per_km": 17.5,
+            "tire_pm25_g": 1.959,
+            "brake_pm25_g": 0.131,
+            "road_pm25_g": 2.023,
+            "tire_pm10_g": 2.786,
+            "brake_pm10_g": 0.338,
+            "road_pm10_g": 3.746,
+            "regen_brake_reduction_pct": 75
+          },
+          "pollutants": {
+            "standard": "zero tailpipe",
+            "standard_assumed": false,
+            "nox_g": 0.0,
+            "pm25_g": 0.0,
+            "co_g": 0.0,
+            "voc_g": 0.0,
+            "cold_start_nox_g": 0.0,
+            "total_pm25_g": 4.112
+          },
+          "manufacturing": {
+            "kg": 25.74,
+            "g_per_km": 65.7,
+            "vehicle_kg": 8200,
+            "battery_kg": 7562,
+            "lifetime_km": 240000,
+            "amount": "26 kg"
+          },
+          "lifecycle_kg": 84.34,
+          "lifecycle": "84 kg",
+          "lifecycle_per_distance": 215
         },
         "weather": [
           {
@@ -408,6 +461,12 @@
             "verified": null
           },
           {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
             "id": "epa-copy-full",
             "title": "Copy of EPA's vehicle data, all columns, records to January 2025 (GitHub: jhernandez4/vehicles_dataset)",
             "url": "https://github.com/jhernandez4/vehicles_dataset/tree/67cd8c9c87b24272805cf44af7e124d32186f6ad",
@@ -448,6 +507,12 @@
             "title": "Our World in Data / Ember: life-cycle carbon intensity of electricity, 2022-2025 (CC BY 4.0)",
             "url": "https://github.com/owid/energy-data",
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -815,8 +880,16 @@
           "cost": "charging",
           "co2": "temperature"
         },
+        "commute": null,
         "reorder": null,
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=39.739200%2C-104.990300&destination=39.063900%2C-108.550600&travelmode=driving",
@@ -1009,6 +1082,20 @@
         "vehicle": "Bicycle (human-powered, carb-fueled)",
         "vehicle_class": "bicycle",
         "vehicle_kind": "bicycle",
+        "load": {
+          "mode": "people",
+          "passengers": null,
+          "passenger_weight_kg": null,
+          "cargo_kg": 0.0,
+          "payload_kg": 0.0,
+          "fuel_start_kg": 0.0,
+          "fuel_mean_kg": 0.0,
+          "fuel_end_kg": 0.0,
+          "total_load_kg": 0.0,
+          "delta_kg": 0.0,
+          "vehicle_weight_kg": 85.0,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "cyclist carbs (food calories)",
           "kind": "carbs",
@@ -1060,7 +1147,8 @@
           "cold_starts": null,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
@@ -1071,7 +1159,45 @@
           "exhaust_per_distance": 0,
           "total_per_distance": 17,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 1.11,
+          "per_passenger": "1.1 kg",
+          "per_passenger_per_distance": 17,
+          "non_exhaust": {
+            "pm25_g": 0.026,
+            "pm10_g": 0.045,
+            "pm25_mg_per_km": 0.4,
+            "pm10_mg_per_km": 0.7,
+            "tire_pm25_g": 0.019,
+            "brake_pm25_g": 0.006,
+            "road_pm25_g": 0.0,
+            "tire_pm10_g": 0.032,
+            "brake_pm10_g": 0.013,
+            "road_pm10_g": 0.0,
+            "regen_brake_reduction_pct": 0
+          },
+          "pollutants": {
+            "standard": "zero tailpipe",
+            "standard_assumed": false,
+            "nox_g": 0.0,
+            "pm25_g": 0.0,
+            "co_g": 0.0,
+            "voc_g": 0.0,
+            "cold_start_nox_g": 0.0,
+            "total_pm25_g": 0.026
+          },
+          "manufacturing": {
+            "kg": 0.43,
+            "g_per_km": 6.7,
+            "vehicle_kg": 100,
+            "battery_kg": 0,
+            "lifetime_km": 15000,
+            "amount": "0.4 kg"
+          },
+          "lifecycle_kg": 1.54,
+          "lifecycle": "1.5 kg",
+          "lifecycle_per_distance": 24
         },
         "weather": [
           {
@@ -1255,6 +1381,12 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "jeukendrup-2014",
@@ -1838,10 +1970,18 @@
           "cost": "hills",
           "co2": "hills"
         },
+        "commute": null,
         "reorder": {
           "why": null
         },
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=37.806500%2C-122.465000&destination=37.806500%2C-122.465000&waypoints=37.859100%2C-122.485300%7C37.923500%2C-122.596500&travelmode=bicycling",
@@ -2001,6 +2141,20 @@
         "vehicle": "2018 Skoda Octavia (Petrol, about 115 kW, average of 85,604 sold, Europe)",
         "vehicle_class": "car",
         "vehicle_kind": "fuel",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 37.2,
+          "fuel_mean_kg": 23.6,
+          "fuel_end_kg": 4.7,
+          "total_load_kg": 98.6,
+          "delta_kg": -10.7,
+          "vehicle_weight_kg": 1311.0,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "premium gasoline (91 AKI / 95 RON)",
           "kind": "gasoline",
@@ -2016,13 +2170,13 @@
           "source": "average European rating of the cars sold, 5.39 L/100 km (NEDC test), multiplied by 1.30 to match EPA's test method",
           "as_of": null,
           "original": null,
-          "vs_rated": -0.242,
+          "vs_rated": -0.24,
           "figures": "7.9 city / 5.9 highway / 7 combined L/100 km",
           "details": "average European rating of the cars sold, 5.39 L/100 km (NEDC test), multiplied by 1.30 to match EPA's test method; city and highway estimated from the combined figure",
           "used": "9.2 L/100 km on this trip, 24% worse than the combined figure, from road speeds, traffic, hills, wind and rain"
         },
         "energy": {
-          "amount": 97.2,
+          "amount": 96.93,
           "unit": "L"
         },
         "effects": {
@@ -2045,13 +2199,13 @@
           {
             "label": "under 50 km/h",
             "distance": 26.0,
-            "energy": 5.24,
+            "energy": 5.16,
             "kwh": 0.0
           },
           {
             "label": "105+ km/h",
             "distance": 1028.0,
-            "energy": 91.96,
+            "energy": 91.77,
             "kwh": 0.0
           }
         ],
@@ -2065,18 +2219,57 @@
           "cold_starts": 1,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
-          "exhaust_kg": 227.4,
-          "total_kg": 287.74,
+          "exhaust_kg": 226.78,
+          "total_kg": 286.96,
           "exhaust": "227 kg",
-          "total": "288 kg",
-          "exhaust_per_distance": 216,
-          "total_per_distance": 273,
+          "total": "287 kg",
+          "exhaust_per_distance": 215,
+          "total_per_distance": 272,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 286.96,
+          "per_passenger": "287 kg",
+          "per_passenger_per_distance": 272,
+          "non_exhaust": {
+            "pm25_g": 8.244,
+            "pm10_g": 14.327,
+            "pm25_mg_per_km": 7.8,
+            "pm10_mg_per_km": 13.6,
+            "tire_pm25_g": 3.619,
+            "brake_pm25_g": 0.838,
+            "road_pm25_g": 3.788,
+            "tire_pm10_g": 5.147,
+            "brake_pm10_g": 2.166,
+            "road_pm10_g": 7.014,
+            "regen_brake_reduction_pct": 0
+          },
+          "pollutants": {
+            "standard": "Euro 6d / US Tier 3 (2018+)",
+            "standard_assumed": false,
+            "nox_g": 42.92,
+            "pm25_g": 1.607,
+            "co_g": 436.46,
+            "voc_g": 30.48,
+            "cold_start_nox_g": 0.26,
+            "total_pm25_g": 9.851
+          },
+          "manufacturing": {
+            "kg": 28.55,
+            "g_per_km": 27.1,
+            "vehicle_kg": 6500,
+            "battery_kg": 0,
+            "lifetime_km": 240000,
+            "amount": "29 kg"
+          },
+          "lifecycle_kg": 315.51,
+          "lifecycle": "316 kg",
+          "lifecycle_per_distance": 299
         },
         "weather": [
           {
@@ -2181,7 +2374,7 @@
             "country": "DE",
             "region": null,
             "distance": 622.0,
-            "energy": 57.09,
+            "energy": 57.02,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -2196,14 +2389,14 @@
               "amount": 1.74,
               "unit": "L"
             },
-            "cost_local": 99.34,
-            "cost": 99.34
+            "cost_local": 99.22,
+            "cost": 99.22
           },
           {
             "country": "FR",
             "region": "IDF",
             "distance": 432.0,
-            "energy": 40.11,
+            "energy": 39.92,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -2218,8 +2411,8 @@
               "amount": 1.82,
               "unit": "L"
             },
-            "cost_local": 73.0,
-            "cost": 73.0
+            "cost_local": 72.65,
+            "cost": 72.65
           }
         ],
         "grades": [
@@ -2353,11 +2546,11 @@
           }
         ],
         "extras": [],
-        "total_cost": 172.33,
+        "total_cost": 171.86,
         "cost": {
-          "estimate": 172.33,
-          "low": 172.33,
-          "high": 172.33,
+          "estimate": 171.86,
+          "low": 171.86,
+          "high": 171.86,
           "currency": "EUR"
         },
         "road_charges": [],
@@ -2380,16 +2573,16 @@
             "where": "384 km",
             "distance": 383.9,
             "suggested": true,
-            "bought": 36.16,
-            "bought_share": 0.723,
-            "level_before_share": 0.277,
+            "bought": 36.1,
+            "bought_share": 0.722,
+            "level_before_share": 0.278,
             "level_after_share": 1.0,
             "grade": "Super E10 (95 RON, E10, DIN EN 228)",
             "country": "DE",
             "yours": null,
             "station": "node/2000",
             "unit_price": 1.74,
-            "cost": 62.91,
+            "cost": 62.82,
             "lat": 50.59823,
             "lon": 9.80918,
             "virtual": false,
@@ -2402,16 +2595,16 @@
             "where": "606 km",
             "distance": 606.0,
             "suggested": true,
-            "bought": 17.29,
-            "bought_share": 0.346,
-            "level_before_share": 0.609,
-            "level_after_share": 0.955,
+            "bought": 17.08,
+            "bought_share": 0.342,
+            "level_before_share": 0.61,
+            "level_after_share": 0.951,
             "grade": "Super E10 (95 RON, E10, DIN EN 228)",
             "country": "DE",
             "yours": null,
             "station": "node/2001",
             "unit_price": 1.74,
-            "cost": 30.09,
+            "cost": 29.73,
             "lat": 49.42516,
             "lon": 7.71119,
             "virtual": false,
@@ -2423,9 +2616,15 @@
         "charging": null,
         "plug_in": null,
         "bike": null,
-        "pump_cost": 93.0,
+        "pump_cost": 92.55,
         "notes": [],
         "references": [
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
+          },
           {
             "id": "barth-2008",
             "title": "Barth & Boriboonsomsin (2008), Real-world CO2 impacts of traffic congestion",
@@ -2449,6 +2648,18 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "epa-test-cars",
@@ -2485,6 +2696,12 @@
             "title": "Drive Well fuel grade table (sources per country inside)",
             "url": null,
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -2728,10 +2945,10 @@
               "id": "speed",
               "name": "Motorway speed",
               "value": "98% of the way above 100 km/h",
-              "cost_change": 42.89,
-              "cost_share": 0.331,
-              "co2_change_kg": 71.56,
-              "co2_share": 0.331
+              "cost_change": 42.84,
+              "cost_share": 0.332,
+              "co2_change_kg": 71.48,
+              "co2_share": 0.332
             },
             {
               "usual": "still air",
@@ -2740,9 +2957,9 @@
               "id": "wind",
               "name": "Wind",
               "value": "headwind on balance",
-              "cost_change": 11.12,
+              "cost_change": 11.11,
               "cost_share": 0.069,
-              "co2_change_kg": 18.56,
+              "co2_change_kg": 18.55,
               "co2_share": 0.069
             },
             {
@@ -2752,9 +2969,9 @@
               "id": "temperature",
               "name": "Temperature",
               "value": "5°C on average (2°C to 7°C)",
-              "cost_change": 5.72,
+              "cost_change": 5.71,
               "cost_share": 0.034,
-              "co2_change_kg": 9.55,
+              "co2_change_kg": 9.54,
               "co2_share": 0.034
             },
             {
@@ -2764,10 +2981,10 @@
               "id": "traffic",
               "name": "Time of day",
               "value": "leaving Mon 08:00",
-              "cost_change": 4.86,
-              "cost_share": 0.029,
-              "co2_change_kg": 8.05,
-              "co2_share": 0.029
+              "cost_change": 4.68,
+              "cost_share": 0.028,
+              "co2_change_kg": 7.75,
+              "co2_share": 0.028
             },
             {
               "usual": "7.1 L/100 km for a typical one",
@@ -2778,7 +2995,7 @@
               "value": "7 L/100 km rated",
               "cost_change": -3.03,
               "cost_share": -0.017,
-              "co2_change_kg": -5.06,
+              "co2_change_kg": -5.07,
               "co2_share": -0.017
             },
             {
@@ -2801,8 +3018,16 @@
           "cost": "speed",
           "co2": "speed"
         },
+        "commute": null,
         "reorder": null,
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=52.520000%2C13.405000&destination=48.856600%2C2.352200&travelmode=driving",
@@ -3047,6 +3272,20 @@
         "vehicle": "2020 Honda Civic 4Dr (Automatic (variable gear ratios))",
         "vehicle_class": "car",
         "vehicle_kind": "fuel",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 37.2,
+          "fuel_mean_kg": 32.7,
+          "fuel_end_kg": 28.4,
+          "total_load_kg": 107.7,
+          "delta_kg": -1.6,
+          "vehicle_weight_kg": 1450,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "regular gasoline",
           "kind": "gasoline",
@@ -3062,13 +3301,13 @@
           "source": "EPA rating",
           "as_of": null,
           "original": null,
-          "vs_rated": -0.213,
+          "vs_rated": -0.212,
           "figures": "7.8 city / 6.2 highway / 7.1 combined L/100 km",
           "details": "EPA rating",
           "used": "9.1 L/100 km on this trip, 21% worse than the combined figure, from road speeds, traffic, hills, wind and rain"
         },
         "energy": {
-          "amount": 11.87,
+          "amount": 11.86,
           "unit": "L"
         },
         "effects": {
@@ -3108,18 +3347,57 @@
           "cold_starts": 2,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
-          "exhaust_kg": 27.76,
-          "total_kg": 35.13,
+          "exhaust_kg": 27.74,
+          "total_kg": 35.1,
           "exhaust": "28 kg",
           "total": "35 kg",
           "exhaust_per_distance": 212,
           "total_per_distance": 268,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 35.1,
+          "per_passenger": "35 kg",
+          "per_passenger_per_distance": 268,
+          "non_exhaust": {
+            "pm25_g": 1.379,
+            "pm10_g": 2.548,
+            "pm25_mg_per_km": 10.5,
+            "pm10_mg_per_km": 19.5,
+            "tire_pm25_g": 0.546,
+            "brake_pm25_g": 0.312,
+            "road_pm25_g": 0.521,
+            "tire_pm10_g": 0.776,
+            "brake_pm10_g": 0.807,
+            "road_pm10_g": 0.966,
+            "regen_brake_reduction_pct": 0
+          },
+          "pollutants": {
+            "standard": "Euro 6d / US Tier 3 (2018+)",
+            "standard_assumed": false,
+            "nox_g": 7.1,
+            "pm25_g": 0.264,
+            "co_g": 87.33,
+            "voc_g": 7.31,
+            "cold_start_nox_g": 0.26,
+            "total_pm25_g": 1.643
+          },
+          "manufacturing": {
+            "kg": 3.55,
+            "g_per_km": 27.1,
+            "vehicle_kg": 6500,
+            "battery_kg": 0,
+            "lifetime_km": 240000,
+            "amount": "3.5 kg"
+          },
+          "lifecycle_kg": 38.65,
+          "lifecycle": "39 kg",
+          "lifecycle_per_distance": 295
         },
         "weather": [
           {
@@ -3224,7 +3502,7 @@
             "country": "US",
             "region": "CA",
             "distance": 131.0,
-            "energy": 11.87,
+            "energy": 11.86,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -3239,8 +3517,8 @@
               "amount": 1.176,
               "unit": "L"
             },
-            "cost_local": 13.95,
-            "cost": 13.95
+            "cost_local": 13.94,
+            "cost": 13.94
           }
         ],
         "grades": [
@@ -3302,11 +3580,11 @@
         ],
         "stations": null,
         "extras": [],
-        "total_cost": 13.95,
+        "total_cost": 13.94,
         "cost": {
-          "estimate": 13.95,
-          "low": 13.95,
-          "high": 13.95,
+          "estimate": 13.94,
+          "low": 13.94,
+          "high": 13.94,
           "currency": "USD"
         },
         "road_charges": [],
@@ -3318,7 +3596,7 @@
           "start_share": 1.0,
           "range": null,
           "reserve": 6.25,
-          "arrive": 38.13,
+          "arrive": 38.14,
           "arrive_share": 0.763,
           "needs_refuel": false,
           "warnings": []
@@ -3330,6 +3608,12 @@
         "pump_cost": 0.0,
         "notes": [],
         "references": [
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
+          },
           {
             "id": "barth-2008",
             "title": "Barth & Boriboonsomsin (2008), Real-world CO2 impacts of traffic congestion",
@@ -3353,6 +3637,18 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "epa-copy-full",
@@ -3389,6 +3685,12 @@
             "title": "Drive Well fuel grade table (sources per country inside)",
             "url": null,
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -4100,7 +4402,7 @@
               "id": "price",
               "name": "Fuel price",
               "value": "$1.176/L",
-              "cost_change": 4.08,
+              "cost_change": 4.07,
               "cost_share": 0.413,
               "co2_change_kg": 0.0,
               "co2_share": 0.0
@@ -4114,7 +4416,7 @@
               "value": "7.1 L/100 km rated",
               "cost_change": -6.58,
               "cost_share": -0.321,
-              "co2_change_kg": -16.57,
+              "co2_change_kg": -16.56,
               "co2_share": -0.321
             },
             {
@@ -4124,9 +4426,9 @@
               "id": "traffic",
               "name": "Time of day",
               "value": "leaving Mon 08:00",
-              "cost_change": 2.17,
+              "cost_change": 2.16,
               "cost_share": 0.184,
-              "co2_change_kg": 5.47,
+              "co2_change_kg": 5.45,
               "co2_share": 0.184
             }
           ],
@@ -4139,10 +4441,18 @@
           "cost": "price",
           "co2": "car"
         },
+        "commute": null,
         "reorder": {
           "why": null
         },
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=34.010000%2C-118.496000&destination=33.941600%2C-118.408500&waypoints=34.052200%2C-118.243700%7C34.147800%2C-118.144500%7C33.770100%2C-118.193700&travelmode=driving",
@@ -4317,13 +4627,27 @@
         "vehicle": "2022 Toyota RAV4 (Automatic (S8))",
         "vehicle_class": "suv",
         "vehicle_kind": "fuel",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 48.4,
+          "fuel_mean_kg": 34.9,
+          "fuel_end_kg": 22.5,
+          "total_load_kg": 109.9,
+          "delta_kg": -9.7,
+          "vehicle_weight_kg": 1900,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "regular gasoline",
           "kind": "gasoline",
           "explained": "regular gasoline: 87 AKI, the octane number on US and Canadian pumps, which is about 91 RON, the number on most other pumps (ordinary grades from 89 RON are accepted too)"
         },
         "consumption": {
-          "value": 7.8,
+          "value": 7.7,
           "unit": "L/100 km",
           "rated": 7.8,
           "city": 8.7,
@@ -4332,13 +4656,13 @@
           "source": "EPA rating",
           "as_of": null,
           "original": null,
-          "vs_rated": 0.011,
+          "vs_rated": 0.012,
           "figures": "8.7 city / 6.7 highway / 7.8 combined L/100 km",
           "details": "EPA rating",
-          "used": "7.8 L/100 km on this trip, 1% better than the combined figure, from road speeds, traffic, hills, wind and rain"
+          "used": "7.7 L/100 km on this trip, 1% better than the combined figure, from road speeds, traffic, hills, wind and rain"
         },
         "energy": {
-          "amount": 34.89,
+          "amount": 34.85,
           "unit": "L"
         },
         "effects": {
@@ -4361,19 +4685,19 @@
           {
             "label": "under 50 km/h",
             "distance": 27.0,
-            "energy": 4.05,
+            "energy": 4.04,
             "kwh": 0.0
           },
           {
             "label": "80-105 km/h",
             "distance": 35.0,
-            "energy": 1.74,
+            "energy": 1.73,
             "kwh": 0.0
           },
           {
             "label": "105+ km/h",
             "distance": 388.0,
-            "energy": 29.11,
+            "energy": 29.08,
             "kwh": 0.0
           }
         ],
@@ -4387,18 +4711,57 @@
           "cold_starts": 1,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
-          "exhaust_kg": 81.64,
-          "total_kg": 103.3,
+          "exhaust_kg": 81.54,
+          "total_kg": 103.18,
           "exhaust": "82 kg",
           "total": "103 kg",
           "exhaust_per_distance": 181,
-          "total_per_distance": 230,
+          "total_per_distance": 229,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 103.18,
+          "per_passenger": "103 kg",
+          "per_passenger_per_distance": 229,
+          "non_exhaust": {
+            "pm25_g": 5.278,
+            "pm10_g": 9.306,
+            "pm25_mg_per_km": 11.7,
+            "pm10_mg_per_km": 20.7,
+            "tire_pm25_g": 2.274,
+            "brake_pm25_g": 0.693,
+            "road_pm25_g": 2.311,
+            "tire_pm10_g": 3.234,
+            "brake_pm10_g": 1.792,
+            "road_pm10_g": 4.279,
+            "regen_brake_reduction_pct": 0
+          },
+          "pollutants": {
+            "standard": "Euro 6d / US Tier 3 (2018+)",
+            "standard_assumed": false,
+            "nox_g": 16.33,
+            "pm25_g": 0.612,
+            "co_g": 168.15,
+            "voc_g": 11.81,
+            "cold_start_nox_g": 0.07,
+            "total_pm25_g": 5.89
+          },
+          "manufacturing": {
+            "kg": 15.37,
+            "g_per_km": 34.2,
+            "vehicle_kg": 8200,
+            "battery_kg": 0,
+            "lifetime_km": 240000,
+            "amount": "15 kg"
+          },
+          "lifecycle_kg": 118.55,
+          "lifecycle": "119 kg",
+          "lifecycle_per_distance": 263
         },
         "weather": [
           {
@@ -4470,14 +4833,14 @@
               "amount": 2.65,
               "unit": "L"
             },
-            "cost_local": 35.02,
-            "cost": 35.02
+            "cost_local": 35.03,
+            "cost": 35.03
           },
           {
             "country": "OM",
             "region": "MA",
             "distance": 310.0,
-            "energy": 21.68,
+            "energy": 21.64,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -4492,18 +4855,18 @@
               "amount": 0.239,
               "unit": "L"
             },
-            "cost_local": 5.18,
-            "cost": 49.49
+            "cost_local": 5.17,
+            "cost": 49.39
           }
         ],
         "grades": [],
         "stations": null,
         "extras": [],
-        "total_cost": 84.51,
+        "total_cost": 84.42,
         "cost": {
-          "estimate": 84.51,
-          "low": 84.51,
-          "high": 84.51,
+          "estimate": 84.42,
+          "low": 84.42,
+          "high": 84.42,
           "currency": "AED"
         },
         "road_charges": [],
@@ -4515,8 +4878,8 @@
           "start_share": 1.0,
           "range": null,
           "reserve": 8.12,
-          "arrive": 30.11,
-          "arrive_share": 0.463,
+          "arrive": 30.15,
+          "arrive_share": 0.464,
           "needs_refuel": false,
           "warnings": []
         },
@@ -4529,6 +4892,12 @@
           "Air conditioning isn't modelled for gasoline and diesel cars, so hot-weather use is likely a bit higher"
         ],
         "references": [
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
+          },
           {
             "id": "barth-2008",
             "title": "Barth & Boriboonsomsin (2008), Real-world CO2 impacts of traffic congestion",
@@ -4546,6 +4915,18 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "epa-copy-full",
@@ -4588,6 +4969,12 @@
             "title": "Frankfurter exchange-rate API, v2 (average of central banks and other official sources)",
             "url": "https://frankfurter.dev/",
             "verified": "2026-12-12"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -4819,9 +5206,9 @@
               "id": "car",
               "name": "Your car",
               "value": "7.8 L/100 km rated",
-              "cost_change": -30.44,
+              "cost_change": -30.41,
               "cost_share": -0.265,
-              "co2_change_kg": -37.43,
+              "co2_change_kg": -37.38,
               "co2_share": -0.266
             },
             {
@@ -4833,7 +5220,7 @@
               "value": "86% of the way above 100 km/h",
               "cost_change": 12.29,
               "cost_share": 0.17,
-              "co2_change_kg": 15.15,
+              "co2_change_kg": 15.16,
               "co2_share": 0.172
             },
             {
@@ -4845,7 +5232,7 @@
               "value": "tailwind on balance",
               "cost_change": -7.04,
               "cost_share": -0.077,
-              "co2_change_kg": -8.61,
+              "co2_change_kg": -8.6,
               "co2_share": -0.077
             },
             {
@@ -4855,9 +5242,9 @@
               "id": "traffic",
               "name": "Time of day",
               "value": "leaving Mon 08:00",
-              "cost_change": 4.06,
+              "cost_change": 4.05,
               "cost_share": 0.05,
-              "co2_change_kg": 4.58,
+              "co2_change_kg": 4.57,
               "co2_share": 0.046
             },
             {
@@ -4891,8 +5278,16 @@
           "cost": "car",
           "co2": "car"
         },
+        "commute": null,
         "reorder": null,
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=25.204800%2C55.270800&destination=23.588000%2C58.382900&travelmode=driving",
@@ -5030,13 +5425,15 @@
               "id": "42153"
             },
             "error": null,
-            "cost": 43.87,
-            "energy_cost": 43.87,
-            "low": 43.87,
-            "high": 43.87,
+            "cost": 43.72,
+            "energy_cost": 43.72,
+            "low": 43.72,
+            "high": 43.72,
+            "distance": 710.0,
+            "distance_unit": "km",
             "cost_per_distance": 0.062,
             "energy": {
-              "amount": 52.01,
+              "amount": 51.82,
               "unit": "L"
             },
             "battery_kwh": null,
@@ -5049,10 +5446,10 @@
               "rated": 7.1,
               "source": "EPA rating"
             },
-            "co2_kg": 153.96,
-            "co2": "154 kg",
-            "exhaust_kg": 121.67,
-            "exhaust": "122 kg",
+            "co2_kg": 153.41,
+            "co2": "153 kg",
+            "exhaust_kg": 121.24,
+            "exhaust": "121 kg",
             "driving_s": 29234,
             "total_s": 29234,
             "stops": 1,
@@ -5141,13 +5538,15 @@
               "id": "47500"
             },
             "error": null,
-            "cost": 37.16,
-            "energy_cost": 37.16,
-            "low": 37.16,
-            "high": 37.16,
+            "cost": 37.18,
+            "energy_cost": 37.18,
+            "low": 37.18,
+            "high": 37.18,
+            "distance": 710.0,
+            "distance_unit": "km",
             "cost_per_distance": 0.052,
             "energy": {
-              "amount": 40.09,
+              "amount": 40.12,
               "unit": "L"
             },
             "battery_kwh": 11.2,
@@ -5160,9 +5559,9 @@
               "rated": 4.9,
               "source": "EPA rating"
             },
-            "co2_kg": 122.05,
+            "co2_kg": 122.13,
             "co2": "122 kg",
-            "exhaust_kg": 93.79,
+            "exhaust_kg": 93.86,
             "exhaust": "94 kg",
             "driving_s": 29234,
             "total_s": 29234,
@@ -5267,6 +5666,8 @@
             "energy_cost": 70.68,
             "low": 70.68,
             "high": 70.68,
+            "distance": 710.0,
+            "distance_unit": "km",
             "cost_per_distance": 0.1,
             "energy": {
               "amount": 173.78,
@@ -5572,7 +5973,8 @@
           "cold_starts": 1,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "notes": [],
         "references": [
@@ -5581,6 +5983,12 @@
             "title": "AAA (May 2026), Temperature Effects on Electric and Hybrid Vehicle Efficiency",
             "url": "https://newsroom.aaa.com/wp-content/uploads/2026/05/Research-Report_EV-vs-Hybrid-Efficiency_17-Apr-26_FINAL_HQ-2-1-2.pdf",
             "verified": "2026-12-11"
+          },
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
           },
           {
             "id": "barth-2008",
@@ -5619,6 +6027,18 @@
             "verified": null
           },
           {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
             "id": "epa-fueleconomy",
             "title": "US EPA/DOE fueleconomy.gov web services",
             "url": "https://www.fueleconomy.gov/feg/ws/index.shtml",
@@ -5647,6 +6067,12 @@
             "title": "Our World in Data / Ember: life-cycle carbon intensity of electricity, 2022-2025 (CC BY 4.0)",
             "url": "https://github.com/owid/energy-data",
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -5722,7 +6148,14 @@
           }
         ],
         "needs": [],
-        "attention": []
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ]
       }
     },
     {
@@ -5843,6 +6276,20 @@
         "vehicle": "2024 Toyota Prius (Automatic (variable gear ratios))",
         "vehicle_class": "car",
         "vehicle_kind": "fuel",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 37.2,
+          "fuel_mean_kg": 28.4,
+          "fuel_end_kg": 19.7,
+          "total_load_kg": 103.4,
+          "delta_kg": -5.9,
+          "vehicle_weight_kg": 1450,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "regular gasoline",
           "kind": "gasoline",
@@ -5861,10 +6308,10 @@
           "vs_rated": -0.205,
           "figures": "4.1 city / 4.2 highway / 4.1 combined L/100 km",
           "details": "EPA rating",
-          "used": "5.2 L/100 km on this trip, 21% worse than the combined figure, from road speeds, traffic, temperature, hills, wind and rain"
+          "used": "5.2 L/100 km on this trip, 20% worse than the combined figure, from road speeds, traffic, temperature, hills, wind and rain"
         },
         "energy": {
-          "amount": 23.63,
+          "amount": 23.6,
           "unit": "L"
         },
         "effects": {
@@ -5887,19 +6334,19 @@
           {
             "label": "under 50 km/h",
             "distance": 26.0,
-            "energy": 1.57,
+            "energy": 1.56,
             "kwh": 0.0
           },
           {
             "label": "80-105 km/h",
             "distance": 221.0,
-            "energy": 10.74,
+            "energy": 10.73,
             "kwh": 0.0
           },
           {
             "label": "105+ km/h",
             "distance": 208.0,
-            "energy": 11.33,
+            "energy": 11.32,
             "kwh": 0.0
           }
         ],
@@ -5913,18 +6360,57 @@
           "cold_starts": 1,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
-          "exhaust_kg": 55.29,
-          "total_kg": 69.96,
+          "exhaust_kg": 55.22,
+          "total_kg": 69.88,
           "exhaust": "55 kg",
           "total": "70 kg",
-          "exhaust_per_distance": 122,
+          "exhaust_per_distance": 121,
           "total_per_distance": 154,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 69.88,
+          "per_passenger": "70 kg",
+          "per_passenger_per_distance": 154,
+          "non_exhaust": {
+            "pm25_g": 3.747,
+            "pm10_g": 6.327,
+            "pm25_mg_per_km": 8.2,
+            "pm10_mg_per_km": 13.9,
+            "tire_pm25_g": 1.752,
+            "brake_pm25_g": 0.19,
+            "road_pm25_g": 1.806,
+            "tire_pm10_g": 2.491,
+            "brake_pm10_g": 0.491,
+            "road_pm10_g": 3.344,
+            "regen_brake_reduction_pct": 60
+          },
+          "pollutants": {
+            "standard": "Euro 6d / US Tier 3 (2018+)",
+            "standard_assumed": false,
+            "nox_g": 12.67,
+            "pm25_g": 0.473,
+            "co_g": 130.64,
+            "voc_g": 9.35,
+            "cold_start_nox_g": 0.21,
+            "total_pm25_g": 4.22
+          },
+          "manufacturing": {
+            "kg": 12.56,
+            "g_per_km": 27.6,
+            "vehicle_kg": 6500,
+            "battery_kg": 128,
+            "lifetime_km": 240000,
+            "amount": "13 kg"
+          },
+          "lifecycle_kg": 82.44,
+          "lifecycle": "82 kg",
+          "lifecycle_per_distance": 181
         },
         "weather": [
           {
@@ -5989,7 +6475,7 @@
             "country": "JP",
             "region": "13",
             "distance": 455.0,
-            "energy": 23.63,
+            "energy": 23.6,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -6004,8 +6490,8 @@
               "amount": 175.0,
               "unit": "L"
             },
-            "cost_local": 4135.4,
-            "cost": 4135.4
+            "cost_local": 4130.85,
+            "cost": 4130.85
           }
         ],
         "grades": [
@@ -6043,11 +6529,11 @@
         ],
         "stations": null,
         "extras": [],
-        "total_cost": 4135.4,
+        "total_cost": 4130.85,
         "cost": {
-          "estimate": 4135.4,
-          "low": 4135.4,
-          "high": 4135.4,
+          "estimate": 4130.85,
+          "low": 4130.85,
+          "high": 4130.85,
           "currency": "JPY"
         },
         "road_charges": [],
@@ -6059,8 +6545,8 @@
           "start_share": 1.0,
           "range": null,
           "reserve": 6.25,
-          "arrive": 26.37,
-          "arrive_share": 0.527,
+          "arrive": 26.4,
+          "arrive_share": 0.528,
           "needs_refuel": false,
           "warnings": []
         },
@@ -6076,6 +6562,12 @@
             "title": "AAA (May 2026), Temperature Effects on Electric and Hybrid Vehicle Efficiency",
             "url": "https://newsroom.aaa.com/wp-content/uploads/2026/05/Research-Report_EV-vs-Hybrid-Efficiency_17-Apr-26_FINAL_HQ-2-1-2.pdf",
             "verified": "2026-12-11"
+          },
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
           },
           {
             "id": "barth-2008",
@@ -6094,6 +6586,18 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "epa-copy-full",
@@ -6136,6 +6640,12 @@
             "title": "Drive Well fuel grade table (sources per country inside)",
             "url": null,
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -6367,9 +6877,9 @@
               "id": "car",
               "name": "Your car",
               "value": "4.1 L/100 km rated",
-              "cost_change": -6231.67,
+              "cost_change": -6224.41,
               "cost_share": -0.601,
-              "co2_change_kg": -105.42,
+              "co2_change_kg": -105.29,
               "co2_share": -0.601
             },
             {
@@ -6379,9 +6889,9 @@
               "id": "speed",
               "name": "Motorway speed",
               "value": "46% of the way above 100 km/h",
-              "cost_change": 353.77,
+              "cost_change": 353.87,
               "cost_share": 0.094,
-              "co2_change_kg": 5.98,
+              "co2_change_kg": 5.99,
               "co2_share": 0.094
             },
             {
@@ -6391,7 +6901,7 @@
               "id": "temperature",
               "name": "Temperature",
               "value": "10°C on average (7°C to 12°C)",
-              "cost_change": 220.16,
+              "cost_change": 219.94,
               "cost_share": 0.056,
               "co2_change_kg": 3.72,
               "co2_share": 0.056
@@ -6403,7 +6913,7 @@
               "id": "wind",
               "name": "Wind",
               "value": "headwind on balance",
-              "cost_change": 153.17,
+              "cost_change": 153.13,
               "cost_share": 0.038,
               "co2_change_kg": 2.59,
               "co2_share": 0.038
@@ -6417,8 +6927,16 @@
           "cost": "car",
           "co2": "car"
         },
+        "commute": null,
         "reorder": null,
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=35.676200%2C139.650300&destination=35.011600%2C135.768100&travelmode=driving",
@@ -6564,6 +7082,20 @@
         "vehicle": "2024 Tesla Model Y Long Range AWD (Automatic (A1))",
         "vehicle_class": "suv",
         "vehicle_kind": "electric",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 0.0,
+          "fuel_mean_kg": 0.0,
+          "fuel_end_kg": 0.0,
+          "total_load_kg": 75.0,
+          "delta_kg": 0.0,
+          "vehicle_weight_kg": 1900,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "electricity",
           "kind": "electricity",
@@ -6632,7 +7164,8 @@
           "cold_starts": null,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
@@ -6649,7 +7182,45 @@
               "g_per_kwh": 100,
               "what": "NZ average, 2025"
             }
-          ]
+          ],
+          "passengers": 1,
+          "per_passenger_kg": 9.82,
+          "per_passenger": "9.8 kg",
+          "per_passenger_per_distance": 20,
+          "non_exhaust": {
+            "pm25_g": 5.717,
+            "pm10_g": 9.679,
+            "pm25_mg_per_km": 11.8,
+            "pm10_mg_per_km": 20.0,
+            "tire_pm25_g": 2.808,
+            "brake_pm25_g": 0.406,
+            "road_pm25_g": 2.503,
+            "tire_pm10_g": 3.994,
+            "brake_pm10_g": 1.05,
+            "road_pm10_g": 4.635,
+            "regen_brake_reduction_pct": 75
+          },
+          "pollutants": {
+            "standard": "zero tailpipe",
+            "standard_assumed": false,
+            "nox_g": 0.0,
+            "pm25_g": 0.0,
+            "co_g": 0.0,
+            "voc_g": 0.0,
+            "cold_start_nox_g": 0.0,
+            "total_pm25_g": 5.717
+          },
+          "manufacturing": {
+            "kg": 31.85,
+            "g_per_km": 65.7,
+            "vehicle_kg": 8200,
+            "battery_kg": 7562,
+            "lifetime_km": 240000,
+            "amount": "32 kg"
+          },
+          "lifecycle_kg": 41.67,
+          "lifecycle": "42 kg",
+          "lifecycle_per_distance": 86
         },
         "weather": [
           {
@@ -6867,6 +7438,12 @@
             "verified": null
           },
           {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
             "id": "epa-copy-full",
             "title": "Copy of EPA's vehicle data, all columns, records to January 2025 (GitHub: jhernandez4/vehicles_dataset)",
             "url": "https://github.com/jhernandez4/vehicles_dataset/tree/67cd8c9c87b24272805cf44af7e124d32186f6ad",
@@ -6907,6 +7484,12 @@
             "title": "Our World in Data / Ember: life-cycle carbon intensity of electricity, 2022-2025 (CC BY 4.0)",
             "url": "https://github.com/owid/energy-data",
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -7264,8 +7847,15 @@
           "cost": "charging",
           "co2": "grid"
         },
+        "commute": null,
         "reorder": null,
         "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          },
           {
             "text": "The NZ electricity price is from 2026-02 (MBIE survey average as reported by Calculate.co.nz, with GST and daily charges): check it against your rate, or enter one.",
             "field": "price_for",
@@ -7474,6 +8064,20 @@
         "vehicle": "2020 Toyota Corolla (Automatic (AV-S10))",
         "vehicle_class": "car",
         "vehicle_kind": "fuel",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 37.2,
+          "fuel_mean_kg": 20.3,
+          "fuel_end_kg": 4.7,
+          "total_load_kg": 95.3,
+          "delta_kg": -13.9,
+          "vehicle_weight_kg": 1450,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "regular gasoline",
           "kind": "gasoline",
@@ -7489,13 +8093,13 @@
           "source": "EPA rating",
           "as_of": null,
           "original": null,
-          "vs_rated": -0.102,
+          "vs_rated": -0.099,
           "figures": "7.6 city / 5.9 highway / 6.9 combined L/100 km",
           "details": "EPA rating",
           "used": "7.7 L/100 km on this trip, 10% worse than the combined figure, from road speeds, traffic, hills, wind and rain"
         },
         "energy": {
-          "amount": 58.18,
+          "amount": 57.95,
           "unit": "L"
         },
         "effects": {
@@ -7518,7 +8122,7 @@
           {
             "label": "under 50 km/h",
             "distance": 38.0,
-            "energy": 5.81,
+            "energy": 5.74,
             "kwh": 0.0
           },
           {
@@ -7530,7 +8134,7 @@
           {
             "label": "105+ km/h",
             "distance": 671.0,
-            "energy": 49.08,
+            "energy": 48.92,
             "kwh": 0.0
           }
         ],
@@ -7544,18 +8148,57 @@
           "cold_starts": 1,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
-          "exhaust_kg": 136.11,
-          "total_kg": 172.22,
+          "exhaust_kg": 135.58,
+          "total_kg": 171.56,
           "exhaust": "136 kg",
           "total": "172 kg",
           "exhaust_per_distance": 180,
-          "total_per_distance": 228,
+          "total_per_distance": 227,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 171.56,
+          "per_passenger": "172 kg",
+          "per_passenger_per_distance": 227,
+          "non_exhaust": {
+            "pm25_g": 6.739,
+            "pm10_g": 11.849,
+            "pm25_mg_per_km": 8.9,
+            "pm10_mg_per_km": 15.7,
+            "tire_pm25_g": 2.913,
+            "brake_pm25_g": 0.845,
+            "road_pm25_g": 2.981,
+            "tire_pm10_g": 4.142,
+            "brake_pm10_g": 2.186,
+            "road_pm10_g": 5.52,
+            "regen_brake_reduction_pct": 0
+          },
+          "pollutants": {
+            "standard": "Euro 6d / US Tier 3 (2018+)",
+            "standard_assumed": false,
+            "nox_g": 27.13,
+            "pm25_g": 1.017,
+            "co_g": 278.03,
+            "voc_g": 19.43,
+            "cold_start_nox_g": 0.07,
+            "total_pm25_g": 7.756
+          },
+          "manufacturing": {
+            "kg": 20.45,
+            "g_per_km": 27.1,
+            "vehicle_kg": 6500,
+            "battery_kg": 0,
+            "lifetime_km": 240000,
+            "amount": "20 kg"
+          },
+          "lifecycle_kg": 192.01,
+          "lifecycle": "192 kg",
+          "lifecycle_per_distance": 254
         },
         "weather": [
           {
@@ -7660,7 +8303,7 @@
             "country": "ZA",
             "region": null,
             "distance": 755.0,
-            "energy": 58.18,
+            "energy": 57.95,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -7675,8 +8318,8 @@
               "amount": 22.5,
               "unit": "L"
             },
-            "cost_local": 1308.96,
-            "cost": 1308.96
+            "cost_local": 1303.96,
+            "cost": 1303.96
           }
         ],
         "grades": [
@@ -7745,11 +8388,11 @@
           }
         ],
         "extras": [],
-        "total_cost": 1308.96,
+        "total_cost": 1303.95,
         "cost": {
-          "estimate": 1308.96,
-          "low": 1308.96,
-          "high": 1308.96,
+          "estimate": 1303.95,
+          "low": 1303.95,
+          "high": 1303.95,
           "currency": "ZAR"
         },
         "road_charges": [],
@@ -7772,16 +8415,16 @@
             "where": "430 km",
             "distance": 430.5,
             "suggested": true,
-            "bought": 14.43,
-            "bought_share": 0.289,
-            "level_before_share": 0.354,
-            "level_after_share": 0.642,
+            "bought": 14.2,
+            "bought_share": 0.284,
+            "level_before_share": 0.355,
+            "level_after_share": 0.639,
             "grade": "ULP 93 (93 RON, E0, SANS 1598)",
             "country": "ZA",
             "yours": null,
             "station": "node/2001",
             "unit_price": 22.5,
-            "cost": 324.59,
+            "cost": 319.58,
             "lat": -33.96612,
             "lon": 22.45722,
             "virtual": false,
@@ -7793,11 +8436,17 @@
         "charging": null,
         "plug_in": null,
         "bike": null,
-        "pump_cost": 324.59,
+        "pump_cost": 319.58,
         "notes": [
           "Air conditioning isn't modelled for gasoline and diesel cars, so hot-weather use is likely a bit higher"
         ],
         "references": [
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
+          },
           {
             "id": "barth-2008",
             "title": "Barth & Boriboonsomsin (2008), Real-world CO2 impacts of traffic congestion",
@@ -7815,6 +8464,18 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "epa-copy-full",
@@ -7851,6 +8512,12 @@
             "title": "Drive Well fuel grade table (sources per country inside)",
             "url": null,
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -8248,9 +8915,9 @@
               "id": "car",
               "name": "Your car",
               "value": "6.9 L/100 km rated",
-              "cost_change": -667.69,
+              "cost_change": -665.07,
               "cost_share": -0.338,
-              "co2_change_kg": -87.85,
+              "co2_change_kg": -87.5,
               "co2_share": -0.338
             },
             {
@@ -8260,22 +8927,22 @@
               "id": "speed",
               "name": "Motorway speed",
               "value": "89% of the way above 100 km/h",
-              "cost_change": 197.0,
-              "cost_share": 0.177,
-              "co2_change_kg": 25.92,
-              "co2_share": 0.177
+              "cost_change": 196.6,
+              "cost_share": 0.178,
+              "co2_change_kg": 25.87,
+              "co2_share": 0.178
             },
             {
               "usual": "no traffic",
               "rarity": "usual",
-              "detail": "traffic costs more than for 23 of the 24 hours you could leave at; leaving around 20:00 would save 4%",
+              "detail": "traffic costs more than for 23 of the 24 hours you could leave at; leaving around 22:00 would save 4%",
               "id": "traffic",
               "name": "Time of day",
               "value": "leaving Mon 08:00",
-              "cost_change": 57.17,
-              "cost_share": 0.046,
-              "co2_change_kg": 7.52,
-              "co2_share": 0.046
+              "cost_change": 55.17,
+              "cost_share": 0.044,
+              "co2_change_kg": 7.26,
+              "co2_share": 0.044
             },
             {
               "usual": "still air",
@@ -8284,7 +8951,7 @@
               "id": "wind",
               "name": "Wind",
               "value": "headwind on balance",
-              "cost_change": 40.69,
+              "cost_change": 40.67,
               "cost_share": 0.032,
               "co2_change_kg": 5.35,
               "co2_share": 0.032
@@ -8296,7 +8963,7 @@
               "id": "air",
               "name": "Altitude",
               "value": "thinner air",
-              "cost_change": -13.68,
+              "cost_change": -13.67,
               "cost_share": -0.01,
               "co2_change_kg": -1.8,
               "co2_share": -0.01
@@ -8309,8 +8976,16 @@
           "cost": "car",
           "co2": "car"
         },
+        "commute": null,
         "reorder": null,
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=-33.924900%2C18.424100&destination=-33.960800%2C25.602200&waypoints=-34.035100%2C23.046500&travelmode=driving",
@@ -8511,6 +9186,20 @@
         "vehicle": "2022 Subaru Outback AWD (Automatic (AV-S8))",
         "vehicle_class": "suv",
         "vehicle_kind": "fuel",
+        "load": {
+          "mode": "people",
+          "passengers": 1,
+          "passenger_weight_kg": 75.0,
+          "cargo_kg": 0.0,
+          "payload_kg": 75.0,
+          "fuel_start_kg": 48.4,
+          "fuel_mean_kg": 29.1,
+          "fuel_end_kg": 11.0,
+          "total_load_kg": 104.1,
+          "delta_kg": -15.5,
+          "vehicle_weight_kg": 1900,
+          "vehicle_weight_explicit": false
+        },
         "fuel": {
           "needs": "regular gasoline",
           "kind": "gasoline",
@@ -8526,13 +9215,13 @@
           "source": "EPA rating",
           "as_of": null,
           "original": null,
-          "vs_rated": -0.051,
+          "vs_rated": -0.049,
           "figures": "9 city / 7.1 highway / 8.1 combined L/100 km",
           "details": "EPA rating",
           "used": "8.5 L/100 km on this trip, 5% worse than the combined figure, from road speeds, traffic, hills, wind and rain"
         },
         "energy": {
-          "amount": 50.41,
+          "amount": 50.3,
           "unit": "L"
         },
         "effects": {
@@ -8559,13 +9248,13 @@
           {
             "label": "under 50 km/h",
             "distance": 38.0,
-            "energy": 6.32,
+            "energy": 6.28,
             "kwh": 0.0
           },
           {
             "label": "105+ km/h",
             "distance": 552.0,
-            "energy": 44.09,
+            "energy": 44.02,
             "kwh": 0.0
           }
         ],
@@ -8579,18 +9268,57 @@
           "cold_starts": 1,
           "warmup_fuel": 0.0,
           "warmup_share": 0.0,
-          "trailer": null
+          "trailer": null,
+          "return_depart": null
         },
         "emissions": {
           "ferry": null,
-          "exhaust_kg": 117.94,
-          "total_kg": 149.24,
+          "exhaust_kg": 117.68,
+          "total_kg": 148.91,
           "exhaust": "118 kg",
           "total": "149 kg",
-          "exhaust_per_distance": 200,
-          "total_per_distance": 253,
+          "exhaust_per_distance": 199,
+          "total_per_distance": 252,
           "per": "g/km",
-          "grids": []
+          "grids": [],
+          "passengers": 1,
+          "per_passenger_kg": 148.91,
+          "per_passenger": "149 kg",
+          "per_passenger_per_distance": 252,
+          "non_exhaust": {
+            "pm25_g": 6.781,
+            "pm10_g": 11.896,
+            "pm25_mg_per_km": 11.5,
+            "pm10_mg_per_km": 20.2,
+            "tire_pm25_g": 2.94,
+            "brake_pm25_g": 0.82,
+            "road_pm25_g": 3.021,
+            "tire_pm10_g": 4.181,
+            "brake_pm10_g": 2.121,
+            "road_pm10_g": 5.594,
+            "regen_brake_reduction_pct": 0
+          },
+          "pollutants": {
+            "standard": "Euro 6d / US Tier 3 (2018+)",
+            "standard_assumed": false,
+            "nox_g": 23.0,
+            "pm25_g": 0.862,
+            "co_g": 235.9,
+            "voc_g": 16.56,
+            "cold_start_nox_g": 0.07,
+            "total_pm25_g": 7.643
+          },
+          "manufacturing": {
+            "kg": 20.16,
+            "g_per_km": 34.2,
+            "vehicle_kg": 8200,
+            "battery_kg": 0,
+            "lifetime_km": 240000,
+            "amount": "20 kg"
+          },
+          "lifecycle_kg": 169.07,
+          "lifecycle": "169 kg",
+          "lifecycle_per_distance": 287
         },
         "weather": [
           {
@@ -8679,7 +9407,7 @@
             "country": "CL",
             "region": null,
             "distance": 590.0,
-            "energy": 50.41,
+            "energy": 50.29,
             "kwh": 0.0,
             "battery_cost": 0.0,
             "charging_kwh": 0.0,
@@ -8694,18 +9422,18 @@
               "amount": 1300.0,
               "unit": "L"
             },
-            "cost_local": 65535.15,
-            "cost": 65535.15
+            "cost_local": 65391.15,
+            "cost": 65391.15
           }
         ],
         "grades": [],
         "stations": null,
         "extras": [],
-        "total_cost": 65535.15,
+        "total_cost": 65391.15,
         "cost": {
-          "estimate": 65535.15,
-          "low": 65535.15,
-          "high": 65535.15,
+          "estimate": 65391.15,
+          "low": 65391.15,
+          "high": 65391.15,
           "currency": "CLP"
         },
         "road_charges": [],
@@ -8717,8 +9445,8 @@
           "start_share": 1.0,
           "range": null,
           "reserve": 8.12,
-          "arrive": 14.59,
-          "arrive_share": 0.224,
+          "arrive": 14.7,
+          "arrive_share": 0.226,
           "needs_refuel": false,
           "warnings": []
         },
@@ -8729,6 +9457,12 @@
         "pump_cost": 0.0,
         "notes": [],
         "references": [
+          {
+            "id": "afdc-fuel-properties",
+            "title": "US DOE Alternative Fuels Data Center, Fuel Properties Comparison",
+            "url": "https://afdc.energy.gov/fuels/properties",
+            "verified": "2026-12-15"
+          },
           {
             "id": "barth-2008",
             "title": "Barth & Boriboonsomsin (2008), Real-world CO2 impacts of traffic congestion",
@@ -8746,6 +9480,18 @@
             "title": "Valhalla elevation service (public FOSSGIS server)",
             "url": "https://valhalla.github.io/valhalla/api/elevation/",
             "verified": null
+          },
+          {
+            "id": "emep-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.i-iv Road transport exhaust)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
+          },
+          {
+            "id": "emep-non-exhaust",
+            "title": "EMEP/EEA air pollutant emission inventory guidebook 2023 (1.A.3.b.vi Tyre and brake wear; 1.A.3.b.vii Road abrasion)",
+            "url": "https://www.eea.europa.eu/en/analysis/publications/emep-eea-guidebook-2023",
+            "verified": "2026-12-15"
           },
           {
             "id": "epa-copy-full",
@@ -8776,6 +9522,12 @@
             "title": "EPA test cycles (FTP-75 city average 21.2 mph)",
             "url": "https://www.fueleconomy.gov/feg/fe_test_schedules.shtml",
             "verified": "2026-12-11"
+          },
+          {
+            "id": "icct-lca-2021",
+            "title": "Bieker (ICCT, 2021), A Global Comparison of the Life-Cycle Greenhouse Gas Emissions of Combustion Engine and Electric Passenger Cars",
+            "url": "https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+            "verified": "2026-12-15"
           },
           {
             "id": "jrc-in-use",
@@ -9167,9 +9919,9 @@
               "id": "car",
               "name": "Your car",
               "value": "8.1 L/100 km rated",
-              "cost_change": -20822.9,
+              "cost_change": -20774.65,
               "cost_share": -0.241,
-              "co2_change_kg": -47.42,
+              "co2_change_kg": -47.31,
               "co2_share": -0.241
             },
             {
@@ -9179,10 +9931,10 @@
               "id": "speed",
               "name": "Motorway speed",
               "value": "94% of the way above 100 km/h",
-              "cost_change": 9168.71,
-              "cost_share": 0.163,
-              "co2_change_kg": 20.88,
-              "co2_share": 0.163
+              "cost_change": 9216.81,
+              "cost_share": 0.164,
+              "co2_change_kg": 20.99,
+              "co2_share": 0.164
             },
             {
               "usual": "no traffic",
@@ -9191,9 +9943,9 @@
               "id": "traffic",
               "name": "Time of day",
               "value": "leaving Mon 08:00",
-              "cost_change": 2957.83,
+              "cost_change": 2919.68,
               "cost_share": 0.047,
-              "co2_change_kg": 6.74,
+              "co2_change_kg": 6.65,
               "co2_share": 0.047
             },
             {
@@ -9203,7 +9955,7 @@
               "id": "wind",
               "name": "Wind",
               "value": "tailwind on balance",
-              "cost_change": -3228.66,
+              "cost_change": -3226.37,
               "cost_share": -0.047,
               "co2_change_kg": -7.35,
               "co2_share": -0.047
@@ -9215,9 +9967,9 @@
               "id": "hills",
               "name": "Hills",
               "value": "791 m of climbing",
-              "cost_change": -1435.27,
+              "cost_change": -1428.4,
               "cost_share": -0.021,
-              "co2_change_kg": -3.27,
+              "co2_change_kg": -3.25,
               "co2_share": -0.021
             },
             {
@@ -9227,7 +9979,7 @@
               "id": "air",
               "name": "Altitude",
               "value": "thinner air",
-              "cost_change": -1173.55,
+              "cost_change": -1173.15,
               "cost_share": -0.018,
               "co2_change_kg": -2.67,
               "co2_share": -0.018
@@ -9239,8 +9991,16 @@
           "cost": "car",
           "co2": "car"
         },
+        "commute": null,
         "reorder": null,
-        "attention": [],
+        "attention": [
+          {
+            "text": "The departure, 14 December 2026, is in the past: that day's weather is used, with today's prices.",
+            "field": "depart",
+            "retry": false,
+            "place": null
+          }
+        ],
         "links": {
           "google_maps": {
             "url": "https://www.google.com/maps/dir/?api=1&origin=-33.448900%2C-70.669300&destination=-29.902700%2C-71.251900&waypoints=-33.047200%2C-71.612700&travelmode=driving",

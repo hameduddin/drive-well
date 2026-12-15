@@ -404,12 +404,12 @@ class WebTest(unittest.TestCase):
         self.assertEqual([s["place"] for s in imp_url["trip"]["stops"]], ["Boston, MA", "New York, NY"])
 
     def test_deep_backend_hardening_endpoints(self):
-        # P1 #3: /api/demo strips dead build-time trip_id
+        # /api/demo strips dead build-time trip_id
         status, demo_us = self.get("/api/demo?id=us-ev")
         self.assertEqual(status, 200)
         self.assertNotIn("trip_id", demo_us["result"])
 
-        # P1 #4: Malformed JSON shapes on /api/export return 400 (never 500)
+        # Malformed JSON shapes on /api/export return 400 (never 500)
         for payload in (
             {"format": "gpx", "result": {"fills": [{"lat": 40, "lon": -70}], "energy": "bad"}},
             {"format": "kml", "result": {"cost": "bad"}},
@@ -422,7 +422,7 @@ class WebTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("text", partial_bike)
 
-        # P1 #2: Encrypted / unsupported KMZ returns 400 (never 500)
+        # Encrypted / unsupported KMZ returns 400 (never 500)
         kmz_buf = io.BytesIO()
         with zipfile.ZipFile(kmz_buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("doc.kml", "<kml/>")
@@ -431,11 +431,11 @@ class WebTest(unittest.TestCase):
             status, enc_err = self.post("/api/import", {"name": "enc.kmz", "bytes_b64": kmz_b64})
         self.assertEqual((status, enc_err["kind"]), (400, "input"))
 
-        # P1 #1: Control char / tab in short URL never triggers 500 or network fetch
+        # Control char / tab in short URL never triggers 500 or network fetch
         status, tab_res = self.post("/api/import", {"text": "https://maps.app.goo.gl/foo\tbar", "name": ""})
         self.assertNotEqual(status, 500)
 
-        # P2 #8: Deeply nested JSON returns 400 (RecursionError guard)
+        # Deeply nested JSON returns 400 (RecursionError guard)
         deep = b"[" * 1200 + b"]" * 1200
         conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
         conn.request("POST", "/api/estimate", deep, {"Content-Type": "application/json", "Origin": f"http://127.0.0.1:{self.server.server_port}"})
@@ -445,14 +445,14 @@ class WebTest(unittest.TestCase):
         self.assertEqual(resp.status, 400)
         self.assertIn("JSON", json.loads(body_raw)["error"])
 
-        # P2 #5: Bicycle trip file stand-in validates 15km/h and 1800kcal cleanly
+        # Bicycle trip file stand-in validates 15km/h and 1800kcal cleanly
         bike_toml = 'max_speed = "15km/h"\ntank = "1800kcal"\n\n[[stops]]\nplace = "Boston, MA"\n[[stops]]\nplace = "New York, NY"\n\n[[cars]]\npreset = "bicycle"\n'
         status, bike_imp = self.post("/api/import", {"text": bike_toml, "name": "ride.toml"})
         self.assertEqual(status, 200)
         self.assertIsNone(bike_imp["problem"])
         self.assertEqual(bike_imp["trip"]["cars"][0]["kind"], "bicycle")
 
-        # P2 #6: Invalid preset names field="car" and never leaks 'drivewell presets'
+        # Invalid preset names field="car" and never leaks 'drivewell presets'
         status, bad_preset = self.post("/api/estimate", {"stops": ["Boston, MA", "New York, NY"], "preset": "spaceship"})
         self.assertEqual((status, bad_preset["kind"], bad_preset.get("field")), (400, "input", "car"))
         self.assertNotIn("drivewell", bad_preset["error"].lower())
@@ -621,7 +621,7 @@ class McpTest(unittest.TestCase):
         self.assertIn("internal error", got["content"][0]["text"])
         self.assertNotIn("missing", got["content"][0]["text"])
 
-        # P2 #9: list_presets includes bicycle fields & description, read_trip_file sets openWorldHint=True
+        # list_presets includes bicycle fields & description, read_trip_file sets openWorldHint=True
         by_name = {t["name"]: t for t in mcp.tools()}
         self.assertIn("bicycle", by_name["list_presets"]["description"].lower())
         self.assertTrue(by_name["read_trip_file"]["annotations"]["openWorldHint"])
@@ -630,7 +630,7 @@ class McpTest(unittest.TestCase):
         self.assertGreater(bike_preset["kcal_per_km"], 0)
         self.assertGreater(bike_preset["cruise_kmh"], 0)
 
-        # P1 #4: unhashable goal in order_stops returns input error (not internal error)
+        # Unhashable goal in order_stops returns input error (not internal error)
         bad_goal = self.use("order_stops", stops=["Boston, MA", "Hartford, CT", "New York, NY", "Newark, NJ"], mpg=30, goal=["cost"])
         self.assertTrue(bad_goal["isError"])
         self.assertNotIn("internal error", bad_goal["content"][0]["text"].lower())
@@ -1140,7 +1140,7 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertNotIn("fill", cmp_props)
         self.assertNotIn("no_suggest", cmp_props)
 
-    def test_wave2_cli_demo_explain_explore_links_url_and_exports(self):
+    def test_cli_demo_explain_explore_links_url_and_exports(self):
         # 1. drivewell demo (list, json, snapshot, compare snapshot, save-config, live)
         demo_list = run("demo")
         self.assertIn("North America", demo_list)

@@ -25,11 +25,13 @@ Why this pairing works well at $0/month:
 
 ## Step 1: Deploy the backend to Google Cloud Run (`us-west1`)
 
-From anywhere (or `~/Developer/drive-well`), run:
+From the repository root, run:
 
 ```sh
-~/Developer/drive-well/deploy/cloudrun/deploy.sh
+./deploy/cloudrun/deploy.sh
 ```
+
+To deploy under your own domain or standalone styling without editing the script, override `PUBLIC_HOST`, `THEME` (empty for default styling), `PARENT_URL`, `PARENT_NAME`, or `FRAME_ANCESTORS` in the environment.
 
 The script:
 1. Ensures the Artifact Registry Docker repository (`AR_REPO`, default `cloud-run-source-deploy`) exists in `REGION` (`us-west1`).
@@ -73,7 +75,7 @@ Never commit real keys or paste them into tracked files.
 1. Install dependencies, typecheck, and verify the Workers Free bundle:
 
    ```sh
-   cd ~/Developer/drive-well/deploy/cloudrun/worker
+   cd deploy/cloudrun/worker
    npm install
    npm run typecheck
    npx cf build
@@ -102,7 +104,7 @@ Never commit real keys or paste them into tracked files.
    curl -fsS "https://drivewell.benchwork.ca/api/money"
    ```
 
-   You should see a JSON payload listing supported currencies and rates.
+   You should see a JSON payload listing supported currencies, countries, and app configuration.
 
 ## Notes on cost and billing alerts
 

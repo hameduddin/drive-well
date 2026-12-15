@@ -108,12 +108,26 @@ def heights(shape: list[list[float]], step_m: float) -> list[tuple[float, float]
     return out
 
 
-def _costing(truck: TruckSpec | None) -> tuple[str, dict]:
-    if not truck:
-        return "auto", {}
-    opts = {"height": truck.height_m, "width": truck.width_m, "length": truck.length_m,
-            "weight": truck.weight_t, "axle_count": truck.axles}
-    return "truck", {"truck": {k: v for k, v in opts.items() if v}}
+def _costing(
+    truck: TruckSpec | None,
+    motorcycle: str | None = None,
+    top_speed_kmh: float | None = None,
+) -> tuple[str, dict]:
+    if truck:
+        opts = {"height": truck.height_m, "width": truck.width_m, "length": truck.length_m,
+                "weight": truck.weight_t, "axle_count": truck.axles}
+        return "truck", {"truck": {k: v for k, v in opts.items() if v}}
+    if motorcycle == "motor_scooter":
+        opts: dict = {"use_highways": 0.0}
+        if top_speed_kmh:
+            opts["top_speed"] = max(20, min(120, round(top_speed_kmh)))
+        return "motor_scooter", {"motor_scooter": opts}
+    if motorcycle == "motorcycle":
+        opts = {}
+        if top_speed_kmh:
+            opts["top_speed"] = max(20, min(140, round(top_speed_kmh)))
+        return "motorcycle", ({"motorcycle": opts} if opts else {})
+    return "auto", {}
 
 
 def _trip(body: dict, patience: _Patience) -> dict:
@@ -130,9 +144,9 @@ def _trip(body: dict, patience: _Patience) -> dict:
 
 
 def route(places: list[Place], truck: TruckSpec | None = None, with_geometry: bool = False, ferries: bool = True,
-          trace: set[int] | None = None) -> Route:
+          trace: set[int] | None = None, motorcycle: str | None = None, top_speed_kmh: float | None = None) -> Route:
     """`trace`: look up road details only for these legs (default: all)."""
-    costing, options = _costing(truck)
+    costing, options = _costing(truck, motorcycle=motorcycle, top_speed_kmh=top_speed_kmh)
     if not ferries:      # avoided wherever there is another way
         options = {costing: {**options.get(costing, {}), "use_ferry": 0}}
     body = {"costing": costing, "units": "kilometers", "directions_type": "none"}

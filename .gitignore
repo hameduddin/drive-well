@@ -7,3 +7,4 @@ dist/
 node_modules/
 .cf/
 .cloudflare/
+.ruff_cache/

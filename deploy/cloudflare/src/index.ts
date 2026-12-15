@@ -56,7 +56,8 @@ function sanitizeFrameAncestors(raw: string | undefined): string {
 
 /**
  * Static and read-only GET endpoints served from Cloudflare's edge cache
- * so browsing road trips, demos, references, and presets wakes 0 containers.
+ * so browsing road trips, demos, concept explanations, presets, and theme CSS
+ * wakes 0 containers.
  */
 const CACHEABLE_GET_PATHS = new Set<string>([
   "/api/roadtrips",
@@ -179,8 +180,9 @@ export default {
     }
 
     // Route dynamic requests (/, /api/estimate, /api/compare, /api/explore,
-    // /api/optimize, /api/import, /api/export, /api/suggest, /api/place,
-    // /api/cars, /api/makes, /api/models, /api/options, /api/variants, /healthz)
+    // /api/optimize, /api/import, /api/export, /api/suggest, /api/search,
+    // /api/reverse, /api/cars, /api/years, /api/makes, /api/models, /api/options,
+    // /api/money, /api/countries, /api/fuels, /api/map, /api/sources, /healthz)
     // to a single sticky primary instance so in-memory Your Trip Basis tokens stay valid.
     const container = getContainer(env.DriveWellContainer, PRIMARY_CONTAINER_ID);
     const upstream = await container.fetch(request);

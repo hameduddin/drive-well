@@ -12,8 +12,8 @@ const FRAME_ORIGIN_RE = /^https?:\/\/([a-zA-Z0-9.-]+)(?::(\d+|\*))?$/;
 
 /**
  * Static and read-only GET endpoints served from Cloudflare's edge cache
- * so browsing road trips, demos, references, presets, and theme CSS wakes
- * zero Cloud Run instances.
+ * so browsing road trips, demos, concept explanations, presets, and theme CSS
+ * wakes zero Cloud Run instances.
  */
 const CACHEABLE_GET_PATHS = new Set<string>([
   "/api/roadtrips",

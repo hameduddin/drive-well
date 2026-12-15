@@ -1459,8 +1459,8 @@ class TripTest(unittest.TestCase):
     def test_distance_only(self):
         r = trip.plan_trip(trip.TripRequest(economy=civic(), distance_km=100 * 1.609344, country="US", region="MA",
                                             price=4.0, units="us"))
-        self.assertAlmostEqual(r["energy"]["amount"], 4.0, places=2)  # 100 mi / 25 MPG
-        self.assertEqual(r["cost"]["estimate"], 16.0)
+        self.assertAlmostEqual(r["energy"]["amount"], 4.0, places=2)  # 100 mi / 25 MPG (minus tiny fuel burn-down weight savings)
+        self.assertAlmostEqual(r["cost"]["estimate"], 16.0, delta=0.05)
 
 
 class ReferencesTest(unittest.TestCase):

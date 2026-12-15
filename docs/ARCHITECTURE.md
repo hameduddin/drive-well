@@ -22,7 +22,7 @@ This document describes the internal architecture of Drive Well: its module stru
 |---|---|
 | `__init__.py`, `__main__.py` | Package version (`0.2.0`) and `python3 -m drivewell` entry point (`cli.main()`). |
 | `cli.py` | Argument parser for all 15 subcommands, `_prepare_argv()` negative-value rewriting, `build_request()`, terminal progress display, and CLI formatters. |
-| `api.py` | Shared dict-based API over `cli.build_request()`: type coercion (`typed()`), `estimate()`, `compare()`, `order()` (with `optimizing` lock), `for_page()` (`PAGE = 2`), `money()`, `read_file()`, `write_file()`, `export_result()`, and road-trip catalog adapters. |
+| `api.py` | Shared dict-based API over `cli.build_request()`: type coercion (`typed()`), `estimate()`, `compare()`, `order()` (with `optimizing` lock), `commute_cost()`, `for_page()` (`PAGE = 3`), `money()`, `read_file()`, `write_file()`, `export_result()`, and road-trip catalog adapters. |
 | `trip.py` | End-to-end trip orchestrator (`TripRequest`, `plan_trip()`, `_plan()`, `Display`, `NeedsPrice`). |
 | `web.py` | Multi-threaded stdlib `ThreadingHTTPServer` (`Handler`, `_Server`), static/themed page rendering, JSON and NDJSON streaming API, Host/Origin/proxy-secret checks, `_RateLimiter`, and Turnstile verification. |
 | `mcp.py` | Stdio JSON-RPC 2.0 Model Context Protocol server (`Server`, 10 tools, cancellation, progress notifications). |
@@ -37,16 +37,18 @@ This document describes the internal architecture of Drive Well: its module stru
 | `model.py` | Per-segment fuel, electricity, and cycling energy model (`Conditions`, `Economy`, `Run`, `run()`, `run_plug_in()`, `by_the_hour()`): ORNL speed curves, Barth stop-and-go congestion, truck rule, PHEV battery depletion. |
 | `resistance.py` | Force-based elevation grade, downhill regeneration, altitude air density, headwind/tailwind, and wet-road rolling resistance (`build_path()`, `Path`). |
 | `temperature.py` | Ambient temperature effects (AAA 2026 EV/hybrid curves) and EMEP/EEA COPERT cold-start engine warm-up model. |
+| `load.py` | Vehicle weight dependence (`VehicleLoad`): fuel densities (`FUEL_DENSITY_KG_PER_L`), per-leg sawtooth fuel mass, flat-road rolling + urban braking inertia factor. |
+| `commute.py` | Recurring & calendar-date commuting cost projections (`CommuteSpec`, `estimate_commute()`): weekday/weekend splits, outbound/return times, 12-month ERA5 seasonal weather, and optional summer price adjustment. |
 | `towing.py` | Trailer aerodynamic drag and mass penalties (`Trailer`) plus legal towing speed limits by country/region. |
 | `traffic.py` | Urban speed-reduction curves by traffic level (`none`, `light`, `moderate`, `heavy`) and 24-hour weekday/weekend profiles. |
 | `charging.py` | EV DC fast-charging taper curve, stop overhead (`STOP_MINUTES`), and peak power lookup from `ev_charging.json`. |
 | `refuel.py` | Tank/battery/glycogen level simulation (`Profile`, `simulate()`) and greedy cheapest-first stop suggestion (`suggest()`, `best_plan()`). |
 | `optimize.py` | Multi-stop order optimizer (`optimize()`, `MAX_STOPS = 8`, `MAX_REQUESTS = 60`, goals: `cost`, `co2`, `driving-time`, `total-time`). |
 | `factors.py` | Counterfactual cost and CO2e driver attribution (`Basis`, `explain()`) with rarity rankings against vehicle fleets, 5-year weather, and 24-hour traffic. |
-| `emissions.py` | Tailpipe and well-to-wheel fuel CO2e (UK DESNZ factors) plus country/US-state electricity grid intensity (`grid_co2.json`). |
+| `emissions.py` | Tailpipe and well-to-wheel fuel CO2e (UK DESNZ factors), country/US-state/Canadian-province electricity grid intensity (`grid_co2.json`), non-exhaust tyre/brake/road PM, tailpipe air pollutants (NOx/PM/CO/VOC), and amortized vehicle/battery manufacturing CO2e. |
 | `fuels.py` | Country fuel grade catalog (`fuel_grades.json`), RON/AKI conversion, ethanol/biodiesel descriptions, and cross-country grade matching. |
-| `prices.py` | Unified fuel/electricity price resolution (`FuelPrice`, `OwnPrice`), US EIA API v2 client, and country dispatch. |
-| `world_prices.py` | International price feeds: EU Weekly Oil Bulletin, UK gov.uk, Canada StatCan, Western Australia FuelWatch, Eurostat household electricity, plus static fallback tables (`default_prices.json`, `charging_prices.json`). |
+| `prices.py` | Unified fuel/electricity price resolution (`FuelPrice`, `OwnPrice`), US EIA API v2 client, public charging table (`charging_prices.json`), and country dispatch. |
+| `world_prices.py` | International price feeds: EU Weekly Oil Bulletin, UK gov.uk, Canada StatCan, Western Australia FuelWatch, Eurostat household electricity, plus static fallback table (`default_prices.json`). |
 | `fx.py` | Daily-cached currency conversion via Frankfurter (ECB and wide central-bank rates). |
 | `geo.py` | Geocoding, reverse geocoding, and autocomplete via OpenRouteService Pelias (when keyed) or OpenStreetMap Nominatim and Photon. |
 | `stations.py` | Route-corridor fuel and EV charging station lookups via NextGIS Overpass (if keyed) and `overpass.private.coffee`. |
@@ -70,7 +72,7 @@ This document describes the internal architecture of Drive Well: its module stru
 | `routing/__init__.py` | Router selection and fallback chain: `ors` only (public mode with `DRIVEWELL_ORS_KEY`), `ors -> valhalla -> osrm` (local with `DRIVEWELL_ORS_KEY`), or `valhalla -> osrm` (no key), or explicit `--router` / `DRIVEWELL_ROUTER`. |
 | `routing/base.py` | Shared route dataclasses: `Segment`, `Route`, `TruckSpec`. |
 | `routing/ors.py` | OpenRouteService v2 GeoJSON routing with embedded 3D elevation, waycategory, ferry/tollway flags, truck parameters, and cycling profile. |
-| `routing/valhalla.py` | Valhalla routing (FOSSGIS public server by default), automatic chunking over 1,500 km, `trace_attributes` per-edge speed limits and admin borders, truck costing, and elevation lookup (`heights()`). |
+| `routing/valhalla.py` | Valhalla routing (FOSSGIS public server by default), automatic leg splitting over 1,490 km and `trace_attributes` chunking over 195 km, per-edge speed limits and admin borders, truck costing, and elevation lookup (`heights()`). |
 | `routing/osrm.py` | OSRM fallback car router and distance/time matrix client (`table()`) used by `optimize.py`. |
 | `routing/polyline.py` | Google encoded polyline encoder/decoder (precision 6 for Valhalla). |
 
@@ -78,15 +80,15 @@ This document describes the internal architecture of Drive Well: its module stru
 
 | Path | Contents |
 |---|---|
-| `static/index.html` | Self-contained web UI (HTML, CSS, and vanilla JavaScript with Leaflet map integration; `VERSION = 2`). |
+| `static/index.html` | Self-contained web UI (HTML, CSS, and vanilla JavaScript with Leaflet map integration; `VERSION = 3`). |
 | `static/themes/benchwork.css` | Pluggable visual theme stylesheet layered after base styles when `DRIVEWELL_THEME=benchwork` or `?theme=benchwork` is active. |
 | `data/epa_vehicles.csv.gz` | Offline snapshot of US EPA vehicle ratings (1978 to 2027), restated to the 2008 5-cycle basis. |
 | `data/world_vehicles.csv.gz` | Non-US ratings (Canada NRCan, EU EEA, UK VCA, Open EV Data) normalized to EPA's basis. |
 | `data/ev_charging.json` | Model-specific peak DC fast-charging power and typical taper curve (`LICENSES-open-ev-data.txt`). |
-| `data/fuel_grades.json` | Fuel grades, RON/AKI octane, ethanol/biodiesel blends, and standards for ~45 countries. |
+| `data/fuel_grades.json` | Fuel grades, RON/AKI octane, ethanol/biodiesel blends, and standards for 44 countries. |
 | `data/default_prices.json` | Static fallback fuel and household electricity averages (non-WA Australian AIP entries omitted when `DRIVEWELL_PUBLIC=1`). |
 | `data/charging_prices.json` | Public DC fast-charging price table for 33 countries. |
-| `data/grid_co2.json` | Country life-cycle (Ember/OWID) and US state (EPA eGRID 2023) electricity CO2e intensity. |
+| `data/grid_co2.json` | Country life-cycle (Ember/OWID), US state (EPA eGRID 2023), and Canadian provincial/territorial (ECCC NIR) electricity CO2e intensity. |
 | `data/towing_limits.json` | Legal trailer towing speed limits by country and state/province. |
 | `data/demos.json` | 10 pre-computed example trips with offline snapshots and pre-resolved web form states. |
 | `data/roadtrips.json.gz` | Compressed catalog of 1,134 pre-geocoded driving and cycling routes worldwide. |
@@ -133,7 +135,7 @@ flowchart TD
 
 ### `PAGE` / `VERSION` compatibility protocol
 
-`PAGE = 2` in `drivewell/api.py` and `const VERSION = 2` in `drivewell/static/index.html` must match. The page reads `version` from `GET /api/money` on load and warns if the running backend and cached page differ.
+`PAGE = 3` in `drivewell/api.py` and `const VERSION = 3` in `drivewell/static/index.html` must match. The page reads `version` from `GET /api/money` on load and warns if the running backend and cached page differ.
 
 ### `GET` endpoints
 
@@ -158,7 +160,7 @@ flowchart TD
 | `/api/map` | none | Returns `{"tiles": "<url>", "credit": "<text>"}` from `DRIVEWELL_TILE_URL` / `DRIVEWELL_TILE_CREDIT`. |
 | `/api/sources` | none | Lists all cited references from `references.py`. |
 | `/api/demos` | none | Lists metadata for all 10 offline demos. |
-| `/api/demo` | `id` | Returns one full demo entry (`trip` enriched for page dropdowns, `result` snapshot, navigation `links`). |
+| `/api/demo` | `id` | Returns one full demo entry (`trip` enriched for page dropdowns, `result` snapshot with navigation `links` attached inside `result["links"]`). |
 | `/api/explain` | none | Returns the complete 24-topic glossary indexed for inline web popovers. |
 | `/api/roadtrips` | `q`, `region`, `season`, `theme`, `mode`, `days`, `ev`, `country`, `min_rating`, `sort`, `limit`, `offset` | Filters and paginates the 1,134-route offline catalog plus facet lists. |
 | `/api/roadtrip` | `id`, optional `season_date=1\|true\|yes` | Returns one enriched road trip (`trip`) plus pre-filled planner form `state`. |
@@ -167,14 +169,15 @@ flowchart TD
 
 ### `POST` endpoints
 
-All `POST` routes require `Content-Type: application/json`, a single valid `Content-Length` `<= 600 kB`, and a JSON object body.
+All `POST` routes require `Content-Type: application/json`, reject multiple `Content-Length` headers or bodies `> 600 kB` (an omitted `Content-Length` is treated as `{}`), and expect a JSON object body.
 
 | Path | Request Body | Response |
 |---|---|---|
-| `/api/estimate` | Estimate options (CLI option names with underscores, plus optional `vehicle_id`, `trip`, `season_date`). | `api.for_page()` estimate result (JSON, or NDJSON stream when `Accept: application/x-ndjson`). |
+| `/api/estimate` | Estimate options (CLI option names with underscores, plus optional `vehicle_id`, `variant`, `trip`, `season_date`). | `api.for_page()` estimate result (JSON, or NDJSON stream when `Accept: application/x-ndjson`). |
 | `/api/compare` | Shared trip options + `cars` array (2 to 8 car objects). | `api.for_page()` comparison result (JSON, or NDJSON stream when `Accept: application/x-ndjson`). |
 | `/api/optimize` | Estimate options + `optimize_stops` (`cost`, `co2`, `driving-time`, `total-time`). | Always NDJSON stream. Guarded by `api.optimizing` lock (`409 Conflict` if another optimization is already running). |
 | `/api/explore` | `{"lab": "<name>", "params": {...}}` (or flat parameters alongside `lab`). Supports all 7 labs including `trip` with `token`/`trip_id`. | JSON calculator output (100% offline). |
+| `/api/commute` | `{"trip_id": "...", "mode": "weekly"\|"monthly"\|"annual"\|"dates", "trips": 5, "weekends": 0, "depart_time": "08:00", "return_time": "17:30", "round_trip": true, "seasonal": true, "summer_price_adjust": 0, ...}`. | Commuting cost projection reusing the cached `trip_id` basis (zero extra OSM/routing calls). |
 | `/api/import` | `{"text": "...", "name": "file.ext"}` or `{"bytes_b64": "...", "name": "file.kmz"}`. | Parsed trip/stops payload with resolved vehicle lookup metadata (`found`, `kind`) and any `problem`. |
 | `/api/export` | Either `{"format": "gpx"\|"kml"\|"ics"\|"summary", "result": {...}, "depart": "..."}` or `{"format": "toml"\|"yaml"\|"json", "trip": {...}, "names": [...], "cars": [...]}`. | `{"text": "...", "ext": "..."}` (result export) or `{"text": "..."}` (trip config file). |
 
@@ -240,7 +243,7 @@ Drive Well supports layering visual themes and embedding inside a host website w
   - Non-blocking Google Fonts `<link>` tags (`IBM Plex Sans` + `IBM Plex Mono`, `display=swap`) when `theme == "benchwork"`.
   - `<link rel="stylesheet" href="/themes/<name>.css">`.
   - A tiny synchronous `<script>` that sets `document.documentElement.dataset.themeAdapter`, `data-embed="1"`, and `data-theme="light"|"dark"` (from `?color=` or `localStorage["drivewell-theme"]`) before first paint so there is zero theme flash.
-- **Host back-link & framing CSP:** `DRIVEWELL_PARENT_URL` (validated `http://` or `https://` with no whitespace/control chars) and `DRIVEWELL_PARENT_NAME` are returned by `/api/money` to render `.parent-link` in standalone themed mode. `DRIVEWELL_FRAME_ANCESTORS` (validated `'self'`, `'none'`, or `http(s)://host[:port|*]`) emits `Content-Security-Policy: frame-ancestors ...` on `GET /`.
+- **Host back-link & framing CSP:** `DRIVEWELL_PARENT_URL` (validated `http://` or `https://` with no whitespace/control chars) and `DRIVEWELL_PARENT_NAME` are returned by `/api/money` to render `.parent-link` in standalone themed mode. `DRIVEWELL_FRAME_ANCESTORS` (validated `'self'`, `'none'`, or `http(s)://host[:port|*]`) emits `Content-Security-Policy: frame-ancestors ...` on `GET /` and `GET /index.html`.
 
 ### Embedded iframe mode and `postMessage` contract
 
@@ -250,7 +253,7 @@ Host pages (such as `deploy/benchwork/drivewell.astro`) embed Drive Well with:
 /?theme=benchwork&embed=1&color=light
 ```
 
-When `data-embed="1"` is set, the page hides duplicate `.parent-link` and `#themeToggle` controls and reveals the `#fullscreenBtn` toggle.
+When `data-embed="1"` is set, the page hides duplicate `.parent-link` and `#themeToggle` controls. The `#fullscreenBtn` toggle is shown whenever embedded (`data-embed="1"`) or whenever a theme adapter is active.
 
 #### Origin validation (`index.html`)
 
@@ -324,7 +327,7 @@ python3 -m unittest discover -s tests -t .
 
 - **`tests/fakes.py`:** Provides `FakeWeb` and `patch_web()` to intercept `drivewell.http` calls and return deterministic responses mimicking EPA, Nominatim, Photon, Valhalla, OSRM, OpenRouteService, Overpass, EIA, European price feeds, Open-Meteo, and Frankfurter, using isolated temporary cache directories.
 - **`tests/page_check.js`:** Requires `node`. Extracts the inline `<script>` from `drivewell/static/index.html`, runs it inside a lightweight fake DOM + fake Leaflet + chunked NDJSON stream harness, and verifies rendering, form state hydration, map interactions, stop ordering, file import/export, error highlighting, theme/embed `postMessage` behavior, `safeUrl()`, and Turnstile flows.
-- **Test modules (`tests/test_*.py`):** Cover core estimation (`test_drivewell.py`), error-to-field tagging and CLI-flag stripping (`test_problems.py`), trip files and car catalogues (`test_files_and_cars.py`), stop optimization (`test_optimize.py`), navigation links and GPX/KML/ICS/map-URL integrations (`test_integrations.py`), ORS and public-mode hardening (`test_ors_and_public.py`), bicycle physics (`test_bicycle.py`), demos (`test_demos.py`), road trips catalog and UI wiring (`test_roadtrips.py`, `test_roadtrips_wiring.py`), glossary (`test_explain.py`), explore labs (`test_explore.py`), and slow-server degradation (`test_slow.py`).
+- **Test modules (`tests/test_*.py`):** Cover core estimation (`test_drivewell.py`), error-to-field tagging and CLI-flag stripping (`test_problems.py`), trip files and car catalogues (`test_files_and_cars.py`), vehicle weight and commuting costs (`test_load_and_commute.py`), stop optimization (`test_optimize.py`), navigation links and GPX/KML/ICS/map-URL integrations (`test_integrations.py`), ORS and public-mode hardening (`test_ors_and_public.py`), bicycle physics (`test_bicycle.py`), demos (`test_demos.py`), road trips catalog and UI wiring (`test_roadtrips.py`, `test_roadtrips_wiring.py`), glossary (`test_explain.py`), explore labs (`test_explore.py`), and slow-server degradation (`test_slow.py`).
 
 ### Data build and maintenance scripts
 

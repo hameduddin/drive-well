@@ -51,6 +51,9 @@ HEAVY_ROLLING = 0.0065     # typical for truck tyres; assumption
 HEAVY_DRAG_AREA = {"semi": 6.0, "box-truck": 5.0}   # m2, typical; assumption
 OTHER_HEAVY_DRAG_AREA = 4.5
 AIR_KG_M3 = 1.2
+MOTO_ROLLING = 0.015       # typical motorcycle / scooter tyre Crr
+MOTO_DRAG_AREA = 0.60      # m2, typical upright rider + motorcycle CdA
+MOTO_REGEN = 0.50          # electric two-wheelers recover rear-wheel regen (~50%)
 BIKE_ROLLING = 0.005       # typical touring/road bicycle tyre Crr
 BIKE_DRAG_AREA = 0.40      # m2, upright/hoods touring cyclist CdA
 BIKE_EFFICIENCY = 0.24     # human gross muscular efficiency (~1 kcal per kJ of mechanical work)
@@ -71,22 +74,27 @@ class Load:
     regen: float   # share of that recovered when the wheels push back
 
 
-def load_for(econ: "Economy", trailer=None) -> Load:
+def load_for(econ: "Economy", trailer=None, *, delta_mass_kg: float = 0.0, weight_explicit: bool = False) -> Load:
     if econ.kind == "bicycle":
-        mass = econ.weight_kg
+        mass = max(25.0, econ.weight_kg + delta_mass_kg)
         a = BIKE_ROLLING * mass * G
         c = 0.5 * AIR_KG_M3 * BIKE_DRAG_AREA * (KM_PER_MI / 3.6) ** 2
         if trailer:
             a, mass = a * (1 + trailer.weight_kg / mass), mass + trailer.weight_kg
         return Load(mass, a, 0.0, c, BIKE_KCAL_PER_MJ, 0.0)
     if econ.kind == "electric":
-        per_mj, regen = KWH_PER_MJ, REGEN
+        per_mj, regen = KWH_PER_MJ, (MOTO_REGEN if econ.two_wheeler else REGEN)
     else:
         per_mj = GASOLINE_L_PER_MJ * (DIESEL_PER_GASOLINE if econ.fuel == "diesel" else PER_LITRE.get(econ.fuel, 1.0))
         if econ.hybrid:
             per_mj *= HYBRID_PER_MJ_SCALE
         regen = REGEN if econ.hybrid else 0.0
-    if econ.heavy:
+    if econ.two_wheeler:
+        # Curb weight + 75 kg reference rider; exposed rider CdA dominates highway drag
+        mass = max(60.0, econ.weight_kg + 75.0)
+        area = econ.cda_m2 or MOTO_DRAG_AREA
+        a, b, c = MOTO_ROLLING * mass * G, 0.0, 0.5 * AIR_KG_M3 * area * (KM_PER_MI / 3.6) ** 2
+    elif econ.heavy:
         mass = econ.weight_kg
         area = HEAVY_DRAG_AREA.get(econ.vehicle_class, OTHER_HEAVY_DRAG_AREA)
         a, b, c = HEAVY_ROLLING * mass * G, 0.0, 0.5 * AIR_KG_M3 * area * (KM_PER_MI / 3.6) ** 2
@@ -94,8 +102,11 @@ def load_for(econ: "Economy", trailer=None) -> Load:
         size = "car" if econ.vehicle_class == "car" else "truck"
         mass, a, b, c = LOADS[(size, econ.kind)]
         a, b, c = a * LBF, b * LBF, c * LBF
-        if econ.vehicle_class not in ("car", "suv", "pickup", "van"):   # presets know their weight
+        if weight_explicit or econ.vehicle_class not in ("car", "suv", "pickup", "van"):
             a, mass = a * econ.weight_kg / mass, econ.weight_kg
+    if delta_mass_kg:
+        new_mass = max(mass * 0.5, mass + delta_mass_kg)
+        a, mass = a * new_mass / mass, new_mass
     if trailer:
         a, mass = a * (1 + trailer.weight_kg / mass), mass + trailer.weight_kg
     return Load(mass, a, b, c, per_mj, regen)
@@ -192,20 +203,23 @@ def _bike_step_kmh(base_kmh: float, grade: float, mass_kg: float, air_kg_m3: flo
 
 def apply(run: "Run", econ: "Economy", cond: "Conditions") -> None:
     """Change each leg's fuel for hills, wind, rain and air density; run.extra holds the total for each cause."""
-    path, load = cond.path, load_for(econ, cond.trailer)
+    path = cond.path
     bicycle = econ.kind == "bicycle"
+    base_load = load_for(econ, cond.trailer, weight_explicit=cond.weight_explicit)
     is_hybrid = econ.kind == "fuel" and econ.hybrid
     old_starts = [l.start_h for l in run.legs] if bicycle else []
     old_hours = [l.hours for l in run.legs] if bicycle else []
     run.extra = dict.fromkeys(CAUSES, 0.0)
-    k = load.per_mj / 1000.0
+    k = base_load.per_mj / 1000.0
     hyb_soc = [0.0, 0.0, 0.0, 0.0]
     hyb_stage_extra = [0.0, 0.0, 0.0, 0.0]
     hyb_base_total = 0.0
     km = 0.0
-    for leg in run.legs:
+    for leg_idx, leg in enumerate(run.legs):
         end = km + leg.km
         if leg.km > 0 and not leg.segment.ferry:
+            delta_kg = cond.delta_mass_kg(leg_idx, bicycle=bicycle)
+            load = load_for(econ, cond.trailer, delta_mass_kg=delta_kg, weight_explicit=cond.weight_explicit) if delta_kg else base_load
             flat = leg.fuel / leg.km                        # litres, kWh, or kcal per km, level road and still air
             if is_hybrid:
                 hyb_base_total += leg.fuel

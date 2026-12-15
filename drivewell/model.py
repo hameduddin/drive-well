@@ -17,6 +17,7 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from . import resistance, temperature, towing, traffic
+from .load import VehicleLoad, flat_factor as load_flat_factor
 from .routing.base import Segment
 from .towing import Trailer
 from .units import KM_PER_MI, mpg_to_l100km
@@ -81,6 +82,10 @@ class Economy:
     original: tuple[float, str] | None = None   # (combined, source) before the user replaced or adjusted it
     dc_kw: float | None = None   # electric: highest fast-charging power; None = not known
     plug: "Economy | None" = None   # plug-in hybrid: its figures when driving on the battery (tank = the battery)
+    two_wheeler: bool = False       # motorized two-wheeler (motorcycle or scooter)
+    motorway_ok: bool = True        # False for low-speed urban mopeds/scooters (avoid motorways)
+    top_speed_kmh: float | None = None  # practical top/cruising speed limit (km/h)
+    cda_m2: float | None = None     # aerodynamic drag area (m2) for motorcycles/scooters
 
     @staticmethod
     def split_combined(combined: float, electric: bool = False) -> tuple[float, float]:
@@ -122,7 +127,12 @@ class Economy:
             if self.hybrid:
                 slowdown = min(slowdown, HYBRID_MAX_SLOWDOWN)
             return self.city * slowdown
-        high = self.highway / speed_mpg_ratio(max(mph, BLEND_HIGH_MPH))
+        if self.two_wheeler and mph > HWY_ANCHOR_MPH:
+            # Exposed riders have a higher CdA-to-mass ratio than enclosed cars: drag rises steeper above 60 mph
+            car_mult = 1.0 / speed_mpg_ratio(mph)
+            high = self.highway * (1.0 + (car_mult - 1.0) * 1.35)
+        else:
+            high = self.highway / speed_mpg_ratio(max(mph, BLEND_HIGH_MPH))
         if mph >= BLEND_HIGH_MPH:
             return high
         t = (mph - CITY_ANCHOR_MPH) / (BLEND_HIGH_MPH - CITY_ANCHOR_MPH)
@@ -146,6 +156,21 @@ class Conditions:
     exact_starts: bool = False        # True when the user said how many; else warm-up can only add to the rating
     pauses: tuple[tuple[float, float], ...] = ()   # (km, hours) standing still: stops, charging, waiting for a ferry
     pace: tuple[float, ...] = ()      # per route leg: the router's time / this model's without traffic
+    load: VehicleLoad | None = None   # passengers + cargo or flat payload
+    fuel_kg_by_leg: tuple[float, ...] | None = None  # midpoint liquid fuel mass (kg) per segment
+    fuel_mean_kg: float | None = None  # mean liquid fuel mass (kg) when per-leg profile isn't set
+    fuel_ref_kg: float = 0.0          # full-tank liquid fuel mass (kg) baked into curb/test weight
+    weight_explicit: bool = False     # True when user passed --vehicle-weight
+
+    def delta_mass_kg(self, seg_index: int = 0, *, bicycle: bool = False) -> float:
+        """Net mass delta (kg) relative to the rating's reference load (1 driver + full tank)."""
+        delta = self.load.delta_payload_kg(bicycle=bicycle) if self.load else 0.0
+        if not bicycle and self.fuel_ref_kg > 0.0:
+            if self.fuel_kg_by_leg is not None and seg_index < len(self.fuel_kg_by_leg):
+                delta += self.fuel_kg_by_leg[seg_index] - self.fuel_ref_kg
+            elif self.fuel_mean_kg is not None:
+                delta += self.fuel_mean_kg - self.fuel_ref_kg
+        return delta
 
     def temperature(self, km: float, elapsed_h: float) -> float | None:
         """Outside temperature (Celsius) at this point of the trip; None = not known, taken as mild."""
@@ -229,6 +254,8 @@ def cruise_kmh(seg: Segment, econ: Economy, cond: Conditions) -> float:
         v = seg.speed_limit_kmh if seg.motorway else min(v, seg.speed_limit_kmh)
     if econ.heavy and seg.truck_speed_kmh:
         v = min(v, seg.truck_speed_kmh)
+    if econ.top_speed_kmh:
+        v = min(v, econ.top_speed_kmh)
     if cond.max_speed_kmh:
         v = min(v, cond.max_speed_kmh)
     if cond.trailer:
@@ -243,6 +270,7 @@ def run(segments: list[Segment], econ: Economy, cond: Conditions, level_override
     out = Run()
     rated, km, elapsed = econ, 0.0, 0.0
     pauses = sorted(cond.pauses, reverse=True)
+    seg_idx = 0
     for seg in segments:
         if seg.length_km <= 0:
             continue
@@ -260,6 +288,11 @@ def run(segments: list[Segment], econ: Economy, cond: Conditions, level_override
         elif econ.kind == "bicycle":
             u = max(v * (BIKE_URBAN_FLOW if seg.urban and not seg.motorway else 1.0), 5.0)
             per100 = econ.combined
+            if not cond.path:
+                delta_kg = cond.delta_mass_kg(seg_idx, bicycle=True)
+                if delta_kg:
+                    per100 *= load_flat_factor(delta_kg, rated.weight_kg, u / KM_PER_MI,
+                                               urban=seg.urban, motorway=seg.motorway, traffic_level="none", econ=rated)
             hours = seg.length_km / u
             out.legs.append(Leg(seg.length_km, seg.length_km * per100 / 100, hours, u, seg, temp, start_h=elapsed))
         else:
@@ -272,12 +305,18 @@ def run(segments: list[Segment], econ: Economy, cond: Conditions, level_override
                 per100 = econ.per_100km(mph)
             else:
                 per100 = {"city": econ.city, "highway": econ.highway}.get(cond.basis, econ.combined)
+            delta_kg = cond.delta_mass_kg(seg_idx, bicycle=False)
+            if delta_kg:
+                eff_mph = mph if cond.speed_model else 45.0
+                per100 *= load_flat_factor(delta_kg, rated.weight_kg, eff_mph,
+                                           urban=seg.urban, motorway=seg.motorway, traffic_level=level, econ=rated)
             if cond.trailer:
-                per100 *= cond.trailer.factor(econ.weight_kg, mph)
+                per100 *= cond.trailer.factor(rated.weight_kg, mph)
             hours = seg.length_km / u * pace
             out.legs.append(Leg(seg.length_km, seg.length_km * per100 / 100, hours, u, seg, temp, start_h=elapsed))
         km += seg.length_km
         elapsed += hours
+        seg_idx += 1
     if cond.path and out.legs:
         resistance.apply(out, rated, cond)
     if _warmup and cond.temp_model and temperature.has_warmup(rated):

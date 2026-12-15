@@ -1065,5 +1065,60 @@
    874.8,
    null
   ]
+ },
+ "ca_nir_year": 2024,
+ "ca_provinces": {
+  "AB": [
+   510.0,
+   "Alberta"
+  ],
+  "BC": [
+   15.0,
+   "British Columbia"
+  ],
+  "MB": [
+   2.0,
+   "Manitoba"
+  ],
+  "NB": [
+   234.0,
+   "New Brunswick"
+  ],
+  "NL": [
+   17.0,
+   "Newfoundland and Labrador"
+  ],
+  "NS": [
+   581.0,
+   "Nova Scotia"
+  ],
+  "NT": [
+   420.0,
+   "Northwest Territories"
+  ],
+  "NU": [
+   800.0,
+   "Nunavut"
+  ],
+  "ON": [
+   35.0,
+   "Ontario"
+  ],
+  "PE": [
+   234.0,
+   "Prince Edward Island"
+  ],
+  "QC": [
+   1.7,
+   "Quebec"
+  ],
+  "SK": [
+   700.0,
+   "Saskatchewan"
+  ],
+  "YT": [
+   74.0,
+   "Yukon"
+  ]
  }
 }

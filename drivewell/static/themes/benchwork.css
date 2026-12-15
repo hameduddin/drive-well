@@ -7,7 +7,7 @@
  *   2. System dark (@media (prefers-color-scheme: dark) when not data-theme="light")
  *   3. Explicit toggle override (:root[data-theme="light"] and :root[data-theme="dark"])
  *
- * Typography note for Wave 2:
+ * Typography note:
  *   Do NOT use a render-blocking @import here so offline usage never stalls.
  *   When the benchwork theme is active, inject non-blocking font links in <head>:
  *     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
  *     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
  *   (The display=swap query parameter handles font-display: swap.)
  *
- * Header hook classes styled here for Wave 2:
+ * Header hook classes styled here:
  *   - .parent-link  (subtle monospace back-link, e.g. "<- benchwork.ca")
  *   - .theme-toggle (compact editorial light/dark toggle button; optional
  *                    .theme-icon-sun and .theme-icon-moon children auto-swap)
@@ -357,6 +357,8 @@ input[type="search"],
 input[type="number"],
 input[type="url"],
 input[type="datetime-local"],
+input[type="date"],
+input[type="time"],
 button,
 .menu > summary,
 .num,
@@ -668,7 +670,9 @@ input[type="text"],
 input[type="search"],
 input[type="number"],
 input[type="url"],
-input[type="datetime-local"] {
+input[type="datetime-local"],
+input[type="date"],
+input[type="time"] {
   background: var(--bg-subtle);
   border-color: var(--line);
   color: var(--ink);
@@ -679,8 +683,21 @@ input[type="text"]:hover:not(:disabled),
 input[type="search"]:hover:not(:disabled),
 input[type="number"]:hover:not(:disabled),
 input[type="url"]:hover:not(:disabled),
-input[type="datetime-local"]:hover:not(:disabled) {
+input[type="datetime-local"]:hover:not(:disabled),
+input[type="date"]:hover:not(:disabled),
+input[type="time"]:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+.cm-tab, .cm-day, .cm-split {
+  background: var(--bg-subtle);
+  border-color: var(--line);
+}
+.cm-day.on {
+  background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, var(--card)));
+}
+.cm-err {
+  background: var(--bad-bg, color-mix(in srgb, var(--warn) 8%, var(--card)));
 }
 
 .head-actions > button:not(.theme-toggle):not(.fs-btn):hover:not(:disabled),

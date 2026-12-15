@@ -268,16 +268,21 @@ def _search_index() -> list[tuple[str, str, list[str], list[str], str, str, list
              norm(make + model), norm(model), list(sold[k])) for k, (make, model) in names.items()]
 
 
-def _bicycle_hit() -> dict:
-    p = presets.PRESETS["bicycle"]
-    return {"year": "2026", "make": "Human-Powered", "model": "Bicycle", "first": "2026", "last": "2026",
+def _preset_hit(pid: str) -> dict:
+    p = presets.PRESETS[pid]
+    make = "Human-Powered" if p.kind == "bicycle" else ("Electric Two-Wheeler" if p.kind == "electric" else "Motorcycle / Scooter")
+    model = "Bicycle" if p.kind == "bicycle" else p.label
+    return {"year": "2026", "make": make, "model": model, "first": "2026", "last": "2026",
             "year_given": False, "markets": ["worldwide", "preset"], "preset": p.id, "kind": p.kind, "label": p.label}
 
 
 def search(text: str, limit: int = 12) -> list[dict]:
-    """Cars matching part of a name: "330i", "f-150", "2020 honda civ", "octavia", or "bicycle". Best first, each with its years and
+    """Cars matching part of a name: "330i", "f-150", "2020 honda civ", "octavia", "bicycle", or "motorcycle". Best first, each with its years and
     where the ratings come from."""
-    bike = [_bicycle_hit()] if presets.match_bicycle(text) else []
+    bike = [_preset_hit("bicycle")] if presets.match_bicycle(text) else []
+    tw_id = presets.match_two_wheeler(text)
+    if tw_id:
+        bike.append(_preset_hit(tw_id))
     tokens = [t for t in (norm(w) for w in text.split()) if t]
     years_asked = [t for t in tokens if re.fullmatch(r"(19|20)\d\d", t)]
     others = [t for t in tokens if t not in years_asked[:1]]
