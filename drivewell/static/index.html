@@ -82,7 +82,7 @@
     #form :is(input, select, button, summary, .card, #extraProblem) { scroll-margin-top: calc(var(--head-h, 58px) + 76px); }
   }
   .plan-bar > #go { flex: 1 1 auto; height: 40px; min-height: 40px; font-size: 14.5px; }
-  .plan-bar > #stop { flex: 0 0 auto; height: 40px; min-height: 40px; }
+  .plan-bar > #stop, .plan-bar > #reset { flex: 0 0 auto; height: 40px; min-height: 40px; }
   .turnstile-box { display: flex; justify-content: center; margin-top: 2px; }
   .turnstile-box[hidden] { display: none; }
   #map { height: 270px; border-radius: 8px; z-index: 0; }
@@ -118,8 +118,10 @@
   .tabs label, .check { display: inline-flex; gap: 6px; align-items: center; min-height: 0; color: var(--ink); margin: 0; font-size: 14px; line-height: 1.3; }
   .line { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
   .line > .grow { flex: 1 1 210px; min-width: 0; display: flex; gap: 8px; align-items: center; min-height: 0; white-space: nowrap; margin: 0; color: var(--muted); font-size: 13px; }
-  .stops-meta { padding-top: 8px; border-top: 1px solid var(--line); }
-  .stops-checks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .stops-meta { padding-top: 8px; border-top: 1px solid var(--line); flex-direction: column; align-items: stretch; gap: 8px; }
+  .stops-meta > .grow { flex: 0 0 auto; width: 100%; }
+  .stops-meta > .grow > input { flex: 1 1 auto; min-width: 0; }
+  .stops-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .row { display: flex; gap: 6px; align-items: center; } .row > input { flex: 1; min-width: 0; } .row > button { padding: 0 10px; min-width: var(--ctrl-h); height: var(--ctrl-h); }
   button, .menu > summary { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--ctrl-h); font: 500 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: var(--ctrl-r); padding: 0 12px; cursor: pointer; vertical-align: middle; white-space: nowrap; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 0 16px; }
@@ -268,8 +270,8 @@
   .cm-day.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
   .cm-out { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
   .cm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
-  .cm-tiles > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .cm-tiles > div.cm-head { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .cm-tiles > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .cm-tiles > div.cm-head { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
   .cm-tiles b { display: block; font-size: 20px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
   .cm-tiles small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
   .cm-bars { display: grid; gap: 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
@@ -278,6 +280,10 @@
   .cm-bar-fill { height: 100%; border-radius: 5px; background: var(--accent); }
   .cm-bar-fill.summer { background: var(--warn, #d97706); }
   .cm-err { margin-top: 6px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--card)); font-size: 13px; color: var(--ink); }
+  .commute-box { margin-top: 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--accent) 4%, var(--bg)); display: grid; gap: 8px; }
+  .commute-box[hidden] { display: none; }
+  .commute-box .cm-grid { margin-bottom: 0; }
+  .commute-box .cm-row { margin-bottom: 0; }
   .info-refs { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
   .info-refs a { color: var(--accent); }
   .share-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -500,8 +506,8 @@
   }
   @media (pointer: coarse) {
     :root { --ctrl-h: 44px; }
-    .plan-bar > #go, .plan-bar > #stop, .load-trip-btn { height: 44px; min-height: 44px; }
-    .chip, .chip + button, .lab-tab, .cm-tab, .cm-day, .share-link, .share-btn, .demo-chip, .lab-units button, .lab-preset, .lab-zone, .lab-chart-pill, .inline-nav, .info-close, .cond-pill, .rt-region-btn, .rt-chip, .rt-mode-btn, .route-state-chip, .rt-detail-foot .check, .stops-checks .check, .opt-check, .tabs label, .share-opt, .fold > summary, .grades > summary, .planned summary, .pick button, #status button, #notice button { min-height: 44px; height: auto; }
+    .plan-bar > #go, .plan-bar > #stop, .plan-bar > #reset, .load-trip-btn { height: 44px; min-height: 44px; }
+    .chip, .chip + button, .lab-tab, .cm-tab, .cm-day, .share-link, .share-btn, .demo-chip, .lab-units button, .lab-preset, .lab-zone, .lab-chart-pill, .inline-nav, .info-close, .cond-pill, .rt-region-btn, .rt-chip, .rt-mode-btn, .route-state-chip, .rt-detail-foot .check, .stops-checks .check, .commute-box .check, .cm-row .check, .opt-check, .tabs label, .share-opt, .fold > summary, .grades > summary, .planned summary, .pick button, #status button, #notice button { min-height: 44px; height: auto; }
     .fold > summary, .grades > summary, .planned summary { padding-block: 10px; }
     input[type=range] { min-height: 44px; }
     .chip + button, .info-close { min-width: 44px; }
@@ -553,6 +559,7 @@
     <div class="plan-bar">
       <button class="primary" id="go" type="submit" form="form">Estimate</button>
       <button type="button" id="stop" hidden>Cancel</button>
+      <button type="button" id="reset" title="Reset stops, vehicle, and all settings to defaults">Reset</button>
     </div>
     <section class="card">
       <h2>Stops</h2>
@@ -564,10 +571,33 @@
       </div>
       <div class="line stops-meta">
         <div class="stops-checks">
-          <label class="check"><input type="checkbox" id="round_trip"> Round trip</label>
+          <label class="check" id="roundTripWrap"><input type="checkbox" id="round_trip"> Round trip</label>
           <label class="check"><input type="checkbox" id="ferries" checked> Allow ferries</label>
+          <label class="check"><input type="checkbox" id="commute_on" aria-expanded="false" aria-controls="commuteBox"> Recurring commute</label>
         </div>
-        <label class="grow"><span>Leave at</span><input id="depart" type="datetime-local"></label>
+        <label class="grow" id="departWrap"><span>Leave at</span><input id="depart" type="datetime-local"></label>
+      </div>
+      <div id="commuteBox" class="commute-box" hidden>
+        <div class="cm-grid">
+          <div><label for="cmf_trips">Commute trips</label><input id="cmf_trips" type="number" min="1" max="21" step="1" value="5"></div>
+          <div><label for="cmf_period">Schedule</label><select id="cmf_period">
+            <option value="week" selected>Per week</option>
+            <option value="month">Per month</option>
+            <option value="year">Per year</option>
+          </select></div>
+          <div id="cmfWeeksWrap"><label for="cmf_weeks">Working weeks / yr</label><input id="cmf_weeks" type="number" min="1" max="52" step="1" value="52"></div>
+          <div id="cmfMonthWrap" hidden><label for="cmf_month">Month (optional)</label><input id="cmf_month" type="text" placeholder="YYYY-MM"></div>
+        </div>
+        <div class="cm-grid">
+          <div><label for="cmf_depart">Leave time</label><input id="cmf_depart" type="time" value="08:00"></div>
+          <div id="cmfReturnWrap"><label for="cmf_return">Return time</label><input id="cmf_return" type="time" value="17:00"></div>
+          <div><label for="cmf_weekends">Weekend trips</label><input id="cmf_weekends" type="number" min="0" max="2" step="1" value="0"></div>
+        </div>
+        <div class="cm-row">
+          <label class="check"><input type="checkbox" id="cmf_rt" checked> Round trip (there &amp; back)</label>
+          <label class="check"><input type="checkbox" id="cmf_seasonal" checked> Seasonal weather (12-mo ERA5)</label>
+        </div>
+        <div class="hint" style="margin:0">Calculates weekly, monthly, and annual commute costs with your estimate. Fine-tune exact calendar dates or summer fuel adjustments in Results.</div>
       </div>
       <div id="pasteLinkBox" class="paste-box" hidden>
         <input type="url" id="pasteLinkInput" placeholder="Paste a Google Maps or Apple Maps link…" aria-label="Google Maps or Apple Maps link">
@@ -825,7 +855,7 @@
 </section>
 
 <footer id="appFooter" class="app-footer" role="note" aria-label="Disclaimer and attribution">
-  <span><strong>Estimates only</strong> &middot; verify range, fuel, charging, and safety independently &middot; <a href="https://github.com/hameduddin/drive-well/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> &middot; <a href="https://github.com/hameduddin/drive-well" target="_blank" rel="noopener">GitHub &nearr;</a></span>
+  <span><strong>Estimates only</strong> &middot; verify range, fuel, charging, and safety independently &middot; &copy; 2026 Ismail Hameduddin &middot; <a href="https://github.com/hameduddin/drive-well/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> &middot; <a href="https://github.com/hameduddin/drive-well" target="_blank" rel="noopener">GitHub &nearr;</a></span>
   <span>Maps: OpenStreetMap &middot; Weather: Open-Meteo &middot; FX: Frankfurter</span>
 </footer>
 
@@ -836,7 +866,7 @@
         <h2 id="guideTitle" class="guide-eyebrow">BENCHWORK DRIVE WELL</h2>
         <button type="button" id="guideCloseX" aria-label="Close guide">&times;</button>
       </div>
-      <p class="guide-lead">Drive Well helps you accurately estimate and compare the cost and climate impact of driving. It integrates automated routing; published vehicle ratings and regional fuel/electricity prices; route and day/date specific weather, elevation, and traffic; passenger and cargo weight; and other factors. Drive Well also lets you determine long-range costs for recurring trips, such as commuting, based on granular data. Drive Well encourages exploration by collecting data on over 1,000 notable road trips and providing a tool to interactively learn how various factors impact cost and emissions. Optimal ordering of intermediate stops in a multi-stop trip is made possible by a branch-and-bound algorithm. Fossil fuel, electric, PHEV, and (certain) man-powered vehicles are supported.</p>
+      <p class="guide-lead">Drive Well helps you accurately estimate and compare the cost and climate impact of road trips, recurring commutes, and cycling worldwide. It integrates automated routing; published vehicle ratings and regional fuel or electricity prices; route- and date-specific weather, elevation, and traffic; passenger and cargo weight; and other factors. Explore over 1,000 notable road trips, compare vehicles side by side, or use the interactive labs to see how speed, weather, hills, and grids affect cost and emissions. Optimal ordering of intermediate stops in a multi-stop trip uses a branch-and-bound algorithm. Cars, hybrids, PHEVs, EVs, heavy vehicles, motorcycles, scooters, and bicycles are supported.</p>
       <div class="guide-engine">
         <strong>EXTENSIBILITY, CLI-FIRST DESIGN, AND OPEN SOURCE</strong>
         Drive Well does not rely on AI for its calculations; all estimates come from deterministic, source-cited physical and pricing models. Nevertheless, it has been designed with a first-class command-line interface (CLI) and a built-in Model Context Protocol (MCP) server so its engine and outputs may be used profitably with your own scripts, workflows, or external AI tools. Source code is available on <a href="https://github.com/hameduddin/drive-well" target="_blank" rel="noopener" style="color:var(--accent)">GitHub &nearr;</a> under the Apache License 2.0, built on Python's standard library with zero third-party runtime dependencies.
@@ -1464,10 +1494,10 @@ function goTo(box) {      // opens the groups it's in, brings it into view and p
   target.scrollIntoView({ block: "center", behavior: scrollBeh() }); target.focus({ preventScroll: true });
 }
 const COMMUTE_FIELD_MAP = {
-  commute: "cm-trips", commute_weekends: "cm-weekends", commute_weeks: "cm-weeks",
-  commute_month: "cm-month", commute_dates: "cm-dates", commute_exclude: "cm-exclude",
-  commute_depart: "cm-depart", depart_time: "cm-depart", return_depart: "cm-return",
-  return_time: "cm-return", summer_price_adjust: "cm-summer-pct",
+  commute: ["cm-trips", "cmf_trips"], commute_weekends: ["cm-weekends", "cmf_weekends"], commute_weeks: ["cm-weeks", "cmf_weeks"],
+  commute_month: ["cm-month", "cmf_month"], commute_dates: ["cm-dates", "cmf_trips"], commute_exclude: ["cm-exclude", "cmf_trips"],
+  commute_depart: ["cm-depart", "cmf_depart"], depart_time: ["cm-depart", "cmf_depart"], return_depart: ["cm-return", "cmf_return"],
+  return_time: ["cm-return", "cmf_return"], summer_price_adjust: ["cm-summer-pct", "cmf_trips"],
 };
 // The field on the page for a name the server uses.
 function fieldOf({ field, stop, place, kind }) {
@@ -1485,7 +1515,13 @@ function fieldOf({ field, stop, place, kind }) {
     const asked = typedStops(), s = asked[stop], idx = s ? lastAsked.indexOf(s) : -1;
     return (idx >= 0 && el("time-" + idx)) || el("time-" + stop) || null;
   }
-  if (COMMUTE_FIELD_MAP[field]) return el(COMMUTE_FIELD_MAP[field]);
+  if (COMMUTE_FIELD_MAP[field]) {
+    for (const id of COMMUTE_FIELD_MAP[field]) {
+      const node = el(id);
+      if (node && !node.closest("[hidden]")) return node;
+    }
+    return el(COMMUTE_FIELD_MAP[field][0]);
+  }
   if (TRIP_FIELDS.includes(field) || CAR_FIELDS.includes(field)) return el(field);
   return el("own-" + field);      // in the results
 }
@@ -2334,16 +2370,19 @@ const compact = body => { for (const k of Object.keys(body)) if (body[k] == null
 
 // What the form says about the trip, without the car. `powers`: what the cars run on.
 function tripBody(powers) {
-  const asked = typedStops(), round = el("round_trip").checked, own = prefs.own, ev = powers.includes("EV");
+  const asked = typedStops(), commuteOn = Boolean(el("commute_on") && el("commute_on").checked);
+  const round = commuteOn ? Boolean(el("cmf_rt") && el("cmf_rt").checked) : el("round_trip").checked;
+  const own = prefs.own, ev = powers.includes("EV");
   return compact({
     ...extra, stops: asked.map(s => s.place ? spotKey(s.place) : s.input.value.trim()),
     round_trip: round, no_ferries: !el("ferries").checked, units: val("units"), distance: val("distance"),
     stop_time: asked.flatMap((s, i) => s.time && i > 0 && (i < asked.length - 1 || round) ? [`${i + 1}=${s.time}`] : []),
     tolls: own.tolls, ferry_fare: own.ferry_fare, ferry_co2: own.ferry_co2, ferry_wait: own.ferry_wait, grid_co2: own.grid_co2 ? [own.grid_co2] : [],
-    traffic: val("traffic"), depart: val("depart"), max_speed: val("max_speed"),
+    traffic: val("traffic"), depart: commuteOn ? "" : val("depart"), max_speed: val("max_speed"),
     ...(!el("temp_on").checked ? { temp_model: "off" } : { temp: { enter: val("temp"), weather: "" }[val("temp_mode")] ?? val("temp_mode"), cold_starts: val("cold_starts") }),
     trailer: val("trailer"), trailer_weight: val("trailer") && val("trailer_weight"), hills: el("hills").checked ? "" : "off",
     ...loadOptions(),
+    ...commuteFormOptions(),
     ...priceOptions(), ...(ev ? { charge_to: prefs.charge_to, min_charger_kw: prefs.min_charger_kw } : {}),
     start_fuel: val("start_fuel"), reserve: val("reserve"), no_suggest: !prefs.suggest,
     fill: planned.map(x => `${x.where.replace(/[;=]/g, ",")}=${x.amount || "auto"}${x.kw && ev ? `;${x.kw}kW` : ""}`),
@@ -2404,7 +2443,7 @@ async function run(path, body) {
     }
   }
 }
-const currentTripShape = () => [el("round_trip").checked, val("distance"), el("ferries").checked];
+const currentTripShape = () => [el("commute_on") && el("commute_on").checked ? Boolean(el("cmf_rt") && el("cmf_rt").checked) : el("round_trip").checked, val("distance"), el("ferries").checked];
 const routeSig = (asked, trip = currentTripShape()) => JSON.stringify([asked.map(s => s.place ? spotKey(s.place) : s.input.value.trim()), trip]);
 function prepareRoutePlan(asked, powers, { keepOwnKeys = [] } = {}) {
   const trip = currentTripShape(), route = routeSig(asked, trip);
@@ -2520,19 +2559,54 @@ async function compareCars() {
 function renderCompare(r) {
   const cur = r.currency, u = r.distance_unit, done = r.cars.filter(c => !c.error), top = Math.max(...done.map(c => c.cost)), base = done[0];
   const times = new Set(done.map(c => duration(c.total_s))).size > 1, stopsToo = done.some(c => c.stops), hasBike = done.some(c => c.vehicle_kind === "bicycle");
-  const cols = 5 + (times ? 1 : 0) + (stopsToo ? 1 : 0);
+  const hasCommute = done.some(c => c.commute);
+  const firstCm = hasCommute ? done.find(c => c.commute).commute : null;
+  const cols = 5 + (hasCommute ? 1 : 0) + (times ? 1 : 0) + (stopsToo ? 1 : 0);
   const allBat = c => Boolean(c.battery_kwh && !(c.energy.amount > 0));
   const numCols = new Set(["CO₂e", "Time"]);
+  const commuteCell = c => {
+    const cm = c.commute;
+    if (!cm) return h("td", { className: "muted", textContent: "-" });
+    const ccur = cm.currency || cur;
+    if (cm.mode === "dates" && cm.periods && cm.periods.dates) {
+      const v = cm.periods.dates.cost;
+      const bv = base && base.commute && base.commute.periods && base.commute.periods.dates ? base.commute.periods.dates.cost : null;
+      const diff = c !== base && bv != null ? `${v >= bv ? "+" : "−"}${money(Math.abs(v - bv), ccur)}` : "";
+      return h("td", {}, h("b", { textContent: money(v, ccur) }),
+        h("div", { className: "hint", textContent: [diff, `${cm.periods.dates.trips} dates`, `${money(cm.per_trip.cost, ccur)}/trip`].filter(Boolean).join(" · ") }));
+    }
+    const head = cm.headline || cm.mode || "annual";
+    const primary = head === "weekly" ? "weekly" : head === "monthly" ? "monthly" : "annual";
+    const sfx = { weekly: "/wk", monthly: "/mo", annual: "/yr" }[primary];
+    const v = cm.periods[primary].cost;
+    const bv = base && base.commute && base.commute.periods && base.commute.periods[primary] ? base.commute.periods[primary].cost : null;
+    const diff = c !== base && bv != null ? `${v >= bv ? "+" : "−"}${money(Math.abs(v - bv), ccur)}${sfx}` : "";
+    const alt = primary === "annual"
+      ? `${money(cm.periods.monthly.cost, ccur)}/mo`
+      : primary === "weekly"
+        ? `${money(cm.periods.monthly.cost, ccur)}/mo · ${money(cm.periods.annual.cost, ccur)}/yr`
+        : `${money(cm.periods.annual.cost, ccur)}/yr`;
+    return h("td", {}, h("b", { textContent: `${money(v, ccur)}${sfx}` }),
+      h("div", { className: "hint", textContent: [diff, alt].filter(Boolean).join(" · ") }));
+  };
+  const commuteNote = firstCm ? h("div", { className: "hint", textContent: "Commute: " + [
+    firstCm.cadence,
+    firstCm.weekends ? `${firstCm.weekdays} weekday + ${firstCm.weekends} weekend` : (firstCm.weekdays ? `${firstCm.weekdays} weekday` : ""),
+    firstCm.depart_time ? `leave ${firstCm.depart_time}${firstCm.return_time ? `, return ${firstCm.return_time}` : ""}` : "",
+    firstCm.weather_basis,
+  ].filter(Boolean).join(" · ") }) : null;
   el("result").replaceChildren(h("div", {},
     demoBanner(),
     h("h2", { tabIndex: -1, textContent: `${r.cars.length} ${hasBike ? "vehicles" : "cars"} on the same trip` }),
     h("div", { className: "muted", textContent: [r.stops.concat(r.round_trip && r.router && r.stops.length ? [r.stops[0]] : []).join(" → "), `${num(r.distance)} ${u}`, r.conditions.temperature].filter(Boolean).join(" · ") }),
+    commuteNote,
     attention(r, true),
     h("div", { className: "scroll", style: "margin-top:8px" }, h("table", {},
-      h("thead", {}, h("tr", {}, [hasBike ? "Vehicle" : "Car", "Cost", "CO₂e", "Uses", ...(times ? ["Time"] : []), ...(stopsToo ? ["Stops"] : []), ""].map(t => h("th", { scope: "col", className: numCols.has(t) ? "numcol" : "", textContent: t })))),
+      h("thead", {}, h("tr", {}, [hasBike ? "Vehicle" : "Car", "Cost", ...(hasCommute ? ["Commute"] : []), "CO₂e", "Uses", ...(times ? ["Time"] : []), ...(stopsToo ? ["Stops"] : []), ""].map(t => h("th", { scope: "col", className: numCols.has(t) ? "numcol" : "", textContent: t })))),
       h("tbody", {}, r.cars.map((c, i) => c.error ? h("tr", {}, h("td", { textContent: c.name }), h("td", { colSpan: cols - 1, className: "warn" }, c.error + " ", h("button", { type: "button", className: "link", textContent: "Enter a price", onclick: () => askPrices(r.needs, false) }))) : h("tr", { className: i === r.cheapest ? "chosen" : "" },
         h("td", {}, c.name, h("div", {}, i === r.cheapest ? h("span", { className: "tag mine", textContent: "cheapest" }) : null, i === r.lowest_co2 ? h("span", { className: "tag mine", textContent: "lowest CO₂e" }) : null)),
         h("td", {}, h("b", { textContent: money(c.cost, cur) }), h("div", {}, bar(top ? c.cost / top : 0)), h("div", { className: "hint", textContent: (c === base ? "" : `${c.cost >= base.cost ? "+" : "−"}${money(Math.abs(c.cost - base.cost), cur)} · `) + (c.cost_per_distance != null ? `${money(c.cost_per_distance, cur, 3)}/${u}` : "") })),
+        hasCommute ? commuteCell(c) : null,
         h("td", { className: "numcol", textContent: c.co2 }),
         allBat(c) ? h("td", {}, `${num(c.battery_kwh)} kWh`, h("div", { className: "hint", textContent: "all on the battery" }))
           : c.vehicle_kind === "bicycle" && c.bike ? h("td", {}, `${num(c.energy.amount, 0)} ${c.energy.unit}`, h("div", { className: "hint", textContent: `~${num(c.bike.bananas, 0)} bananas · ${num(c.economy.value)} ${c.economy.unit}` }))
@@ -3015,6 +3089,87 @@ function formatLoadLine(ld, unit, bike) {
   return parts.join(" · ") || "standard load";
 }
 
+function syncCommuteForm() {
+  const on = Boolean(el("commute_on") && el("commute_on").checked);
+  if (el("commute_on")) el("commute_on").setAttribute("aria-expanded", String(on));
+  if (el("commuteBox")) el("commuteBox").hidden = !on;
+  if (el("roundTripWrap")) el("roundTripWrap").hidden = on;
+  if (el("departWrap")) el("departWrap").hidden = on;
+  const period = el("cmf_period") ? val("cmf_period") : "week";
+  if (el("cmfWeeksWrap")) el("cmfWeeksWrap").hidden = period === "month";
+  if (el("cmfMonthWrap")) el("cmfMonthWrap").hidden = period !== "month";
+  if (el("cmfReturnWrap")) el("cmfReturnWrap").hidden = !(el("cmf_rt") && el("cmf_rt").checked);
+  const modeKey = { week: "weekly", month: "monthly", year: "annual" }[period] || "weekly";
+  const maxTrips = { week: 21, month: 93, year: 1098 }[period] || 21;
+  const tEl = el("cmf_trips"), weEl = el("cmf_weekends");
+  if (tEl) tEl.max = String(maxTrips);
+  if (weEl) {
+    const trips = Math.max(1, parseInt(tEl ? tEl.value : "", 10) || (period === "month" ? 20 : period === "year" ? 240 : 5));
+    const [wMin, wMax] = cmWeekendBounds(modeKey, trips);
+    weEl.min = String(wMin);
+    weEl.max = String(wMax);
+    const curWe = parseInt(weEl.value, 10);
+    if (weEl.value !== "" && Number.isFinite(curWe)) {
+      if (curWe < wMin) weEl.value = String(wMin);
+      else if (curWe > wMax) weEl.value = String(wMax);
+    }
+  }
+}
+if (el("commute_on")) el("commute_on").addEventListener("change", () => {
+  if (el("commute_on").checked) {
+    const depVal = val("depart");
+    if (depVal && depVal.includes("T") && el("cmf_depart") && el("cmf_depart").value === "08:00") {
+      const hhmm = depVal.slice(11, 16);
+      if (/^\d{2}:\d{2}$/.test(hhmm)) {
+        el("cmf_depart").value = hhmm;
+        if (el("cmf_return") && el("cmf_return").value === "17:00") el("cmf_return").value = cmDefaultReturn(hhmm);
+      }
+    }
+  }
+  syncCommuteForm();
+});
+if (el("cmf_period")) el("cmf_period").addEventListener("change", () => {
+  const p = val("cmf_period");
+  const tEl = el("cmf_trips");
+  if (tEl && (tEl.value === "5" || tEl.value === "20" || tEl.value === "240")) {
+    tEl.value = p === "month" ? "20" : p === "year" ? "240" : "5";
+  }
+  syncCommuteForm();
+});
+if (el("cmf_trips")) el("cmf_trips").addEventListener("input", () => { syncCommuteForm(); });
+if (el("cmf_weekends")) el("cmf_weekends").addEventListener("change", () => { syncCommuteForm(); });
+if (el("cmf_rt")) el("cmf_rt").addEventListener("change", () => { syncCommuteForm(); });
+
+function commuteFormOptions() {
+  if (!el("commute_on") || !el("commute_on").checked) return {};
+  const period = val("cmf_period") || "week";
+  const trips = Math.max(1, parseInt(val("cmf_trips"), 10) || (period === "month" ? 20 : period === "year" ? 240 : 5));
+  const modeKey = { week: "weekly", month: "monthly", year: "annual" }[period] || "weekly";
+  const [wMin, wMax] = cmWeekendBounds(modeKey, trips);
+  const out = {
+    commute: `${trips}/${period}`,
+    commute_depart: val("cmf_depart") || "08:00",
+    commute_seasonal: el("cmf_seasonal").checked ? "on" : "off",
+  };
+  const rawWe = parseInt(val("cmf_weekends"), 10);
+  const we = Number.isFinite(rawWe) ? Math.min(wMax, Math.max(wMin, rawWe)) : wMin;
+  if (we > 0) out.commute_weekends = we;
+  if (period === "month") {
+    const m = val("cmf_month");
+    if (m) out.commute_month = m;
+  } else {
+    const wk = parseInt(val("cmf_weeks"), 10);
+    if (Number.isFinite(wk) && wk >= 1 && wk <= 52) out.commute_weeks = wk;
+  }
+  if (el("cmf_rt").checked) {
+    const ret = val("cmf_return");
+    if (ret) out.return_depart = ret;
+  } else {
+    out.commute_one_way = true;
+  }
+  return out;
+}
+
 // ---- Commuting & recurring cost panel (in results view)
 const commuteState = {
   mode: "weekly",
@@ -3115,10 +3270,24 @@ function commuteSection(r) {
     commuteState.tripId = r.trip_id;
     commuteState.result = r.commute || null;
     commuteState.error = "";
-    const depVal = val("depart");
-    if (depVal && depVal.includes("T")) {
-      commuteState.depart = depVal.slice(11, 16);
-      commuteState.ret = cmDefaultReturn(commuteState.depart);
+    if (r.commute) {
+      const cm = r.commute;
+      if (cm.mode === "weekly" || cm.mode === "monthly" || cm.mode === "annual" || cm.mode === "dates") commuteState.mode = cm.mode;
+      if (cm.mode !== "dates" && Number.isFinite(cm.weekdays + cm.weekends)) {
+        commuteState.trips = cm.weekdays + cm.weekends;
+        commuteState.weekends = cm.weekends || 0;
+      }
+      if (cm.weeks_per_year) commuteState.weeks = cm.weeks_per_year;
+      if (cm.depart_time) commuteState.depart = cm.depart_time;
+      if (cm.return_time) commuteState.ret = cm.return_time;
+      commuteState.roundTrip = Boolean(cm.round_trip);
+      commuteState.seasonal = cm.weather_basis !== "single-day";
+    } else {
+      const depVal = val("depart");
+      if (depVal && depVal.includes("T")) {
+        commuteState.depart = depVal.slice(11, 16);
+        commuteState.ret = cmDefaultReturn(commuteState.depart);
+      }
     }
     if (!commuteState.from) {
       const now = new Date(), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, "0");
@@ -3568,9 +3737,9 @@ function drawMap(r, asked, version) {
 }
 
 // ---- trip files and lists of stops
-const TRIP_FIELDS = ["distance", "traffic", "depart", "temp_mode", "temp", "cold_starts", "max_speed", "load_mode", "load_unit", "passengers", "passenger_weight", "cargo", "payload", "trailer", "trailer_weight", "start_fuel", "reserve", "currency", "units"];
-const SWITCHES = ["round_trip", "ferries", "temp_on", "hills"];
-const USUAL = { temp_mode: "weather", load_mode: "people", load_unit: "kg", start_fuel: "full", reserve: "1/8", ferries: true, temp_on: true, hills: true, units: "metric" };
+const TRIP_FIELDS = ["distance", "traffic", "depart", "temp_mode", "temp", "cold_starts", "max_speed", "load_mode", "load_unit", "passengers", "passenger_weight", "cargo", "payload", "trailer", "trailer_weight", "start_fuel", "reserve", "currency", "units", "cmf_trips", "cmf_period", "cmf_weekends", "cmf_weeks", "cmf_month", "cmf_depart", "cmf_return"];
+const SWITCHES = ["round_trip", "ferries", "commute_on", "cmf_rt", "cmf_seasonal", "temp_on", "hills"];
+const USUAL = { temp_mode: "weather", load_mode: "people", load_unit: "kg", start_fuel: "full", reserve: "1/8", ferries: true, commute_on: false, cmf_trips: "5", cmf_period: "week", cmf_weekends: "0", cmf_weeks: "52", cmf_depart: "08:00", cmf_return: "17:00", cmf_rt: true, cmf_seasonal: true, temp_on: true, hills: true, units: "metric" };
 const BLANK_PREFS = () => ({ suggest: true, stations: false, charge_to: "", min_charger_kw: "", grades: {}, home: prefs.home, own: {} });
 function setSelect(box, v) {      // a file may have a value that isn't in the list
   if (box.options && v !== "" && ![...box.options].some(o => o.value === v)) box.append(new Option(v, v));
@@ -3589,6 +3758,7 @@ async function apply(s) {
   for (const k of TRIP_FIELDS) setSelect(el(k), (k === "temp_mode" ? s[k] || null : s[k]) ?? USUAL[k] ?? "");
   prevLoadUnit = el("load_unit").value || "kg";
   for (const k of SWITCHES) el(k).checked = s[k] ?? USUAL[k] ?? false;
+  syncCommuteForm();
   Object.assign(prefs, BLANK_PREFS(), s.prefs || {}, { own: { ...(s.prefs && s.prefs.own) }, grades: { ...(s.prefs && s.prefs.grades) } });
   if (s.planned) { planned = s.planned; planRoute = s.planRoute ?? null; planElectric = s.planElectric ?? null; keepPlan = Boolean(s.keepPlan); }
   extra = s.extra || {};
@@ -3644,7 +3814,7 @@ function stateFrom(t) {
   if (when) { s.depart = `${when[1]}T${when[2] || "00:00"}`; take("depart"); } else s.depart = "";
   const temp = text("temp");
   s.temp_mode = { "": "weather", weather: "weather", mild: "mild" }[temp.toLowerCase()] || "enter"; s.temp = s.temp_mode === "enter" ? temp : "";
-  s.temp_on = take("temp_model") !== "off"; s.hills = take("hills") !== "off"; s.ferries = !take("no_ferries"); s.round_trip = Boolean(take("round_trip"));
+  s.temp_on = take("temp_model") !== "off"; s.hills = take("hills") !== "off"; s.ferries = !take("no_ferries"); s.round_trip = Boolean(take("round_trip")); s.commute_on = false;
   s.prices = { price: text("price"), price_for: take("price_for"), charge_price: text("charge_price"), charge_price_for: take("charge_price_for") };      // read once the currency and units are set
   const rawPayload = take("payload"), rawPax = take("passengers"), rawPaxW = take("passenger_weight"), rawCargo = take("cargo");
   const parseW = raw => {
@@ -4046,9 +4216,54 @@ function shareBar(r, links) {
 let demosList = [], activeDemo = null;
 function demoBanner() {
   if (!activeDemo) return null;
-  return h("div", { className: "demo-banner", id: "demo-banner", role: "status",
-    textContent: `Example snapshot (saved ${activeDemo.saved_on}). Press Estimate to run live with current weather and prices.` });
+  return h("div", { className: "demo-banner", role: "status" },
+    h("span", { id: "demo-banner", textContent: `Example snapshot (saved ${activeDemo.saved_on}). Press Estimate to run live with current weather and prices.` }),
+    " ",
+    h("button", { type: "button", className: "link", textContent: "Reset to blank", onclick: () => guard(resetForm) }));
 }
+async function resetForm() {
+  cancelWork(); clearProblems(); setStatus("");
+  clearTimeout(saveTimer);
+  const before = snapshot(), beforeDepartFromRoadTrip = departFromRoadTrip;
+  activeDemo = null;
+  last = null; lastBody = null; lastAsked = [];
+  compared = null; comparedAt = -1; comparedDemo = null;
+  planRoute = null; planElectric = null; keepPlan = false; planned = [];
+  commuteState.tripId = null; commuteState.result = null; commuteState.error = "";
+  stale = false; setStale(false);
+  el("result").replaceChildren();
+  el("page").className = "blank";
+  if (el("extraProblem")) { el("extraProblem").hidden = true; el("extraProblem").replaceChildren(); }
+  if (el("pasteLinkBox")) { el("pasteLinkBox").hidden = true; el("pasteLinkBtn").setAttribute("aria-expanded", "false"); }
+  if (document.querySelectorAll) document.querySelectorAll("#form details.fold").forEach(d => { d.open = false; });
+  await apply({
+    stops: [],
+    planned: [],
+    ownPrices: [],
+    extra: {},
+    prefs: { ...BLANK_PREFS(), home: homeCountry() },
+    resetCars: true,
+    units: "metric",
+    currency: "",
+  });
+  renderRouteStates(null);
+  updateDemoStrip();
+  updateSaveMenu();
+  save();
+  const undoAt = edits;
+  notice("Reset stops, vehicle, and settings to defaults.", ["Undo", async () => {
+    if (rtUndoAt !== undoAt || edits !== undoAt) { notice(""); return; }
+    rtUndoAt = null;
+    cancelWork();
+    await apply(before);
+    departFromRoadTrip = beforeDepartFromRoadTrip;
+    notice("");
+    changed();
+  }]);
+  rtUndoAt = undoAt;
+  if (stops[0] && stops[0].input && stops[0].input.focus) stops[0].input.focus();
+}
+if (el("reset")) el("reset").addEventListener("click", () => guard(resetForm));
 function renderDemoMenu() {
   const menu = el("demoMenu"), list = el("demoMenuList");
   if (!demosList.length) { menu.hidden = true; list.replaceChildren(); return; }
@@ -4094,6 +4309,7 @@ async function loadDemo(id) {
   if (rtUndoAt !== null) { rtUndoAt = null; notice(""); }
   clearTimeout(saveTimer);
   activeDemo = { id: demo.id, title: demo.title, saved_on: demo.saved_on, mode: demo.mode };
+  commuteState.tripId = null; commuteState.result = null; commuteState.error = "";
   await apply(stateFrom(demo.trip));
   for (const x of ownPrices) x.fromDemo = true;
   el("page").className = "";
@@ -5803,6 +6019,8 @@ async function loadRoadTrip(id, btn = null) {
     const stopList = (state.stops || trip.stops || []).map(stopFrom);
     setStops(stopList);
     el("round_trip").checked = Boolean(state.round_trip ?? trip.round_trip);
+    if (el("commute_on")) el("commute_on").checked = false;
+    syncCommuteForm();
     if ((state.mode || trip.mode) === "cycling") {
       const bikeOpt = el("preset") && el("preset").options ? [...el("preset").options].find(o => o.value === "bicycle") : null;
       cars.splice(0, cars.length, { mode: "preset", preset: "bicycle", presetText: (bikeOpt && (bikeOpt.text || bikeOpt.textContent)) || "Bicycle (human-powered, carb-fueled)" });
@@ -5858,7 +6076,7 @@ async function loadRoadTrip(id, btn = null) {
 initRoadTripsUi();
 
 // ---- remember settings in this browser; the trip itself isn't kept
-const FORGET = ["distance", "depart", "traffic", "cold_starts", "round_trip", "stops", "planned", "planRoute", "planElectric", "keepPlan", "extra"];
+const FORGET = ["distance", "depart", "traffic", "cold_starts", "round_trip", "commute_on", "stops", "planned", "planRoute", "planElectric", "keepPlan", "extra"];
 function save() {
   clearTimeout(saveTimer);
   if (activeDemo) return;
